@@ -1,0 +1,172 @@
+import { type Id, tools } from '../config';
+import {
+  parse,
+  fmt,
+  splitStone,
+  mixed,
+  pounds,
+  kgPerLb,
+  lbPerStone,
+  kg,
+  ml,
+  grams,
+  temperature,
+  densities,
+  volumes,
+  fluid,
+  ounces,
+} from './convert';
+
+export const presets: Partial<Record<Id, number[]>> = {
+  ounce: [5, 28, 0.5, 2.5, 8, 16],
+  heat: [-40, 0, 32, 68, 212],
+};
+export function defaults(id: Id) {
+  return {
+    id,
+    raw: String(tools[id].initial),
+    extra: '0',
+    reverse: false,
+    food: 'Water',
+    custom: '',
+    volume: 'L' as keyof typeof volumes,
+    mode: 'oz' as keyof typeof ounces | 'fluid',
+    region: 'UK fl oz' as keyof typeof fluid,
+  };
+}
+export type State = ReturnType<typeof defaults>;
+export function density(s: State) {
+  const d =
+    s.food === 'Custom'
+      ? parse(s.custom)
+      : densities[s.food as keyof typeof densities];
+  if (!(d > 0)) throw Error('Enter a positive density.');
+  return d;
+}
+export function labels(s: State) {
+  const input = {
+    stone: 'Pounds (lb)',
+    liquid: 'Volume (' + s.volume + ')',
+    jug: 'Grams (g)',
+    heat: 'Fahrenheit (°F)',
+    ounce:
+      s.mode === 'fluid'
+        ? s.region
+        : s.mode === 'oz'
+          ? 'Ounces (oz)'
+          : 'Troy ounces',
+  }[s.id];
+  const output = {
+    stone: 'Stone (st)',
+    liquid: 'Kilograms (kg)',
+    jug: 'Millilitres (ml)',
+    heat: 'Kelvin (K)',
+    ounce: 'Grams (g)',
+  }[s.id];
+  return s.reverse ? output : input;
+}
+export function calculate(s: State) {
+  const { id, reverse: r, mode, region, volume } = s;
+  const n = parse(s.raw, id === 'ounce');
+  if (id === 'stone') {
+    const lb = r ? pounds(n, parse(s.extra)) : n;
+    const { st, rest } = splitStone(lb);
+    return {
+      main: r ? fmt(lb) + ' lb' : mixed(lb),
+      detail: fmt(lb / lbPerStone, 4) + ' st · ' + fmt(lb * kgPerLb) + ' kg',
+      value: r ? lb : st,
+      extra: r ? 0 : rest,
+    };
+  }
+  if (id === 'heat') {
+    const { f, k, c } = temperature(n, r);
+    return {
+      main: r ? fmt(f) + ' °F' : fmt(k) + ' K',
+      detail: fmt(c) + ' °C',
+      value: r ? f : k,
+    };
+  }
+  const isMass = id === 'ounce' && mode !== 'fluid';
+  const d = isMass ? 1 : density(s);
+  const unit = mode === 'fluid' ? region : mode;
+  const value =
+    id === 'liquid'
+      ? kg(n, d, volume, r)
+      : id === 'jug'
+        ? ml(n, d, r)
+        : grams(n, unit, d, r);
+  const suffix =
+    id === 'liquid'
+      ? r
+        ? volume
+        : 'kg'
+      : id === 'jug'
+        ? r
+          ? 'g'
+          : 'ml'
+        : r
+          ? unit
+          : 'g';
+  const detail = isMass
+    ? '1 ' + unit + ' = ' + ounces[mode] + ' g'
+    : 'Approximate density · ' + d + (id === 'liquid' ? ' kg/L' : ' g/ml');
+  return { main: fmt(value) + ' ' + suffix, detail, value };
+}
+export function tables(s: State) {
+  function grid(
+    headers: string[],
+    values: number[],
+    row: (n: number) => string[],
+  ) {
+    return { headers, rows: values.map((n) => [String(n), ...row(n)]) };
+  }
+  switch (s.id) {
+    case 'stone':
+      return [
+        grid(
+          ['lb', 'Stone and pounds', 'Decimal st'],
+          [14, 98, 100, 112, 140, 150, 180],
+          (n) => [mixed(n), fmt(n / lbPerStone, 4)],
+        ),
+      ];
+    case 'heat':
+      return [
+        grid(['°F', 'K', '°C'], [-459.67, -40, 0, 32, 68, 98.6, 212], (n) => [
+          fmt(temperature(n).k),
+          fmt(temperature(n).c),
+        ]),
+      ];
+    case 'ounce': {
+      const u = s.mode === 'fluid' ? s.region : s.mode;
+      const d = s.mode === 'fluid' ? density(s) : 1;
+      const g = s.mode === 'fluid' ? s.food + ' (g)' : 'g';
+      return [
+        grid([u, g], [0.5, 1, 2.5, 4, 5, 8, 16, 28], (n) => [
+          fmt(grams(n, u, d)),
+        ]),
+        grid([g, u], [100, 250, 500], (n) => [fmt(grams(n, u, d, true))]),
+      ];
+    }
+    default: {
+      const liquid = s.id === 'liquid';
+      const foods = [
+        s.food,
+        ...Object.keys(densities).filter(
+          (f) => f !== s.food && !(liquid && f === 'Wheat flour'),
+        ),
+      ];
+      const factors = foods.map((food) => density({ ...s, food }));
+      return [
+        grid(
+          [
+            liquid ? s.volume : 'g',
+            ...foods.map((f) => f + (liquid ? ' (kg)' : ' (ml)')),
+          ],
+          liquid ? [0.5, 1, 2, 5, 10] : [50, 100, 200, 250],
+          (n) =>
+            factors.map((d) => fmt(liquid ? kg(n, d, s.volume) : ml(n, d))),
+        ),
+      ];
+    }
+  }
+}

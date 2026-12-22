@@ -1,11 +1,50 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Tools from '../components/Tools.astro';
+import {SITE_NAME,ids,categories} from '../config';
 ---
-
-<Layout>
-	<Welcome />
+<Layout title={'UK unit converters | '+SITE_NAME} description="Find UK converters for stone and pounds, litres and kilograms, kitchen ingredients, ounces and temperature.">
+  <div class="bg-paper">
+    <div class="wrap grid items-center py-8 md:grid-cols-2 md:py-12">
+      <div>
+        <h1 class="lg:text-[76px]">UK unit converters</h1>
+        <p class="mt-4 text-lg text-muted">Convert weight, kitchen measures and temperature.</p>
+        <label for="search" class="sr-only">Search converters</label>
+        <div class="relative mt-6">
+          <input class="scroll-mt-20 bg-white pl-12" type="search" id="search" placeholder="Search by unit or ingredient"/>
+          <svg class="absolute top-3.5 left-4" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
+        </div>
+      </div>
+      <svg class="ml-auto hidden w-full max-w-[460px] md:block" viewBox="0 0 460 244" fill="none" stroke="#0f62fe" stroke-width="2" aria-hidden="true">
+        <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#8c8c8c" stroke="none"/></pattern></defs>
+        <path fill="url(#dots)" stroke="none" d="M56 0h360v240H56z"/>
+        <circle cx="245" cy="118" r="104" fill="white"/>
+        <path d="M64 210h376M74 76h140v134H92V94zM214 92h30v80h-30" fill="white"/>
+        <path d="M92 132h122v78H92z" fill="#0f62fe"/>
+        {[0,1,2,3,4,5,6].map(i=><path stroke={i>2?'white':'#0f62fe'} d={'M92 '+(96+i*14)+'h'+(i%2?16:32)}/>)}
+        <path d="M294 160V53a16 16 0 1 1 32 0v107a28 28 0 1 1-32 0Z" fill="white"/>
+        <path stroke-width="8" d="M310 95v86"/><circle cx="310" cy="182" r="15" fill="#0f62fe"/>
+        {Array.from({length:8},(_,i)=><path d={'M334 '+(54+i*13)+'h'+(i%2?12:24)}/>)}
+        <path d="M168 166h72l12 44h-96z" fill="white"/><circle cx="204" cy="155" r="11"/>
+      </svg>
+    </div>
+  </div>
+  <div class="wrap">
+    <h2 id="heading" aria-live="polite">Popular converters</h2>
+    <Tools list={ids}/>
+    <h2>Browse by category</h2>
+    <div class="grid md:grid-cols-3">{Object.entries(categories).map(([key,[name]])=><a class="tile flex justify-between text-xl" href={'/'+key+'/'}>{name}<span class="text-brand">→</span></a>)}</div>
+  </div>
+  <script>
+    const input=document.querySelector<HTMLInputElement>('#search')!;
+    input.addEventListener('input',()=>{
+      const query=input.value.trim().toLowerCase();
+      let count=0;
+      document.querySelectorAll<HTMLElement>('[data-search]').forEach(tile=>{
+        tile.hidden=!query.split(/\s+/).every(word=>tile.dataset.search!.includes(word));
+        if(!tile.hidden) count++;
+      });
+      document.querySelector('#heading')!.textContent=!query?'Popular converters':count?'Matching converters':'No matches. Try a unit such as oz.';
+    });
+  </script>
 </Layout>

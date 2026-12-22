@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Tools from '../components/Tools.astro';
+import {SITE_NAME,ids,tools,categories,info} from '../config';
+export function getStaticPaths(){
+  return Object.entries({...categories,...info}).map(([page,[name,description]])=>({params:{page},props:{name,description}}));
+}
+const {name,description}=Astro.props;
+const list=ids.filter(id=>tools[id].category===Astro.params.page);
+---
+<Layout title={name+(list.length?' converters':'')+' | '+SITE_NAME} description={description}>
+  <div class="wrap py-12">
+    <h1>{name}</h1>
+    <p class="my-6 max-w-2xl text-lg">{description}</p>
+    {list.length ? <Tools list={list}/> : <p>Contact address (placeholder) — [CONTACT_EMAIL]</p>}
+  </div>
+</Layout>

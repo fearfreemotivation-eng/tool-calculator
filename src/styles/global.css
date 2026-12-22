@@ -1,1 +1,224 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@theme {
+  --font-sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --color-ink: #161616;
+  --color-muted: #525252;
+  --color-paper: #f4f4f4;
+  --color-brand: #0f62fe;
+  --color-rule: #e0e0e0;
+  --breakpoint-md: 42rem;
+  --breakpoint-lg: 66rem;
+}
+@layer base {
+  * {
+    border-color: var(--color-rule);
+  }
+  body {
+    color: var(--color-ink);
+    letter-spacing: 0.16px;
+  }
+  h1,
+  h2 {
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 300;
+    line-height: 1.17;
+  }
+  h2 {
+    font-size: 24px;
+    line-height: 1.25;
+    margin: 32px 0 16px;
+  }
+  @media (min-width: 42rem) {
+    h1 {
+      font-size: clamp(42px, 4.5vw, 60px);
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      font-size: 32px;
+    }
+  }
+  button {
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--color-paper);
+  }
+  button:disabled {
+    cursor: default;
+    color: var(--color-muted);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  label {
+    display: block;
+    font-size: 14px;
+  }
+  input,
+  select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin-top: 4px;
+    height: 48px;
+    background: var(--color-paper);
+    padding: 0 12px;
+    border-bottom: 1px solid var(--color-muted);
+    border-radius: 0;
+    font-size: 16px;
+  }
+  input:focus,
+  select:focus {
+    outline-offset: -2px;
+    border-bottom: 2px solid var(--color-brand);
+  }
+  table {
+    width: 100%;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+  }
+  th,
+  td {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  thead {
+    background: var(--color-rule);
+  }
+  th {
+    font-weight: 600;
+  }
+  tbody tr:nth-child(even) {
+    background: var(--color-paper);
+  }
+  tbody tr:hover {
+    background: var(--color-rule);
+  }
+}
+@layer components {
+  .wrap {
+    width: min(100% - 32px, 1248px);
+    margin-inline: auto;
+  }
+  @media (min-width: 42rem) {
+    .wrap {
+      width: min(100% - 96px, 1248px);
+    }
+  }
+  @media (max-width: 41.999rem) {
+    #categories {
+      position: absolute;
+      inset: 100% 0 auto;
+      background: white;
+      border-block: 1px solid var(--color-rule);
+    }
+  }
+  .tile {
+    border: 1px solid var(--color-rule);
+    padding: 24px;
+    margin: 0 -1px -1px 0;
+  }
+  .tile:hover {
+    background: var(--color-paper);
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    min-width: 44px;
+    color: var(--color-brand);
+  }
+  .link:hover {
+    color: #0043ce;
+    text-decoration: underline;
+  }
+  .choice,
+  .action {
+    font-size: 14px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-rule);
+    background: white;
+  }
+  .action {
+    color: var(--color-brand);
+    border-color: currentColor;
+    padding-inline: 16px;
+  }
+  .action:hover,
+  .choice:hover {
+    background: var(--color-rule);
+  }
+  .choice[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: white;
+  }
+  .primary {
+    background: var(--color-brand);
+    color: white;
+    border-color: transparent;
+  }
+  .primary:hover {
+    background: #0050e6;
+  }
+  .primary:active {
+    background: #002d9c;
+  }
+  .ad {
+    height: 96px;
+  }
+  #result:has(+ #detail:empty) {
+    font-size: 20px;
+    color: #da1e28;
+    font-weight: 400;
+  }
+  #calculator:has(#detail:empty) #amount {
+    border-color: #da1e28;
+  }
+  @media (max-width: 41.999rem) {
+    #breadcrumb {
+      font-size: 12px;
+      column-gap: 4px;
+    }
+    .choice {
+      padding-inline: 8px;
+    }
+    #sign {
+      padding: 0;
+      white-space: nowrap;
+      flex: none;
+    }
+    [data-preset] {
+      min-width: 44px;
+      padding-inline: 4px;
+    }
+
+    #calculator:has(#fluid:not([hidden])) > div:first-child {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    #calculator:has(#fluid:not([hidden])) > div:first-child > * {
+      margin-top: 0;
+      min-width: 0;
+    }
+    #fluid,
+    #density {
+      grid-column: 1/-1;
+    }
+    .action {
+      padding-inline: 12px;
+    }
+    th,
+    td {
+      padding: 12px 4px;
+    }
+  }
+}

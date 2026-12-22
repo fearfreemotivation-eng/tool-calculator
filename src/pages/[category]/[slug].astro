@@ -1,0 +1,58 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Calculator from '../../components/Calculator.astro';
+import Tools from '../../components/Tools.astro';
+import {absolute,categories,ids,path,tools,updated,SITE_NAME,type Id} from '../../config';
+import {guides} from '../../lib/guides';
+import {defaults,tables} from '../../lib/calculator';
+export function getStaticPaths(){
+  return ids.map(id=>({params:{category:tools[id].category,slug:tools[id].slug},props:{id}}));
+}
+interface Props { id:Id }
+const {id}=Astro.props;
+const tool=tools[id];
+const {title,description,category,h1,name}=tool;
+const {sections,examples,faq,sources}=guides[id];
+const grids=tables(defaults(id));
+const url=absolute(path(id));
+const crumbs=[['Home','/'],[categories[category][0],'/'+category+'/'],[name,path(id)]];
+const schema={'@context':'https://schema.org','@graph':[
+  {'@type':'WebPage',url,name:title,description,dateModified:updated,inLanguage:'en-GB',isPartOf:{'@type':'WebSite',name:SITE_NAME,url:absolute('/')},mainEntity:{'@id':url+'#calculator'},breadcrumb:{'@id':url+'#breadcrumb'}},
+  {'@type':'WebApplication','@id':url+'#calculator',name:h1,description,url,applicationCategory:'UtilitiesApplication',operatingSystem:'Any'},
+  {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',name,position:i+1,item:absolute(href)}))}
+]};
+---
+<Layout {title} {description} {schema}>
+  <div class="wrap">
+    <nav aria-label="Breadcrumb" id="breadcrumb" class="flex flex-wrap items-center gap-x-2 text-xs md:mt-4 md:text-sm">
+      {crumbs.slice(0,2).map(([label,href])=><><a class="link" href={href}>{label}</a><span aria-hidden="true">/</span></>)}
+      <span aria-current="page">{name}</span>
+    </nav>
+    <h1>{h1}</h1>
+    <p class="mt-2 mb-4 text-muted md:mb-6 md:text-lg">{tool.intro}</p>
+    <Calculator {id}/>
+    <div class="ad" aria-hidden="true"></div>
+    <article class="max-w-3xl">
+      {sections.map(([heading,body,index])=><section>
+        <h2>{heading}</h2><p>{body}</p>
+        {index!==undefined && <div class="mt-4 overflow-x-auto">
+          <p class="text-sm"></p>
+          <table aria-label={heading}>
+            <thead><tr>{grids[index].headers.map(h=><th scope="col">{h}</th>)}</tr></thead>
+            <tbody>{grids[index].rows.map(([n,...cells])=><tr><th scope="row">{n}</th>{cells.map(c=><td>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>}
+      </section>)}
+      <h2>Worked examples</h2>
+      <ul class="list-disc space-y-2 pl-5">{examples.map(e=><li>{e}</li>)}</ul>
+      <div class="ad" aria-hidden="true"></div>
+      <h2>Frequently asked questions</h2>
+      {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}
+      <h2>Sources</h2>
+      {sources.map(([label,href])=><div><a class="link" href={href}>{label} ↗</a></div>)}
+      <p class="mt-4 text-sm text-muted">Last updated <time datetime={updated}>{new Date(updated).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
+    </article>
+    <h2>Related tools</h2>
+    <Tools list={ids.filter(other=>other!==id)}/>
+  </div>
+</Layout>

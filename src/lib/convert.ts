@@ -1,0 +1,87 @@
+export const densities = {
+  Water: 1,
+  Milk: 1.03,
+  'Olive oil': 0.918,
+  'Wheat flour': 0.521,
+};
+export const volumes = { L: 1, 'UK pint': 0.56826125, 'UK gallon': 4.54609 };
+export const ounces = { oz: 28.349523125, 'troy oz': 31.1034768 };
+export const fluid = { 'UK fl oz': 28.4130625, 'US fl oz': 29.5735295625 };
+export const lbPerStone = 14;
+export const kgPerLb = 0.45359237;
+export const absoluteZero = -459.67;
+
+export function parse(raw: string, fractions = false) {
+  const s = raw.trim().replace('−', '-').replace(',', '.');
+  const match = fractions && /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(s);
+  const n = match
+    ? Number(match[1] || 0) + Number(match[2]) / Number(match[3])
+    : /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)
+      ? Number(s)
+      : NaN;
+  if (!Number.isFinite(n)) throw Error('Enter a valid number.');
+  return n;
+}
+function check(n: number, min = 0) {
+  if (!Number.isFinite(n)) throw Error('Try a smaller number.');
+  if (n < min) throw Error('Enter a non-negative amount.');
+  return n;
+}
+export function fmt(n: number, places = 2) {
+  if (!Number.isFinite(n)) throw Error('Try a smaller number.');
+  return Intl.NumberFormat('en-GB', {
+    maximumFractionDigits: places,
+    useGrouping: false,
+  })
+    .format(n)
+    .replace(/^-0$/, '0');
+}
+export function splitStone(lb: number) {
+  const st = Math.floor(check(lb) / lbPerStone);
+  const rest = lb % lbPerStone;
+  return { st, rest };
+}
+export function mixed(lb: number) {
+  const { st, rest } = splitStone(lb);
+  const rounded = Number(fmt(rest));
+  return rounded === lbPerStone
+    ? st + 1 + ' st 0 lb'
+    : st + ' st ' + rounded + ' lb';
+}
+export const pounds = (st: number, lb: number) =>
+  check(check(st) * lbPerStone + check(lb));
+export function scale(n: number, factor: number, reverse = false) {
+  if (!Number.isFinite(factor) || factor <= 0)
+    throw Error('Density must be positive.');
+  return check(reverse ? check(n) / factor : check(n) * factor);
+}
+export const kg = (
+  n: number,
+  density: number,
+  unit: keyof typeof volumes = 'L',
+  reverse = false,
+) => scale(n, volumes[unit] * density, reverse);
+export const grams = (
+  n: number,
+  unit: keyof typeof ounces | keyof typeof fluid = 'oz',
+  density?: number,
+  reverse = false,
+) =>
+  scale(
+    n,
+    unit in fluid
+      ? fluid[unit as keyof typeof fluid] * (density ?? 0)
+      : ounces[unit as keyof typeof ounces],
+    reverse,
+  );
+export const ml = (g: number, density: number, reverse = false) =>
+  scale(g, density, !reverse);
+export function temperature(n: number, reverse = false) {
+  if (n < (reverse ? 0 : absoluteZero))
+    throw Error(
+      reverse ? 'Kelvin cannot be negative.' : 'Enter −459.67 °F or higher.',
+    );
+  const k = reverse ? n : ((n - absoluteZero) * 5) / 9;
+  const f = reverse ? (n * 9) / 5 + absoluteZero : n;
+  return { k: check(k), f: check(f, absoluteZero), c: k - 273.15 };
+}

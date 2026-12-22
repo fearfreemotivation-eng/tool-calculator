@@ -1,0 +1,310 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { SITE_URL, tools, ids, path } from '../src/config.ts';
+const base = 'http://127.0.0.1:4321';
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+});
+const errors = [],
+  links = new Set();
+const expected = {
+  stone: '7 st 2 lb',
+  liquid: '1 kg',
+  jug: '100 ml',
+  heat: '255.37 K',
+  ounce: '28.35 g',
+};
+const swapped = {
+  stone: '100 lb',
+  liquid: '1 L',
+  jug: '100 g',
+  heat: '0 °F',
+  ounce: '1 oz',
+};
+try {
+  await mkdir('screenshots', { recursive: true });
+  const xml = await (await fetch(base + '/sitemap.xml')).text();
+  const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
+    m[1].replace(SITE_URL, ''),
+  );
+  assert.equal(new Set(urls).size, 13);
+  const phrases = [
+    'liter in kilogram',
+    'liter to kilograms',
+    'liters kilograms',
+    'l kg',
+    'g into ml',
+    'grams vs ml',
+    'gram vs ml',
+    '0 f to kelvin',
+    'fahrenheit in kelvin',
+    'conversion fahrenheit kelvin',
+    '100lbs in stone',
+    'pounds in stone',
+    'conversion lbs to stones',
+    '28oz to g',
+    'ounce to g converter',
+    '5 ounce to grams',
+  ];
+  for (const width of [360, 1366]) {
+    const height = width === 360 ? 640 : 768;
+    const page = await browser.newPage({
+      viewport: { width, height },
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+    page.setDefaultTimeout(3000);
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(page.url() + ': ' + msg.text());
+    });
+    let copy = '';
+    const titles = new Set(),
+      descriptions = new Set();
+    const el = (s) => page.locator(s);
+    const result = async (v) =>
+      assert.equal(
+        await el('#result').innerText(),
+        v,
+        page.url() +
+          ' expected ' +
+          v +
+          ' got ' +
+          (await el('#result').innerText()),
+      );
+    const click = (s) => el('#' + s).click();
+    const fill = (v) => el('#amount').fill(v);
+    const select = (key, v) => el('#' + key).selectOption(v);
+    const visible = async (selector) => {
+      const box = await el(selector).boundingBox();
+      assert(
+        box && box.y >= 0 && box.y + box.height <= height,
+        selector + ' outside viewport ' + JSON.stringify(box),
+      );
+    };
+    for (const url of [...urls, '/404.html', '/robots.txt', '/sitemap.xml']) {
+      const res = await page.goto(base + url);
+      assert(res.ok(), url + ' ' + res.status());
+      if (url.endsWith('.txt') || url.endsWith('.xml')) continue;
+      await page.evaluate(() => document.fonts.ready);
+      const title = await page.title();
+      assert(title.length < 60 && !titles.has(title), title);
+      titles.add(title);
+      const desc = await el('meta[name=description]').getAttribute('content');
+      assert(desc && !descriptions.has(desc));
+      descriptions.add(desc);
+      assert.equal(await el('html').getAttribute('lang'), 'en-GB');
+      assert.equal(
+        await el('link[rel=canonical]').getAttribute('href'),
+        SITE_URL + url,
+      );
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        url,
+      );
+      for (const a of await el('a').evaluateAll((as) => as.map((a) => a.href)))
+        if (a.startsWith(base)) links.add(a);
+      if (url === '/') {
+        await el('#search').fill('milk');
+        assert.equal(await el('[data-search]:visible').count(), 2);
+        await el('#search').fill('zzzzz');
+        assert.equal(await el('[data-search]:visible').count(), 0);
+        if (width === 360) {
+          await click('menu');
+          assert(await el('#categories').isVisible());
+          await click('menu');
+        }
+      }
+      const id = ids.find((i) => path(i) === url);
+      if (!id) continue;
+      await visible('#amount');
+      await visible('#result');
+      await result(expected[id]);
+      assert(
+        (await res.text()).includes('id="result"') &&
+          (await res.text()).includes('>' + expected[id] + '</div>'),
+      );
+      assert.equal(await el('.ad').count(), 2);
+      assert.equal(await el('details').count(), 6);
+      assert.equal(await el('time').innerText(), '22 December 2026');
+      const graph = JSON.parse(
+        await el('script[type="application/ld+json"]').textContent(),
+      )['@graph'];
+      assert.deepEqual(
+        graph.map((o) => o['@type']),
+        ['WebPage', 'WebApplication', 'BreadcrumbList'],
+      );
+      assert.equal(graph[0].name, title);
+      assert.deepEqual(
+        await el('#calculator :is(input,button,select):visible').evaluateAll(
+          (nodes) =>
+            nodes
+              .filter((n) => n.offsetHeight < 44 || n.offsetWidth < 44)
+              .map((n) => n.outerHTML),
+        ),
+        [],
+      );
+      assert.equal(
+        await el('.ad').evaluateAll((nodes) =>
+          nodes.every((n) => !n.childElementCount && n.offsetHeight === 96),
+        ),
+        true,
+      );
+      copy += await page
+        .locator('main')
+        .evaluate((main) =>
+          main.textContent.toLowerCase().replace(/\s+/g, ' '),
+        );
+      if (width === 360)
+        await page.screenshot({
+          path: 'screenshots/' + tools[id].slug + '.png',
+        });
+      await click('copy');
+      await page.waitForFunction(
+        () => document.querySelector('#status').textContent === 'Copied',
+      );
+      assert.equal(
+        await page.evaluate(() => navigator.clipboard.readText()),
+        expected[id],
+      );
+      await click('swap');
+      await result(swapped[id]);
+      await click('swap');
+      assert.equal(await el('#amount').inputValue(), String(tools[id].initial));
+      await click('swap');
+      if (id === 'stone') {
+        assert.equal(await el('#extra').inputValue(), '2');
+        await el('#extra').fill('3');
+        await result('101 lb');
+      }
+      if (id === 'heat') {
+        await fill('-1');
+        await result('Kelvin cannot be negative.');
+      }
+      await click('reset');
+      await result(expected[id]);
+      await fill('');
+      await result('Enter a valid number.');
+      await fill('invalid');
+      await result('Enter a valid number.');
+      await fill('-460');
+      assert(await el('#copy').isDisabled());
+      await click('reset');
+      for (const button of await el('[data-preset]').all()) {
+        await button.click();
+        assert.equal(
+          await el('#amount').inputValue(),
+          await button.getAttribute('data-preset'),
+        );
+        assert(!(await el('#copy').isDisabled()));
+      }
+      const row = async (i = 0) =>
+        el('tbody')
+          .first()
+          .locator('tr')
+          .nth(i)
+          .locator('th,td')
+          .allTextContents();
+      if (id === 'liquid') {
+        await select('food', 'Milk');
+        await fill('2');
+        await result('2.06 kg');
+        assert.equal((await row(2))[1], '2.06');
+        await click('swap');
+        await result('2 L');
+        await click('swap');
+        await select('food', 'Custom');
+        await el('#custom').fill('1.5');
+        await result('3 kg');
+        await visible('#result');
+        assert.equal((await row(2))[1], '3');
+        await el('#custom').fill('0');
+        assert(await el('table').isHidden());
+        await select('food', 'Milk');
+        await select('volume', 'UK pint');
+        await fill('4');
+        await result('2.34 kg');
+        await select('volume', 'UK gallon');
+        await fill('1');
+        await result('4.68 kg');
+        assert.equal(await el('th').first().innerText(), 'UK gallon');
+      }
+      if (id === 'jug') {
+        await el('[data-food="Wheat flour"]').click();
+        await result('191.94 ml');
+        assert(await el('#warning').isVisible());
+        assert.equal((await row(1))[1], '191.94');
+        await el('[data-food=Custom]').click();
+        await el('#custom').fill('2');
+        await result('50 ml');
+        await visible('#result');
+        await click('swap');
+        await result('100 g');
+      }
+      if (id === 'ounce') {
+        assert.equal((await row(4))[1], '141.75');
+        assert.equal((await row(7))[1], '793.79');
+        assert.equal(
+          await el('table').nth(1).locator('td').first().innerText(),
+          '3.53',
+        );
+        await fill('2 1/2');
+        await result('70.87 g');
+        await fill('1/2');
+        await result('14.17 g');
+        await fill('1');
+        await select('mode', 'troy oz');
+        await result('31.1 g');
+        await select('mode', 'fluid');
+        await result('28.41 g');
+        await select('region', 'US fl oz');
+        await result('29.57 g');
+        await select('food', 'Milk');
+        await result('30.46 g');
+        await visible('#result');
+        assert.equal((await row(1))[1], '30.46');
+      }
+      if (id === 'heat') {
+        await fill('40');
+        await click('sign');
+        await result('233.15 K');
+        await fill('-459.67');
+        await result('0 K');
+      }
+      if (id === 'stone') {
+        await fill('13.999999');
+        await result('1 st 0 lb');
+      }
+      await click('reset');
+      await result(expected[id]);
+      console.log(width, id, 'passed');
+    }
+    for (const phrase of phrases)
+      assert.equal(copy.split(phrase).length - 1, 1, phrase);
+    for (const excluded of [
+      'suggested next step',
+      'cite or embed',
+      'common mistakes',
+    ])
+      assert(!copy.includes(excluded));
+    console.log(width, titles.size, 'pages + robots and sitemap');
+    await page.close();
+  }
+  for (const href of links) {
+    const response = await fetch(href);
+    assert(response.ok, href);
+    if (href.includes('#'))
+      assert(
+        (await response.text()).includes(
+          'id="' + new URL(href).hash.slice(1) + '"',
+        ),
+      );
+  }
+  console.log(links.size, 'internal destinations, zero broken');
+  assert.deepEqual(errors, []);
+  console.log('Zero console or page errors');
+} finally {
+  await browser.close();
+}
