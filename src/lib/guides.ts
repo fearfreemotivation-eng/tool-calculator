@@ -19,7 +19,7 @@ const milk = d.Milk,
 const g = (n: number) => fmt(grams(n)) + ' g';
 const k = (n: number) => fmt(temperature(n).k) + ' K';
 const minus = (n: string | number) => String(n).replace(/^-/, '−');
-const nist = [
+export const nist = [
   'NIST · Conversion factors by unit',
   'https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8',
 ];
@@ -27,7 +27,7 @@ const fao = [
   'FAO/INFOODS · Density database (PDF)',
   'https://www.fao.org/4/ap815e/ap815e.pdf',
 ];
-type Guide = {
+export type Guide = {
   sections: [string, string, number?][];
   examples: string[];
   faq: [string, string][];

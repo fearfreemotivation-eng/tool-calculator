@@ -3,10 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import Search from '../components/Search.astro';
 import {SITE_NAME,categories} from '../config';
 ---
-<Layout title={'UK unit converters | '+SITE_NAME} description="Find UK converters for stone and pounds, litres and kilograms, kitchen ingredients, ounces and temperature.">
+<Layout title={'UK unit converters | '+SITE_NAME} description="Find UK converters for stone and pounds, litres and kilograms, kitchen ingredients, height, temperature, angles and area.">
   <div class="wrap pt-6 md:pt-10">
     <h1>UK unit converters</h1>
-    <p class="intro mb-4">Convert weight, kitchen measures and temperature.</p>
+    <p class="intro mb-4">Convert weight, kitchen measures, temperature, height and angles, or calculate area.</p>
     <Search id="search"/>
     <h2>Browse by category</h2>
     <div class="cards">{Object.entries(categories).map(([key,[name]])=><a class="tile" href={'/'+key+'/'}>{name}<span aria-hidden="true" class="ml-auto">→</span></a>)}</div>

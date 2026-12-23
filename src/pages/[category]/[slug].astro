@@ -1,19 +1,25 @@
 ---
+import Measure from '../../components/Measure.astro';
+import {measureGuides} from '../../lib/measureGuides';
+import {measureTools,type MeasureId} from '../../measureTools';
+import {reference,read,initialEntry,rowKey} from '../../lib/readings';
+const isMeasure=(key:ToolId):key is MeasureId=>key in measureTools;
 import Layout from '../../layouts/Layout.astro';
 import Calculator from '../../components/Calculator.astro';
 import Tools from '../../components/Tools.astro';
-import {absolute,categories,ids,path,tools,updated,SITE_NAME,type Id} from '../../config';
+import {absolute,categories,ids,path,tools,updated,SITE_NAME,ADS_ENABLED,type ToolId} from '../../config';
 import {guides} from '../../lib/guides';
 import {defaults,tables} from '../../lib/calculator';
 export function getStaticPaths(){
   return ids.map(id=>({params:{category:tools[id].category,slug:tools[id].slug},props:{id}}));
 }
-interface Props { id:Id }
+interface Props { id:ToolId }
 const {id}=Astro.props;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const {sections,examples,faq,sources}=guides[id];
-const grids=tables(defaults(id));
+const {sections,examples,faq,sources}=isMeasure(id)?measureGuides[id]:guides[id];
+const grids=isMeasure(id)?[reference[id]]:tables(defaults(id));
+const key=isMeasure(id)?read[id](initialEntry(id)).key:String(tool.initial);
 const url=absolute(path(id));
 const crumbs=[['Home','/'],[categories[category][0],'/'+category+'/'],[name,path(id)]];
 const schema={'@context':'https://schema.org','@graph':[
@@ -30,25 +36,26 @@ const schema={'@context':'https://schema.org','@graph':[
     </ol></nav>
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
-    <Calculator {id}/>
+    {isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
     <a class="link text-meta mt-2" href="#caption-0">View reference table ↓</a>
-    <div class="ad" aria-hidden="true"></div>
+    {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index])=><section>
         <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2><p>{body}</p>
+        {id==="weight" && index===0 && <a class="link" href={path("stone")}>Pounds to stone converter</a>}
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
           <p class="text-meta"></p>
           <table aria-labelledby={'caption-'+index} data-columns={grids[index].headers.length}>
             <caption class="sr-only" aria-labelledby={'caption-'+index}></caption>
             <thead><tr>{grids[index].headers.map(h=><th scope="col">{h}</th>)}</tr></thead>
-            <tbody>{grids[index].rows.map(([n,...cells])=><tr aria-current={Number(n)===tool.initial && index===0 ? "true":undefined}><th scope="row">{n}</th>{cells.map(c=><td>{c}</td>)}</tr>)}</tbody>
+            <tbody>{grids[index].rows.map(([n,...cells])=><tr aria-current={(isMeasure(id)?rowKey(id,[n,...cells]):String(n))===key && index===0 ? "true":undefined}><th scope="row">{n}</th>{cells.map(c=><td>{c}</td>)}</tr>)}</tbody>
           </table>
         </div>}
       </section>)}
       <h2>Worked examples</h2>
       <ul class="list-disc space-y-2 pl-5">{examples.map(e=><li>{e}</li>)}</ul>
-      <div class="ad" aria-hidden="true"></div>
+      {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
       <h2>Frequently asked questions</h2>
       {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}
       <h2>Sources</h2>

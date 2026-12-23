@@ -1,3 +1,5 @@
+import {measureTools} from './measureTools.ts';
+export const ADS_ENABLED = false;
 export const SITE_NAME = 'SITE_NAME';
 export const SITE_URL = 'https://example.com';
 export const updated = '2026-12-23';
@@ -11,13 +13,15 @@ export const categories = {
     'Kitchen & cooking',
     'Find the mark to use on your measuring jug for a recipe written in grams.',
   ],
+  'length-height': ['Length & height','Compare heights in centimetres, metres, feet and inches.'],
+  'maths-geometry': ['Maths & geometry','Convert angles or work out the area of a rectangle, circle or triangle.'],
   temperature: [
     'Temperature',
     'Switch between Fahrenheit and kelvin with a Celsius reading alongside.',
   ],
 } as const;
 
-export const tools = {
+const originalTools = {
   stone: {
     category: 'weight-mass',
     slug: 'pounds-to-stone',
@@ -81,9 +85,11 @@ export const tools = {
     initial: 0,
   },
 } as const;
-export type Id = keyof typeof tools;
-export const ids = Object.keys(tools) as Id[];
-export const path = (id: Id) =>
+export type Id = keyof typeof originalTools;
+export const tools = {...originalTools,...measureTools};
+export type ToolId=keyof typeof tools;
+export const ids = Object.keys(tools) as ToolId[];
+export const path = (id: ToolId) =>
   '/' + tools[id].category + '/' + tools[id].slug + '/';
 export const info = {
   about: [

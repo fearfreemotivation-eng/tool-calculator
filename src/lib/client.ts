@@ -1,3 +1,4 @@
+import './tableOverflow';
 import { parse, fmt, splitStone, lbPerStone } from './convert';
 import { quantities, spaced, suffix, swapLabel } from './display';
 import {
@@ -39,28 +40,6 @@ wide.onchange = orderPresets;
 orderPresets();
 
 const box = document.querySelectorAll('table');
-function overflow(table: HTMLTableElement) {
-  const frame = table.parentElement!;
-  const scrolls = frame.scrollWidth > frame.clientWidth && !table.hidden;
-  (frame.previousElementSibling as HTMLElement).hidden = !scrolls;
-  if (scrolls) {
-    frame.tabIndex = 0;
-    frame.setAttribute('role', 'region');
-    frame.setAttribute(
-      'aria-labelledby',
-      table.getAttribute('aria-labelledby')!,
-    );
-  } else
-    for (const name of ['tabindex', 'role', 'aria-labelledby'])
-      frame.removeAttribute(name);
-}
-box.forEach((table) => {
-  const observer = new ResizeObserver(() => overflow(table));
-  observer.observe(table.parentElement!);
-  observer.observe(table);
-});
-document.fonts.ready.then(() => box.forEach(overflow));
-
 function reveal(
   wrapper: string,
   control: string,

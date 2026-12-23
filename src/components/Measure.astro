@@ -1,0 +1,74 @@
+---
+import type {MeasureId} from '../measureTools';
+import {fields,modes,initialEntry,read} from '../lib/readings';
+import {formulas,lengths} from '../lib/area';
+import Answer from './Answer.astro';
+interface Props {id:MeasureId}
+const {id}=Astro.props;
+const state=initialEntry(id);
+const result=read[id](state);
+const [first,second,help]=fields(id,state.mode);
+const area=id==='area';
+const max=id==='weight'?3:id==='angle'?10:0;
+---
+<fieldset disabled id="calculator" data-id={id} class="calculator-grid measure">
+  <div class="converter-fields">
+    <div class:list={['settings', {paired:area || max}]}>
+      <label>{area?'Shape':'Input unit'}
+        <select id="mode">{Object.entries(modes[id]).map(([key,label])=><option value={key}>{label}</option>)}</select>
+      </label>
+      {area && <label>Quantity<span class="number"><input id="quantity" inputmode="numeric" value="1" aria-describedby="error"/></span></label>}
+      {!!max && <label>Decimals<select id="places">{Array.from({length:max+1},(_,i)=><option selected={i===state.places}>{i}</option>)}</select></label>}
+    </div>
+    <div class:list={[area?'dimensions':'amount-row']}>
+      <div class="amounts">
+        {[first,second].map((name,i)=><div class="dimension" hidden={!name}>
+          <label><span id={i?'second-label':'first-label'}>{name}</span>
+            <span class="number"><input id={i?'extra':'amount'} type="text" autocomplete="off" inputmode="decimal" aria-describedby="help error" value={i?state.extra:state.raw}/></span>
+          </label>
+          {area && <select id={i?'second':'unit'} aria-label={name+' unit'}>{Object.keys(lengths).map(u=><option>{u}</option>)}</select>}
+        </div>)}
+        {id==='angle' && <button class="action icon" id="sign" aria-label="Change sign">+/−</button>}
+      </div>
+      {!area && <button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
+    </div>
+    <p class="text-meta text-muted" id="help">{help}</p>
+    <p hidden id="error" role="alert"></p>
+  </div>
+  <Answer {result} label={area?'Total area':'Result'}/>
+  <div class="actions">
+    {area && <div class="formula">
+      <svg viewBox="0 0 80 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <path data-shape="rectangle" d="M5 12H75V48H5Z"/>
+        <path data-shape="circle" data-hidden d="M14 30a26 26 0 1 0 52 0a26 26 0 1 0-52 0H66"/>
+        <path data-shape="triangle" data-hidden d="M4 54L52 5L76 54ZM52 5V54M44 54V46H52"/>
+      </svg>
+      <span id="formula">{formulas.rectangle}</span>
+    </div>}
+    {id==='angle' && <>
+      <div class="preset-list" id="presets">{[30,45,90,180,360].map(n=><button data-preset={n} aria-pressed="false">{n}°</button>)}</div>
+      <div class="preset-list" id="symbols" hidden>{['π','/'].map(s=><button data-symbol={s}>{s}</button>)}</div>
+    </>}
+    <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>
+  </div>
+</fieldset>
+<noscript><p class="text-meta mt-2">This is the default result. Enable JavaScript to convert another value.</p></noscript>
+<script>
+  import '../lib/measureClient';
+</script>
+<style>
+.settings.paired {display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;gap:.5rem}
+.dimension {flex:1;min-width:0}
+.dimensions .amounts {align-items:start}
+.dimension select {margin-top:.25rem}
+.formula {display:flex;gap:.75rem;align-items:center;color:var(--color-brand);font-weight:600}
+.formula svg {width:5rem;height:3.75rem;flex:none}
+.formula path[data-hidden] {display:none}
+.measure :global(#detail){white-space:pre-line}
+@media(min-width:30rem) and (max-width:47.999rem), (min-width:64rem){
+ .dimensions .dimension:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) 4.5rem;gap:.25rem;align-items:end}
+}
+@media(max-width:22rem){
+ .settings.paired {grid-template-columns:minmax(0,1fr) 5rem}
+}
+</style>

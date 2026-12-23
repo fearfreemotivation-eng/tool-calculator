@@ -1,0 +1,15 @@
+---
+import {quantities,spaced} from '../lib/display';
+interface Props {result:{main:string;detail:string}; label?:string}
+const {result,label='Result'}=Astro.props;
+---
+  <div class="answer">
+    <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+      <img width="20" height="20" src="/favicon.svg" alt=""/>{label}
+      <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+    </div>
+    <output id="result" for="amount" aria-live="off">{quantities(result.main).map(({digits,unit},i)=><>{i?' ':''}<span>{digits}<small>{'\u00a0'+unit}</small></span></>)}</output>
+    <div id="detail" class="text-meta text-muted">{spaced(result.detail)}</div>
+    <p id="fallback" role="status" class="text-meta"></p>
+    <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+  </div>

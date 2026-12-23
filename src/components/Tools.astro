@@ -1,7 +1,11 @@
 ---
-import {tools,path, type Id} from '../config';
-interface Props { list: Id[] }
+import {tools,path, type ToolId} from '../config';
+interface Props { list: ToolId[] }
 const icons = {
+ weight:'M4 6h24v20H4z M10 11h12l-2 6h-8z M16 17l2-5',
+ height:'M7 3h18v26H7z M7 9h9M7 16h6M7 23h9',
+ angle:'M28 26H4L24 5M16 26a12 12 0 0 0-4-9',
+ area:'M4 4h24v24H4zM4 16h24M16 4v24',
  stone:'M8 12h16l4 16H4z M12 8a4 4 0 1 1 8 0 4 4 0 1 1-8 0 M16 17v6m-3-3h6',
  liquid:'M16 2C12 9 6 14 6 20a10 10 0 0 0 20 0C26 14 20 9 16 2ZM10 20q0 5 6 6',
  ounce:'M3 5h26a13 11 0 0 1-26 0ZM9 15l-4 13h22l-4-13M16 24l3-5',

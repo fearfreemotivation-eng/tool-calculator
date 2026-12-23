@@ -1,14 +1,30 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { SITE_URL, tools, ids, path, updated } from '../src/config.ts';
-const base = 'http://127.0.0.1:4321';
+import {
+  ADS_ENABLED,
+  SITE_URL,
+  tools,
+  ids,
+  path,
+  updated,
+} from '../src/config.ts';
+import { preview } from 'astro';
+const server = await preview({
+  server: { host: '127.0.0.1', port: 0 },
+  logLevel: 'error',
+});
+const base = 'http://127.0.0.1:' + server.port;
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
 });
 const errors = [],
   links = new Set();
 const expected = {
+  weight: '11 st 0.32 lb',
+  height: '5 ft 10.08 in',
+  angle: 'π/18 rad',
+  area: '288 in²',
   stone: '7 st 2 lb',
   liquid: '1 kg',
   jug: '100 ml',
@@ -16,6 +32,9 @@ const expected = {
   ounce: '28.35 g',
 };
 const swapped = {
+  weight: '70 kg',
+  height: '178 cm',
+  angle: '10 °',
   stone: '100 lb',
   liquid: '1 L',
   jug: '100 g',
@@ -28,10 +47,19 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
     m[1].replace(SITE_URL, ''),
   );
-  assert.equal(new Set(urls).size, 13);
+  assert.equal(new Set(urls).size, 19);
   // Check each guide's answers and examples on its own route. Allow the
   // questions to be phrased naturally, including spaces between values and units.
   const guideChecks = {
+    weight: [
+      /70 kg is about 11 st 0.32 lb/,
+      /20 st 0 lb/,
+      /18 st 8 lb/,
+      /7 st 2 lb/,
+    ],
+    height: [/177.8 cm/, /155.448 cm/, /5 ft 10.08 in/],
+    angle: [/π\/18/, /5π\/9/, /5π\/2/],
+    area: [/279.00 in²/, /113.10 in²/],
     stone: [
       /100 lb is 7 st 2 lb/i,
       /divide .*pounds by 14/i,
@@ -74,7 +102,7 @@ try {
       /273\.15 K equals 32 °F/,
     ],
   };
-  for (const width of [360, 1366]) {
+  for (const width of [320, 360, 375, 768, 1366, 1440]) {
     const height = width === 360 ? 640 : 768;
     const page = await browser.newPage({
       viewport: { width, height },
@@ -164,7 +192,7 @@ try {
             [await res.text(), expected[id]],
           )),
       );
-      assert.equal(await el('.ad').count(), 2);
+      assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
       const questions = await el('details summary').allTextContents();
       assert([5, 6].includes(questions.length));
       assert.equal(new Set(questions).size, questions.length);
@@ -208,7 +236,7 @@ try {
             nodes.every(
               (n) => !n.childElementCount && n.offsetHeight === height,
             ),
-          width === 360 ? 278 : 118,
+          width < 768 ? 278 : 118,
         ),
         true,
       );
@@ -229,6 +257,76 @@ try {
         await page.evaluate(() => navigator.clipboard.readText()),
         expected[id],
       );
+      if (['weight', 'height', 'angle', 'area'].includes(id)) {
+        assert.equal(await el('tbody tr').count(), id === 'angle' ? 9 : 7);
+        if (id !== 'area') {
+          await click('swap');
+          await result(swapped[id]);
+          await click('swap');
+          assert.equal(
+            await el('#amount').inputValue(),
+            String(tools[id].initial),
+          );
+        }
+        await fill('');
+        assert(await el('#copy').isDisabled());
+        assert.equal(await el('#result').textContent(), '');
+        await fill('invalid');
+        assert(await el('#copy').isDisabled());
+        await click('reset');
+        if (id === 'weight') {
+          await select('mode', 'lb');
+          await fill('280');
+          await result('20 st 0 lb');
+          await fill('13.999');
+          await result('1 st 0 lb');
+          await select('mode', 'st');
+          await fill('7');
+          await el('#extra').fill('2');
+          await result('45.36 kg');
+        }
+        if (id === 'height') {
+          await fill('5′10″');
+          await result('177.8 cm');
+          await select('mode', 'pair');
+          await fill('5');
+          await el('#extra').fill('12');
+          assert(await el('#copy').isDisabled());
+          await el('#extra').fill('10');
+          await result('177.8 cm');
+        }
+        if (id === 'angle') {
+          await fill('100');
+          await result('5π/9 rad');
+          await select('places', '3');
+          assert.match(await el('#detail').innerText(), /1\.745/);
+          await click('swap');
+          await fill('pi/2');
+          await result('90 °');
+          await fill('π/0');
+          assert(await el('#copy').isDisabled());
+        }
+        if (id === 'area') {
+          await select('mode', 'circle');
+          assert(await el('#extra').isHidden());
+          await fill('12');
+          await result('113.1 in²');
+          await select('mode', 'triangle');
+          await el('#quantity').fill('2');
+          await result('144 in²');
+          await select('mode', 'rectangle');
+          await select('unit', 'mm');
+          await select('second', 'mm');
+          await fill('600');
+          await el('#extra').fill('300');
+          await el('#quantity').fill('1');
+          await result('279 in²');
+        }
+        await click('reset');
+        await result(expected[id]);
+        console.log(width, id, 'passed');
+        continue;
+      }
       await click('swap');
       await result(swapped[id]);
       await click('swap');
@@ -369,4 +467,5 @@ try {
   console.log('Zero console or page errors');
 } finally {
   await browser.close();
+  await server.stop();
 }
