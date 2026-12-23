@@ -12,7 +12,7 @@ interface Props { id:Id }
 const {id}=Astro.props;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const {sections,examples,furtherReading,faq,sources}=guides[id];
+const {sections,formula,furtherReading,faq,sources}=guides[id];
 const grids=tables(defaults(id));
 const url=absolute(path(id));
 const crumbs=[['Home','/'],[categories[category][0],'/'+category+'/'],[name,path(id)]];
@@ -34,8 +34,10 @@ const schema={'@context':'https://schema.org','@graph':[
     <a class="link text-meta mt-2" href="#caption-0">View reference table ↓</a>
     <div class="ad" aria-hidden="true"></div>
     <article class="guide-grid">
-      {sections.map(([heading,body,index])=><section>
-        <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2><p>{body}</p>
+      {sections.map(([heading,body,index],position)=><section>
+        <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2>
+        {position===0 && formula && <p class="mb-2 font-semibold">{formula}</p>}
+        <p>{body}</p>
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
           <p class="text-meta"></p>
@@ -46,11 +48,7 @@ const schema={'@context':'https://schema.org','@graph':[
           </table>
         </div>}
       </section>)}
-      {examples && <>
-        <h2>Worked examples</h2>
-        <ul class="list-disc space-y-2 pl-5">{examples.map(e=><li>{e}</li>)}</ul>
-      </>}
-      {furtherReading?.map(({heading,paragraphs,topics})=><section>
+      {furtherReading.map(({heading,paragraphs,topics})=><section>
         <h2>{heading}</h2>
         {paragraphs?.map(p=><p>{p}</p>)}
         {topics?.map(([title,body])=><section class="mt-4">

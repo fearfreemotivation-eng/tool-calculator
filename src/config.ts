@@ -40,7 +40,7 @@ export const tools = {
     description:
       'Convert litres to kilograms for water, milk or olive oil. Enter your own density, switch back to litres or check a UK pint of milk.',
     h1: 'Litres to Kilograms Converter (L to kg)',
-    intro: 'Estimate the weight of a liquid.',
+    intro: 'The weight of a litre depends on the liquid.',
     initial: 1,
   },
   ounce: {
@@ -52,7 +52,7 @@ export const tools = {
     description:
       '1 oz is 28.35 g rounded. Convert 5 oz, 28 oz or a fraction to grams, go from grams to ounces, and avoid fluid ounce mix-ups.',
     h1: 'Ounces to Grams Converter (oz to g)',
-    intro: 'Enter a decimal or a fraction such as 2 1/2.',
+    intro: 'The weight in grams depends on the ounce type.',
     initial: 1,
   },
   jug: {
@@ -65,7 +65,7 @@ export const tools = {
     description:
       'Convert grams into ml for water, milk, oil and wheat flour. Compare 100 g portions and see why a measuring jug gives different readings.',
     h1: 'Grams to ml Converter by Ingredient',
-    intro: 'Estimate jug readings by ingredient.',
+    intro: 'The volume depends on the ingredient.',
     initial: 100,
   },
   heat: {
@@ -77,7 +77,7 @@ export const tools = {
     description:
       '0 °F is about 255.37 K. Convert Fahrenheit to kelvin, check the Celsius equivalent and see the formula for freezing, boiling and absolute zero.',
     h1: 'Fahrenheit to Kelvin Converter (°F to K)',
-    intro: 'See kelvin and Celsius together.',
+    intro: 'Convert Fahrenheit to kelvin, with Celsius shown alongside.',
     initial: 0,
   },
 } as const;

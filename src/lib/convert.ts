@@ -11,6 +11,8 @@ export const lbPerStone = 14;
 export const kgPerLb = 0.45359237;
 export const kgPerStone = lbPerStone * kgPerLb;
 export const absoluteZero = -459.67;
+export const kelvinAtZeroC = 273.15;
+export const fahrenheitRatio = { numerator: 5, denominator: 9 } as const;
 
 export function parse(raw: string, fractions = false) {
   let s = raw.trim().replace('−', '-');
@@ -99,13 +101,14 @@ export function temperature(n: number, reverse = false) {
     throw Error(
       reverse ? 'Kelvin cannot be negative.' : 'Enter −459.67 °F or higher.',
     );
-  const k = reverse ? n : ((n - absoluteZero) * 5) / 9;
+  const { numerator, denominator } = fahrenheitRatio;
+  const k = reverse ? n : ((n - absoluteZero) * numerator) / denominator;
   // The forward conversion of exactly 0 °F has a repeating decimal in K.
   // Recognise only that point, leaving genuinely small temperatures intact.
   const f = !reverse
     ? n
-    : n === (-absoluteZero * 5) / 9
+    : n === (-absoluteZero * numerator) / denominator
       ? 0
-      : (n * 9) / 5 + absoluteZero;
-  return { k: check(k), f: check(f, absoluteZero), c: k - 273.15 };
+      : (n * denominator) / numerator + absoluteZero;
+  return { k: check(k), f: check(f, absoluteZero), c: k - kelvinAtZeroC };
 }
