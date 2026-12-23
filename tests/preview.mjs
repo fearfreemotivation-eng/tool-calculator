@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { SITE_URL, tools, ids, path } from '../src/config.ts';
+import { SITE_URL, tools, ids, path, updated } from '../src/config.ts';
 const base = 'http://127.0.0.1:4321';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
@@ -29,24 +29,51 @@ try {
     m[1].replace(SITE_URL, ''),
   );
   assert.equal(new Set(urls).size, 13);
-  const phrases = [
-    'liter in kilogram',
-    'liter to kilograms',
-    'liters kilograms',
-    'l kg',
-    'g into ml',
-    'grams vs ml',
-    'gram vs ml',
-    '0 f to kelvin',
-    'fahrenheit in kelvin',
-    'conversion fahrenheit kelvin',
-    '100lbs in stone',
-    'pounds in stone',
-    'conversion lbs to stones',
-    '28oz to g',
-    'ounce to g converter',
-    '5 ounce to grams',
-  ];
+  // Check each guide's answers and examples on its own route. Allow the
+  // questions to be phrased naturally, including spaces between values and units.
+  const guideChecks = {
+    stone: [
+      /100 lb is 7 st 2 lb/i,
+      /divide .*pounds by 14/i,
+      /100 ÷ 14.*remainder of 2/i,
+      /7\.2 st is 7 st 2\.8 lb/i,
+      /150 lb is 10 st 10 lb/i,
+      /7 × 14 \+ 2 = 100 lb/i,
+    ],
+    liquid: [
+      /litre of water weighs about 1 kg/i,
+      /kg = L × density/i,
+      /four-pint UK bottle.*2\.34 kg/i,
+      /litre of milk.*1\.03 kg/i,
+      /UK pint of olive oil.*0\.52 kg/i,
+      /2\.06 kg of milk.*2 L/i,
+    ],
+    jug: [
+      /mass.*grams.*volume.*millilitres/i,
+      /divide .*grams by .*density in g\/ml/i,
+      /100 g of milk.*97\.09 ml/i,
+      /100 g of wheat flour.*191\.94 ml/i,
+      /100 ml of olive oil.*91\.8 g/i,
+    ],
+    ounce: [
+      /5 oz.*141\.75 g/i,
+      /28 oz.*793\.79 g/i,
+      /100 g is about 3\.53 regular ounces/i,
+      /troy ounce weighs 31\.1034768 g/i,
+      /UK fluid ounce of water.*28\.41 g/i,
+      /divide the grams by the same number/i,
+    ],
+    heat: [
+      /0 °F is about 255\.37 K/i,
+      /−17\.78 °C/,
+      /K = \(°F \+ 459\.67\) × 5\/9/,
+      /−459\.67 °F/,
+      /−40 °F is 233\.15 K/,
+      /−40 °C/,
+      /°F = K × 9\/5 − 459\.67/,
+      /273\.15 K equals 32 °F/,
+    ],
+  };
   for (const width of [360, 1366]) {
     const height = width === 360 ? 640 : 768;
     const page = await browser.newPage({
@@ -138,8 +165,26 @@ try {
           )),
       );
       assert.equal(await el('.ad').count(), 2);
-      assert.equal(await el('details').count(), 6);
-      assert.equal(await el('time').innerText(), '22 December 2026');
+      const questions = await el('details summary').allTextContents();
+      assert([5, 6].includes(questions.length));
+      assert.equal(new Set(questions).size, questions.length);
+      const guide = await el(
+        'article section > p, article li, article details',
+      ).evaluateAll((nodes) =>
+        nodes
+          .map((n) => n.textContent)
+          .join(' ')
+          .replace(/\s+/g, ' '),
+      );
+      for (const answer of guideChecks[id])
+        assert.match(guide, answer, url + ' ' + answer);
+      assert.equal(
+        await el('time').innerText(),
+        new Date(updated).toLocaleDateString('en-GB', {
+          dateStyle: 'long',
+          timeZone: 'UTC',
+        }),
+      );
       const graph = JSON.parse(
         await el('script[type="application/ld+json"]').textContent(),
       )['@graph'];
@@ -300,8 +345,6 @@ try {
       await result(expected[id]);
       console.log(width, id, 'passed');
     }
-    for (const phrase of phrases)
-      assert.equal(copy.split(phrase).length - 1, 1, phrase);
     for (const excluded of [
       'suggested next step',
       'cite or embed',

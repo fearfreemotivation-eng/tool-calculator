@@ -132,7 +132,7 @@ Do not deploy or push anywhere.
 ## 9. Weakness checklist (all 35 are mandatory)
 These were found on the competitor's pages in my audit of 21 December 2026. Each line is what OUR page must do. The batch is not complete while any ID is open.
 
-For search phrases written in quotes: use each once, in natural English (a heading, FAQ or sentence). No keyword lists, hidden text or repetition.
+Editorial note for all sections. Exact search phrases are no longer required. Cover the search intent and the facts behind each phrase in natural British English. Keep all required topics and factual checks. Avoid keyword lists, hidden text and repetition.
 
 ### Litres to kg
 - L1 (High) Table follows the selected liquid (competitor kept water values after choosing milk).
