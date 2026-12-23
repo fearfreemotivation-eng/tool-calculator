@@ -85,7 +85,6 @@ try {
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(page.url() + ': ' + msg.text());
     });
-    let copy = '';
     const titles = new Set(),
       descriptions = new Set();
     const el = (s) => page.locator(s);
@@ -212,11 +211,22 @@ try {
         ),
         true,
       );
-      copy += await page
+      const copy = await page
         .locator('main')
         .evaluate((main) =>
           main.textContent.toLowerCase().replace(/\s+/g, ' '),
         );
+      for (const excluded of ['suggested next step', 'cite or embed'])
+        assert(!copy.includes(excluded), url + ' ' + excluded);
+      assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone' ? 1 : 0, url);
+      if (id === 'stone') {
+        assert.deepEqual(await el('article h2').allTextContents(), [
+          'What this converter does', 'How to use it', 'How to convert lbs to stones',
+          'Pounds in stone chart', 'Worked examples', 'Why results may differ',
+          'Common mistakes', 'Frequently asked questions', 'Sources',
+        ]);
+        assert.equal(await el('article ol > li').count(), 3);
+      }
       if (!process.env.SKIP_SCREENSHOTS && width === 360)
         await page.screenshot({
           path: 'screenshots/' + tools[id].slug + '.png',
@@ -345,12 +355,6 @@ try {
       await result(expected[id]);
       console.log(width, id, 'passed');
     }
-    for (const excluded of [
-      'suggested next step',
-      'cite or embed',
-      'common mistakes',
-    ])
-      assert(!copy.includes(excluded));
     console.log(width, titles.size, 'pages + robots and sitemap');
     await page.close();
   }

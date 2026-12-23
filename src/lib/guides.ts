@@ -6,6 +6,7 @@ import {
   fmt,
   mixed,
   pounds,
+  kgPerLb,
   lbPerStone,
   volumes,
   fluid,
@@ -28,6 +29,10 @@ const fao = [
   'https://www.fao.org/4/ap815e/ap815e.pdf',
 ];
 type Guide = {
+  overview?: string;
+  steps?: string[];
+  rounding?: string;
+  mistakes?: string[];
   sections: [string, string, number?][];
   examples: string[];
   faq: [string, string][];
@@ -35,20 +40,13 @@ type Guide = {
 };
 export const guides: Record<import('../config').Id, Guide> = {
   stone: {
+    overview: 'You get your weight in stone and pounds, with decimal stone and kilograms underneath.',
+    steps: [
+      'Enter the weight in pounds from your bathroom scales.',
+      'Read the whole stones (st) and the pounds left over (lb).',
+      'Tap Copy to copy the result in stone and pounds.',
+    ],
     sections: [
-      [
-        'What is 100 lbs in stone?',
-        '100 lb is ' +
-          mixed(100) +
-          '. Seven stone is ' +
-          pounds(7, 0) +
-          ' lb, which leaves 2 lb.',
-      ],
-      [
-        'Pounds in stone chart',
-        'If a form asks for stone and pounds separately, use the middle column. For a single box that accepts decimals, use the last column.',
-        0,
-      ],
       [
         'How to convert lbs to stones',
         '1 st = ' +
@@ -56,13 +54,19 @@ export const guides: Record<import('../config').Id, Guide> = {
           ' lb. Divide the weight in pounds by 14. Count one stone for each full group of 14 lb, then write any pounds left over alongside it.',
       ],
       [
-        'Decimal stone vs stone and pounds',
-        'The 0.2 in 7.2 st means two tenths of a stone. To find the extra pounds, multiply 0.2 by 14.',
+        'Pounds in stone chart',
+        'If a form asks for stone and pounds separately, use the middle column. For a single box that accepts decimals, use the last column.',
+        0,
       ],
     ],
     examples: [
-      '100 ÷ 14 gives 7 with a remainder of 2. You can check the extra pounds by subtracting 7 × 14 from 100.',
+      '100 lb is ' + mixed(100) + '. 100 ÷ 14 gives 7 with a remainder of 2. You can check the extra pounds by subtracting 7 × 14 from 100.',
       '140 lb divides evenly by 14, so the result is ' + mixed(140) + '.',
+    ],
+    rounding: `For 160 lb, the converter shows ${fmt(160 * kgPerLb)} kg. If your bathroom scales round to one decimal place, you’ll see ${fmt(160 * kgPerLb, 1)} kg for the same weight.`,
+    mistakes: [
+      'After you tap Swap, enter 10 st 5 lb as 10 and 5. Putting the full 145 lb alongside 10 st counts the stones twice.',
+      'Look at the pounds alone and a change from 9 st 13 lb to 10 st 1 lb looks like a drop. The weight has gone up by 2 lb.',
     ],
     faq: [
       [

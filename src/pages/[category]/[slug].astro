@@ -12,7 +12,7 @@ interface Props { id:Id }
 const {id}=Astro.props;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const {sections,examples,faq,sources}=guides[id];
+const {overview,steps,sections,examples,rounding,mistakes,faq,sources}=guides[id];
 const grids=tables(defaults(id));
 const url=absolute(path(id));
 const crumbs=[['Home','/'],[categories[category][0],'/'+category+'/'],[name,path(id)]];
@@ -34,6 +34,14 @@ const schema={'@context':'https://schema.org','@graph':[
     <a class="link text-meta mt-2" href="#caption-0">View reference table ↓</a>
     <div class="ad" aria-hidden="true"></div>
     <article class="guide-grid">
+      {overview && <section>
+        <h2>What this converter does</h2>
+        <p>{overview}</p>
+      </section>}
+      {steps && <section>
+        <h2>How to use it</h2>
+        <ol class="list-decimal space-y-2 pl-5 max-w-copy">{steps.map(step=><li>{step}</li>)}</ol>
+      </section>}
       {sections.map(([heading,body,index])=><section>
         <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2><p>{body}</p>
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
@@ -48,6 +56,14 @@ const schema={'@context':'https://schema.org','@graph':[
       </section>)}
       <h2>Worked examples</h2>
       <ul class="list-disc space-y-2 pl-5">{examples.map(e=><li>{e}</li>)}</ul>
+      {rounding && <section>
+        <h2>Why results may differ</h2>
+        <p>{rounding}</p>
+      </section>}
+      {mistakes && <section>
+        <h2>Common mistakes</h2>
+        <ul class="list-disc space-y-2 pl-5">{mistakes.map(mistake=><li>{mistake}</li>)}</ul>
+      </section>}
       <div class="ad" aria-hidden="true"></div>
       <h2>Frequently asked questions</h2>
       {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}
