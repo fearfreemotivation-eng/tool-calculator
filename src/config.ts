@@ -1,5 +1,6 @@
 export const SITE_NAME = 'SITE_NAME';
 export const SITE_URL = 'https://example.com';
+export const ADS_ENABLED = false;
 export const updated = '2026-12-23';
 
 export const categories = {

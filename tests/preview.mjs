@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { SITE_URL, tools, ids, path, updated } from '../src/config.ts';
+import { ADS_ENABLED, SITE_URL, tools, ids, path, updated } from '../src/config.ts';
 const base = 'http://127.0.0.1:4321';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
@@ -167,7 +167,7 @@ try {
             [await res.text(), expected[id]],
           )),
       );
-      assert.equal(await el('.ad').count(), 2);
+      assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
       const questions = await el('details summary').allTextContents();
       assert(id === 'stone' ? questions.length === 10 : [5, 6].includes(questions.length));
       assert.equal(new Set(questions).size, questions.length);

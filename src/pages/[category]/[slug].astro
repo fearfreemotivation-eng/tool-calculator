@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Calculator from '../../components/Calculator.astro';
 import Tools from '../../components/Tools.astro';
-import {absolute,categories,ids,path,tools,updated,SITE_NAME,type Id} from '../../config';
+import {absolute,categories,ids,path,tools,updated,ADS_ENABLED,SITE_NAME,type Id} from '../../config';
 import {guides} from '../../lib/guides';
 import {defaults,tables} from '../../lib/calculator';
 export function getStaticPaths(){
@@ -32,7 +32,7 @@ const schema={'@context':'https://schema.org','@graph':[
     <p class="intro">{tool.intro}</p>
     <Calculator {id}/>
     <a class="link text-meta mt-2" href="#caption-0">View reference table ↓</a>
-    <div class="ad" aria-hidden="true"></div>
+    {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section>
         <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2>
@@ -56,7 +56,7 @@ const schema={'@context':'https://schema.org','@graph':[
           <p>{body}</p>
         </section>)}
       </section>)}
-      <div class="ad" aria-hidden="true"></div>
+      {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
       <h2>Frequently asked questions</h2>
       {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}
       <h2>Sources</h2>

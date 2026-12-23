@@ -1,46 +1,15 @@
-# Astro Starter Kit: Basics
+# UK unit converters
 
-```sh
-npm create astro@latest -- --template basics
-```
+Static Astro site with five converters for weight, cooking and temperature. Calculations run in the browser. Shared formulas live in `src/lib/convert.ts` and guide content in `src/lib/guides.ts`.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Local development
 
-## 🚀 Project Structure
+Use Node.js 22.23.4 or later. Run `npm ci` to install dependencies, then `npm run dev` to start Astro.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Tests and preview
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+Run `npm test` for unit tests and `npm run build` to generate `dist/`. Start the built site with `npm run preview -- --host 127.0.0.1 --port 4321`.
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+In a second terminal, run `npx playwright install chromium` once, then `npm run verify` to check the preview on mobile and desktop.
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Ad placeholders are disabled by default. Set `ADS_ENABLED` in `src/config.ts` to `true` and rebuild to reserve space for them.
