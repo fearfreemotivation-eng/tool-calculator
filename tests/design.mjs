@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
-import { ADS_ENABLED, tools, ids, path, SITE_URL } from '../src/config.ts';
+import { ADS_ENABLED, tools, ids, path, SITE_NAME, SITE_URL } from '../src/config.ts';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
 });
@@ -94,7 +94,7 @@ try {
         await goto(url);
         const id = ids.find((k) => path(k) === url);
         await fit([w, url]);
-        assert.equal(await el('.logo').innerText(), 'SITE_NAME');
+        assert.equal(await el('.logo').innerText(), SITE_NAME);
         const small = await el(
           'a:visible,button:visible,input:visible,select:visible,summary:visible',
         ).evaluateAll((nodes) =>

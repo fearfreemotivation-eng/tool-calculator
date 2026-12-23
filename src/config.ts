@@ -1,6 +1,7 @@
 import {measureTools} from './measureTools.ts';
-export const SITE_NAME = 'SITE_NAME';
-export const SITE_URL = 'https://example.com';
+export const SITE_NAME = 'ProperSums';
+export const SITE_URL = 'https://propersums.co.uk';
+export const CONTACT_EMAIL = 'hello@propersums.co.uk';
 export const ADS_ENABLED = false;
 export const updated = '2026-12-23';
 
@@ -102,7 +103,7 @@ export const info = {
   ],
   contact: [
     'Contact',
-    'To report a conversion issue, include the tool name, the units and an example value. The contact address below is a placeholder and cannot receive mail yet.',
+    'To report a conversion issue, include the tool name, the units and an example value.',
   ],
   terms: [
     'Terms',

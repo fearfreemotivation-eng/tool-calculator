@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Tools from '../components/Tools.astro';
-import {SITE_NAME,ids,tools,categories,info} from '../config';
+import {SITE_NAME,CONTACT_EMAIL,ids,tools,categories,info} from '../config';
 export function getStaticPaths(){
   return Object.entries({...categories,...info}).map(([page,[name,description]])=>({params:{page},props:{name,description}}));
 }
@@ -13,6 +13,6 @@ const list=ids.filter(id=>tools[id].category===Astro.params.page);
     {!!list.length && <nav aria-label="Breadcrumb" id="breadcrumb"><ol><li><a class="link" href="/">Home</a></li><li aria-current="page">{name}</li></ol></nav>}
     <h1>{name}</h1>
     <p class={list.length?'intro mb-6':'my-6'}>{description}</p>
-    {list.length ? <Tools list={list}/> : <p>Contact address (placeholder) — [CONTACT_EMAIL]</p>}
+    {list.length ? <Tools list={list}/> : <p>Email <a class="link" href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a></p>}
   </div>
 </Layout>
