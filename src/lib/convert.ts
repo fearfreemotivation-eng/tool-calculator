@@ -13,6 +13,10 @@ export const absoluteZero = -459.67;
 
 export function parse(raw: string, fractions = false) {
   let s = raw.trim().replace('−', '-');
+  if (fractions && /^(?:\d+\s*)?½$/.test(s)) {
+    s = s.slice(0, -1).trimEnd() + ' 1/2';
+    s = s.trim();
+  }
   if (s.includes(',')) {
     if (!/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(s)) {
       throw Error(
@@ -37,12 +41,17 @@ function check(n: number, min = 0) {
 }
 export function fmt(n: number, places = 2) {
   if (!Number.isFinite(n)) throw Error('Try a smaller number.');
-  return Intl.NumberFormat('en-GB', {
+  if (n === 0) return '0';
+  const rounded = Intl.NumberFormat('en-GB', {
     maximumFractionDigits: places,
     useGrouping: false,
-  })
-    .format(n)
-    .replace(/^-0$/, '0');
+  }).format(n);
+  return Number(rounded) === 0
+    ? n.toLocaleString('en-GB', {
+        maximumSignificantDigits: 4,
+        useGrouping: false,
+      })
+    : rounded;
 }
 export function splitStone(lb: number) {
   const st = Math.floor(check(lb) / lbPerStone);
@@ -90,6 +99,12 @@ export function temperature(n: number, reverse = false) {
       reverse ? 'Kelvin cannot be negative.' : 'Enter −459.67 °F or higher.',
     );
   const k = reverse ? n : ((n - absoluteZero) * 5) / 9;
-  const f = reverse ? (n * 9) / 5 + absoluteZero : n;
+  // The forward conversion of exactly 0 °F has a repeating decimal in K.
+  // Recognise only that point, leaving genuinely small temperatures intact.
+  const f = !reverse
+    ? n
+    : n === (-absoluteZero * 5) / 9
+      ? 0
+      : (n * 9) / 5 + absoluteZero;
   return { k: check(k), f: check(f, absoluteZero), c: k - 273.15 };
 }

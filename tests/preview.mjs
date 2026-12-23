@@ -172,7 +172,7 @@ try {
         .evaluate((main) =>
           main.textContent.toLowerCase().replace(/\s+/g, ' '),
         );
-      if (width === 360)
+      if (!process.env.SKIP_SCREENSHOTS && width === 360)
         await page.screenshot({
           path: 'screenshots/' + tools[id].slug + '.png',
         });
@@ -196,13 +196,17 @@ try {
       }
       if (id === 'heat') {
         await fill('-1');
+        await el('#amount').blur();
         await result('Kelvin cannot be negative.');
       }
       await click('reset');
       await result(expected[id]);
       await fill('');
+      assert(await el('#error').isHidden());
+      await el('#amount').blur();
       await result('Enter a valid number.');
       await fill('invalid');
+      await el('#amount').blur();
       await result('Enter a valid number.');
       await fill('-460');
       assert(await el('#copy').isDisabled());

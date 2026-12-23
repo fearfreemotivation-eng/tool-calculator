@@ -607,6 +607,13 @@
   #result small {
     @apply text-unit md:text-unit-lg text-ink tracking-normal font-semibold;
   }
+  /* Keep the error and disabled Copy action together on compact screens. */
+  #result:empty {
+    min-height: 1rem;
+  }
+  #detail:empty {
+    min-height: 0;
+  }
   #detail {
     @apply min-h-5;
   }
@@ -634,14 +641,14 @@
     .action:hover {
       @apply bg-answer border-brand;
     }
-    #copy:hover {
+    #copy:not(.copied):enabled:hover {
       @apply bg-brand-hover;
     }
   }
   .action:active {
     @apply bg-pressed;
   }
-  #copy:active {
+  #copy:not(.copied):enabled:active {
     @apply bg-brand-press;
   }
   #copy:disabled,

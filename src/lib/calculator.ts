@@ -112,6 +112,27 @@ export function calculate(s: State) {
     : 'Approximate density · ' + d + (id === 'liquid' ? ' kg/L' : ' g/ml');
   return { main: fmt(value) + ' ' + suffix, detail, value };
 }
+// Keep generated input values at round-trip precision. Only the visible
+// field is shortened, and manual input replaces the precise value.
+function rawNumber(value: number) {
+  return value.toLocaleString('en-GB', {
+    useGrouping: false,
+    maximumSignificantDigits: 17,
+  });
+}
+export function stoneFields(st: number, rest: number) {
+  return Number(fmt(rest)) === lbPerStone
+    ? { raw: String(st + 1), extra: '0' }
+    : { raw: String(st), extra: rawNumber(rest) };
+}
+export function swapped(s: State) {
+  const out = calculate(s);
+  const values =
+    s.id === 'stone' && !s.reverse
+      ? stoneFields(out.value, out.extra!)
+      : { raw: rawNumber(out.value), extra: '0' };
+  return { ...s, ...values, reverse: !s.reverse };
+}
 export function tables(s: State) {
   function grid(
     headers: string[],

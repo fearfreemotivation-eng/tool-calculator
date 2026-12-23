@@ -31,10 +31,12 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     <Calculator {id}/>
+    <a class="link text-meta mt-2" href="#caption-0">View reference table ↓</a>
     <div class="ad" aria-hidden="true"></div>
     <article class="guide-grid">
       {sections.map(([heading,body,index])=><section>
-        <h2 id={index!==undefined?'caption-'+index:undefined}>{heading}</h2><p>{body}</p>
+        <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2><p>{body}</p>
+        {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
           <p class="text-meta"></p>
           <table aria-labelledby={'caption-'+index} data-columns={grids[index].headers.length}>

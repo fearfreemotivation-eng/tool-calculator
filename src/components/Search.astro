@@ -19,20 +19,24 @@ const {id}=Astro.props;
   for(const root of document.querySelectorAll('.finder')){
     const input=root.querySelector('input')!, clear=root.querySelector('button')!;
     input.oninput=()=>{
-      const query=input.value.trim().toLowerCase();
+      const query=input.value.trim().toLowerCase().replace(/°\s+([fc])/g,'°$1');
+      const words=query.split(/[\s-]+/).filter(Boolean);
       clear.hidden=!input.value;
       root.querySelector<HTMLElement>('.initial')!.hidden=!!query;
       let count=0;
       for(const group of root.querySelectorAll('section')){
         const start=count;
         for(const tile of group.querySelectorAll<HTMLElement>('[data-search]')){
-          tile.hidden=!query || !query.split(/\s+/).every(w=>tile.dataset.search!.includes(w));
+          const tokens=tile.dataset.search!.split(/[\s-]+/);
+          tile.hidden=!words.length || !words.every(w=>
+            w.length<=2 || w==='lbs' ? tokens.includes(w) : tokens.some(t=>t.startsWith(w))
+          );
           if(!tile.hidden) count++;
         }
         group.hidden=count===start;
       }
       root.querySelector('h2')!.textContent=!query?'Popular converters':count?'Matching converters':'No matches. Try a unit such as oz.';
-      root.querySelector('[role=status]')!.textContent=query?String(count):'';
+      root.querySelector('[role=status]')!.textContent=query?(count===1?'1 converter found':count+' converters found'):'';
     };
     clear.onclick=()=>{input.value='';input.dispatchEvent(new Event('input'));input.focus()};
   }

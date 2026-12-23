@@ -1,6 +1,14 @@
-import { parse } from './convert';
-import { quantities, spaced, suffix } from './display';
-import { defaults, calculate, tables, labels, density } from './calculator';
+import { parse, fmt, splitStone, lbPerStone } from './convert';
+import { quantities, spaced, suffix, swapLabel } from './display';
+import {
+  defaults,
+  calculate,
+  tables,
+  labels,
+  density,
+  swapped,
+  stoneFields,
+} from './calculator';
 import type { Id } from '../config';
 
 const get = (id: string) => document.getElementById(id)!;
@@ -33,7 +41,9 @@ orderPresets();
 const box = document.querySelectorAll('table');
 function overflow(table: HTMLTableElement) {
   const frame = table.parentElement!;
-  if (frame.scrollWidth > frame.clientWidth) {
+  const scrolls = frame.scrollWidth > frame.clientWidth && !table.hidden;
+  (frame.previousElementSibling as HTMLElement).hidden = !scrolls;
+  if (scrolls) {
     frame.tabIndex = 0;
     frame.setAttribute('role', 'region');
     frame.setAttribute(
@@ -71,13 +81,17 @@ function clearCopy() {
   get('fallback').textContent = '';
   get('copy').classList.remove('copied');
 }
-function update(refresh = false) {
-  previous = undefined;
+function update(refresh = false, editing = false) {
   revision++;
   clearCopy();
   clearTimeout(timer);
   const fluid = state.mode === 'fluid';
   const custom = state.food === 'Custom' && (id !== 'ounce' || fluid);
+  const swap = get('swap');
+  swap.title = swapLabel(state);
+  swap.setAttribute('aria-label', swap.title);
+  if (get('presets')) get('presets').hidden = state.reverse;
+  if (get('density-help')) get('density-help').hidden = !custom;
   get('unit').textContent = labels(state);
   get('suffix').textContent = suffix(state);
   get('warning').hidden =
@@ -95,7 +109,9 @@ function update(refresh = false) {
   error.textContent = '';
   for (const input of document.querySelectorAll('#calculator input')) {
     input.removeAttribute('aria-invalid');
-    input.removeAttribute('aria-describedby');
+    if (input.id === 'custom')
+      input.setAttribute('aria-describedby', 'density-help');
+    else input.removeAttribute('aria-describedby');
   }
   const result = get('result');
   result.replaceChildren();
@@ -126,25 +142,30 @@ function update(refresh = false) {
     field('copy').disabled = true;
     get('detail').textContent = '';
     get('announcement').textContent = '';
-    let target = 'amount';
-    try {
-      const amount = parse(state.raw, id === 'ounce');
-      if (custom) {
-        target = 'custom';
-        density(state);
-        target = 'amount';
+    if (!editing) {
+      let target = 'amount';
+      try {
+        const amount = parse(state.raw, id === 'ounce');
+        if (custom) {
+          target = 'custom';
+          density(state);
+          target = 'amount';
+        }
+        if (id === 'stone' && state.reverse && amount >= 0) target = 'extra';
+      } catch {
+        /* The first failing field owns the message. */
       }
-      if (id === 'stone' && state.reverse && amount >= 0) target = 'extra';
-    } catch {
-      /* The first failing field owns the message. */
+      field(target).setAttribute('aria-invalid', 'true');
+      field(target).setAttribute(
+        'aria-describedby',
+        target === 'custom' ? 'error density-help' : 'error',
+      );
+      get(target === 'custom' ? 'ingredients' : 'amount')
+        .closest('.control-pair,.amount-row')!
+        .after(error);
+      error.textContent = (e as Error).message;
+      error.hidden = false;
     }
-    field(target).setAttribute('aria-invalid', 'true');
-    field(target).setAttribute('aria-describedby', 'error');
-    get(target === 'custom' ? 'ingredients' : 'amount')
-      .closest('.control-pair,.amount-row')!
-      .after(error);
-    error.textContent = (e as Error).message;
-    error.hidden = false;
   }
   const unit = suffix({ ...state, reverse: false });
   if (get('quick')) get('quick').textContent = unit;
@@ -194,11 +215,14 @@ function update(refresh = false) {
   } catch (e) {
     box.forEach((table) => {
       table.hidden = true;
-      table.previousElementSibling!.textContent = (e as Error).message;
+      table.previousElementSibling!.textContent = editing
+        ? ''
+        : (e as Error).message;
     });
   }
 }
-for (const key of [
+
+const keys = [
   'raw',
   'extra',
   'food',
@@ -206,77 +230,133 @@ for (const key of [
   'mode',
   'region',
   'volume',
-] as const) {
+] as const;
+const amount = field('amount');
+let generated = false;
+
+function commit() {
+  if (field('copy').disabled) {
+    update(true);
+    return;
+  }
+  if (id === 'stone' && state.reverse) {
+    const { st, rest } = splitStone(calculate(state).value);
+    if (
+      parse(state.extra) >= lbPerStone ||
+      !Number.isInteger(parse(state.raw)) ||
+      Number(fmt(rest)) === lbPerStone
+    ) {
+      Object.assign(state, stoneFields(st, rest));
+      generated = true;
+      sync();
+    }
+  }
+}
+for (const key of keys) {
   const el = field(key === 'raw' ? 'amount' : key);
-  el?.addEventListener('input', () => {
+  if (!el) continue;
+  const numeric = key === 'raw' || key === 'extra' || key === 'custom';
+  el.addEventListener('input', () => {
+    previous = undefined;
+    if (key === 'raw' || key === 'extra') generated = false;
     state = { ...state, [key]: el.value };
-    update(key !== 'raw' && key !== 'extra');
+    update(
+      key !== 'raw' && key !== 'extra',
+      numeric || (key === 'food' && el.value === 'Custom' && !state.custom),
+    );
   });
+  if (numeric) {
+    el.addEventListener('blur', commit);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') commit();
+    });
+  }
 }
 choices.forEach(
   (b) =>
     (b.onclick = () => {
+      previous = undefined;
       state.food = b.dataset.food!;
-      update(true);
+      update(true, b.dataset.food === 'Custom' && !state.custom);
     }),
 );
-function sync() {
-  for (const key of [
-    'raw',
-    'extra',
-    'food',
-    'custom',
-    'mode',
-    'region',
-    'volume',
-  ] as const) {
+function sync(editing = false) {
+  for (const key of keys) {
     const el = field(key === 'raw' ? 'amount' : key);
-    if (el) el.value = state[key];
+    if (!el) continue;
+    const raw = state[key];
+    el.value =
+      generated && (key === 'raw' || key === 'extra') ? fmt(parse(raw)) : raw;
   }
-  update(true);
+  update(true, editing);
 }
 get('reset').onclick = () => {
+  previous = undefined;
+  generated = false;
   state = defaults(id);
   sync();
 };
+// A blur error could shift Reset, Swap or a preset between pointerdown
+// and click. Let the action commit the entry instead. Tab still validates.
+get('calculator').addEventListener('pointerdown', (event) => {
+  if (
+    event.target instanceof Element &&
+    event.target.closest('button') &&
+    field('copy').disabled &&
+    document.activeElement instanceof HTMLInputElement
+  ) {
+    event.preventDefault();
+  }
+});
 get('swap').onclick = () => {
+  if (field('copy').disabled) {
+    update(true);
+    return;
+  }
   const original = { raw: state.raw, extra: state.extra };
   if (previous) {
-    Object.assign(state, previous);
-  } else
-    try {
-      const out = calculate(state);
-      state.raw = out.value.toLocaleString('en-GB', {
-        useGrouping: false,
-        maximumSignificantDigits: 17,
-      });
-      state.extra = (out.extra ?? 0).toLocaleString('en-GB', {
-        useGrouping: false,
-        maximumSignificantDigits: 17,
-      });
-    } catch {
-      state.raw = '';
-      state.extra = '0';
-    }
-  state.reverse = !state.reverse;
+    state = { ...state, ...previous, reverse: !state.reverse };
+    previous = undefined;
+    generated = false;
+  } else {
+    state = swapped(state);
+    previous = original;
+    generated = true;
+  }
   sync();
-  if (!field('copy').disabled) previous = original;
 };
-document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(
-  (b) =>
-    (b.onclick = () => {
-      state.reverse = false;
-      state.raw = b.dataset.preset!;
-      sync();
-    }),
-);
-if (get('sign'))
-  get('sign').onclick = () => {
-    state.raw = state.raw.startsWith('-')
-      ? state.raw.slice(1)
-      : '-' + state.raw;
+for (const b of chips)
+  b.onclick = () => {
+    if (state.reverse) return;
+    previous = undefined;
+    generated = false;
+    state.raw = b.dataset.preset!;
     sync();
   };
+if (get('sign'))
+  get('sign').onclick = () => {
+    previous = undefined;
+    const raw = state.raw.trim();
+    state.raw = /^[-−]/.test(raw) ? raw.slice(1) : '-' + raw.replace(/^\+/, '');
+    sync(!raw || raw === '-' || raw === '−');
+  };
+
+// Keep the decimal keypad open while inserting the two characters it lacks.
+for (const button of document.querySelectorAll<HTMLButtonElement>(
+  '[data-insert]',
+)) {
+  button.onpointerdown = (e) => e.preventDefault();
+  button.onclick = () => {
+    amount.focus({ preventScroll: true });
+    amount.setRangeText(
+      button.dataset.insert!,
+      amount.selectionStart!,
+      amount.selectionEnd!,
+      'end',
+    );
+    amount.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+}
 
 get('copy').onclick = async () => {
   const at = revision;
@@ -292,3 +372,5 @@ get('copy').onclick = async () => {
       get('fallback').textContent = 'Select the result to copy it manually.';
   }
 };
+
+(get('calculator') as HTMLFieldSetElement).disabled = false;

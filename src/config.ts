@@ -22,7 +22,7 @@ export const tools = {
     category: 'weight-mass',
     slug: 'pounds-to-stone',
     name: 'Pounds to stone',
-    keywords: 'lb lbs st kg stones',
+    keywords: 'lb lbs st kg stones pound kilogram kilograms',
     title: 'Lbs to Stones Converter (UK Stone and Pounds)',
     description:
       '100 lb equals 7 st 2 lb. Convert pounds into stone and pounds, decimal stone and kilograms, or reverse using separate st and lb fields.',
@@ -34,7 +34,8 @@ export const tools = {
     category: 'weight-mass',
     slug: 'litres-to-kg',
     name: 'Litres to kg',
-    keywords: 'l kilograms milk water oil pint gallon density',
+    keywords:
+      'l litre liter liters kilogram kilograms milk water oil pint pints gallon gallons uk density',
     title: 'Litres to kg Converter (L to kg): Water, Milk & Oil',
     description:
       'Convert litres to kilograms for water, milk or olive oil. Enter your own density, switch back to litres or check a UK pint of milk.',
@@ -46,7 +47,7 @@ export const tools = {
     category: 'weight-mass',
     slug: 'ounces-to-grams',
     name: 'Ounces to grams',
-    keywords: 'oz g troy fluid fractions',
+    keywords: 'oz g ounce gram troy fluid fl uk us fraction fractions',
     title: 'Ounces to Grams Converter (oz to g): 5 oz and 28 oz',
     description:
       '1 oz is 28.35 g rounded. Convert 5 oz, 28 oz or a fraction to grams, go from grams to ounces, and avoid fluid ounce mix-ups.',
@@ -58,7 +59,8 @@ export const tools = {
     category: 'kitchen-cooking',
     slug: 'grams-to-ml',
     name: 'Grams to ml',
-    keywords: 'g millilitres flour milk water oil density',
+    keywords:
+      'g gram millilitre millilitres milliliter milliliters flour milk water oil density',
     title: 'Grams to ml Converter: Milk, Flour, Oil & Water',
     description:
       'Convert grams into ml for water, milk, oil and wheat flour. Compare 100 g portions and see why a measuring jug gives different readings.',
@@ -70,7 +72,7 @@ export const tools = {
     category: 'temperature',
     slug: 'fahrenheit-to-kelvin',
     name: 'Fahrenheit to kelvin',
-    keywords: 'f k c celsius degrees',
+    keywords: 'f °f k c °c celsius degree degrees',
     title: 'Fahrenheit to Kelvin Converter (°F to K) and Formula',
     description:
       '0 °F is about 255.37 K. Convert Fahrenheit to kelvin, check the Celsius equivalent and see the formula for freezing, boiling and absolute zero.',

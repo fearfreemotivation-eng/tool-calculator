@@ -1,5 +1,11 @@
 import { it, expect } from 'vitest';
-import { calculate, defaults, tables } from '../src/lib/calculator';
+import {
+  calculate,
+  defaults,
+  tables,
+  swapped,
+  stoneFields,
+} from '../src/lib/calculator';
 import {
   mixed,
   pounds,
@@ -66,6 +72,9 @@ it('validates commas in reverse pounds and custom density', () => {
 });
 
 it.each([
+  ['½', '14.17 g'],
+  ['2½', '70.87 g'],
+  ['2 ½', '70.87 g'],
   ['1/2', '14.17 g'],
   ['2 1/2', '70.87 g'],
 ])('keeps ounce fraction %s working', (raw, expected) => {
@@ -73,7 +82,40 @@ it.each([
   expect(() => parse(raw)).toThrow();
 });
 
-it('suppresses rounded negative zero', () => expect(fmt(-1e-12)).toBe('0'));
+it.each([
+  [-0, '0'],
+  [-1e-12, '-0.000000000001'],
+  [0.001234567, '0.001235'],
+  [0.0049999, '0.005'],
+  [0.005, '0.01'],
+  [28.349523125, '28.35'],
+  [0.001, '0.001'],
+] as const)('keeps meaningful digits for %s', (n, display) =>
+  expect(fmt(n)).toBe(display),
+);
+it('preserves tiny conversion results and real zero on a temperature swap', () => {
+  expect(calculate({ ...defaults('jug'), raw: '0.001' }).main).toBe('0.001 ml');
+  const reverse = swapped(defaults('heat'));
+  expect(Number(reverse.raw)).toBe(temperature(0).k);
+  expect(calculate(reverse).main).toBe('0 °F');
+});
+it('rejects invalid swaps without mutating the entry or direction', () => {
+  const s = { ...defaults('ounce'), raw: '1,5' };
+  expect(() => swapped(s)).toThrow(/decimal point/);
+  expect(s).toEqual({ ...defaults('ounce'), raw: '1,5' });
+});
+it('carries a rounded stone remainder on swap and normalises whole stones', () => {
+  expect(swapped({ ...defaults('stone'), raw: '13.999999' })).toMatchObject({
+    raw: '1',
+    extra: '0',
+    reverse: true,
+  });
+  expect(stoneFields(8, 0)).toEqual({ raw: '8', extra: '0' });
+  expect(swapped({ ...defaults('stone'), raw: '13.994' })).toMatchObject({
+    raw: '0',
+    extra: '13.994',
+  });
+});
 it('renders the default stone result and secondary values', () => {
   expect(calculate(defaults('stone'))).toMatchObject({
     main: '7 st 2 lb',

@@ -2,14 +2,14 @@
 import type {Id} from '../config';
 import {defaults,calculate,labels,presets} from '../lib/calculator';
 import {densities,volumes,fluid} from '../lib/convert';
-import {suffix,quantities,spaced} from '../lib/display';
+import {suffix,quantities,spaced,swapLabel} from '../lib/display';
 interface Props {id:Id}
 const {id}=Astro.props;
 const s=defaults(id);
 const result=calculate(s);
 const foods = [...Object.keys(densities).filter(f=>id!=='liquid'||f!=='Wheat flour'),'Custom'];
 ---
-<div id="calculator" data-id={id} class="calculator-grid">
+<fieldset disabled id="calculator" data-id={id} class="calculator-grid">
   <div class="converter-fields">
     {id==='liquid' && <div class="control-pair">
       <label>Volume unit<select id="volume">{Object.keys(volumes).map(u=><option>{u}</option>)}</select></label>
@@ -25,17 +25,21 @@ const foods = [...Object.keys(densities).filter(f=>id!=='liquid'||f!=='Wheat flo
     </div>}
     {['ounce','liquid','jug'].includes(id) && <div class="control-pair" id="ingredients" hidden>
       {id==='ounce' && <label data-span="full">Ingredient<select disabled id="food">{foods.map(f=><option>{f}</option>)}</select></label>}
-      <label hidden id="density">Density ({id==='liquid'?'kg/L':'g/ml'})<input disabled type="text" id="custom" inputmode="decimal"/></label>
+      <label hidden id="density">Density ({id==='liquid'?'kg/L':'g/ml'})<input disabled type="text" id="custom" aria-describedby="density-help" inputmode="decimal"/></label>
     </div>}
     <div class="amount-row">
       <div class="amounts">
         <label><span id="unit">{labels(s)}</span>
           <span class="number"><input type="text" id="amount" inputmode="decimal" value={s.raw} autocomplete="off"/><span aria-hidden="true" id="suffix">{suffix(s)}</span></span>
         </label>
-        {id==='heat' && <button class="action icon" id="sign" aria-label="Change sign">+/−</button>}
+        {id==='ounce' && <>
+          <button class="action icon" data-insert=" " aria-label="Insert space for a mixed fraction" title="Insert space"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7v6h16V7"/></svg></button>
+          <button class="action icon" data-insert="/" aria-label="Insert fraction slash" title="Insert fraction slash">/</button>
+        </>}
+        {id==='heat'  && <button class="action icon" id="sign" aria-label="Change sign">+/−</button>}
         {id==='stone' && <label id="remainder" hidden>Pounds (lb)<span class="number"><input type="text" disabled id="extra" inputmode="decimal" value="0"/><span aria-hidden="true">lb</span></span></label>}
       </div>
-      <button class="action icon" id="swap" aria-label="Swap" title="Swap"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>
+      <button class="action icon" id="swap" aria-label={swapLabel(s)} title={swapLabel(s)}><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>
     </div>
     <p hidden id="error" role="alert"></p>
   </div>
@@ -50,14 +54,16 @@ const foods = [...Object.keys(densities).filter(f=>id!=='liquid'||f!=='Wheat flo
     <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
   </div>
   <div class="actions">
-    {presets[id] && <div class="preset-list">
+    {['ounce','liquid','jug'].includes(id) && <p hidden id="density-help" class="text-meta text-muted">Use the mass of one {id==='liquid'?'litre in kg':'millilitre in grams'}. For milk, enter 1.03.</p>}
+    {presets[id] && <div class="preset-list" id="presets">
       <span class="text-meta" id="quick">{suffix(s)}</span>
       {presets[id]?.map(n=><button data-preset={n} aria-label={(n===0.5?'½':n===2.5?'2½':n===-40?'−40':n)+' '+suffix(s)} aria-pressed={n===Number(s.raw)}>{n===0.5?'½':n===2.5?'2½':n===-40?'−40':n}</button>)}
     </div>}
     <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>
     <p hidden id="warning">Packed flour takes up less space. For accuracy, weigh it on scales.</p>
   </div>
-</div>
+</fieldset>
+<noscript><p class="text-meta mt-2">This is the default result. Enable JavaScript to convert another value.</p></noscript>
 <script>
   import '../lib/client';
 </script>

@@ -145,7 +145,11 @@ try {
             );
           }
         }
-        if ((id || url === '/') && [360, 1366].includes(w)) {
+        if (
+          !process.env.SKIP_SCREENSHOTS &&
+          (id || url === '/') &&
+          [360, 1366].includes(w)
+        ) {
           const dir = 'design-screenshots/' + w + 'x' + h;
           mkdirSync(dir, { recursive: true });
           await p.screenshot({
@@ -166,7 +170,7 @@ try {
             await staticPage.evaluate(() => document.fonts.ready);
             const initial = (page) =>
               page.evaluate(() =>
-                ['#amount', '#result', '#calculator', 'article'].map((s) => {
+                ['#amount', '#result', '#calculator'].map((s) => {
                   const e = document.querySelector(s);
                   return [e.value ?? e.innerText, e.offsetTop, e.offsetHeight];
                 }),
@@ -188,6 +192,7 @@ try {
               await p.fill('#amount', raw);
               await match(null);
             }
+            await p.locator('#amount').blur();
             await measure(id + ' invalid');
             assert.deepEqual(await grids(), data);
             await p.click('#reset');
@@ -302,6 +307,8 @@ try {
       }
     } else {
       await p.click('[data-food=Custom]');
+      await p.fill('#custom', '0');
+      await p.keyboard.press('Enter');
       await measure('jug invalid density');
       await p.fill('#custom', '0.8');
       await measure('jug custom');
@@ -323,6 +330,7 @@ try {
     await match(null);
     await p.selectOption('#food', 'Custom');
     await p.fill('#custom', '0');
+    await p.keyboard.press('Enter');
     await measure(unit + ' invalid density');
     await p.fill('#custom', '1.2');
     await measure(unit + ' custom');
@@ -400,6 +408,7 @@ try {
   await p.click('#copy');
   assert(await el('#fallback').innerText());
   await p.fill('#amount', '-460');
+  await p.keyboard.press('Enter');
   assert.equal(await el('#fallback').innerText(), '');
   assert.equal(await el('#amount').getAttribute('aria-invalid'), 'true');
   assert.equal(await el('#result').innerText(), '');

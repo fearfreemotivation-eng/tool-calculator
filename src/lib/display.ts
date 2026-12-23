@@ -19,3 +19,21 @@ export const quantities = (main: string) =>
   });
 export const spaced = (value: string) =>
   value.replace(/(\d) (?=[a-z°])/gi, '$1\u00a0');
+
+export function swapLabel(s: State) {
+  const name = (reverse: boolean) => {
+    if (s.id === 'stone') return reverse ? 'stone and pounds' : 'pounds';
+    if (s.id === 'heat') return reverse ? 'kelvin' : 'Fahrenheit';
+    if (s.id === 'ounce')
+      return reverse
+        ? 'grams'
+        : s.mode === 'fluid'
+          ? s.region
+          : s.mode === 'oz'
+            ? 'ounces'
+            : 'troy ounces';
+    if (s.id === 'jug') return reverse ? 'millilitres' : 'grams';
+    return reverse ? 'kilograms' : s.volume === 'L' ? 'litres' : s.volume + 's';
+  };
+  return 'Swap to convert ' + name(!s.reverse) + ' to ' + name(s.reverse);
+}
