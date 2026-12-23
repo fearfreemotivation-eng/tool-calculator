@@ -116,6 +116,17 @@ it('carries a rounded stone remainder on swap and normalises whole stones', () =
     extra: '13.994',
   });
 });
+it('carries rounded pounds at whole stone boundaries', () => {
+  for (let st = 1; st <= 22; st++) {
+    const boundary = pounds(st, 0);
+    expect(mixed(boundary - 0.006)).toBe(`${st - 1} st 13.99 lb`);
+    expect(mixed(boundary - 0.004)).toBe(`${st} st 0 lb`);
+    expect(mixed(boundary)).toBe(`${st} st 0 lb`);
+  }
+});
+it('converts half a stone to seven extra pounds', () => {
+  expect(mixed(pounds(10.5, 0))).toBe('10 st 7 lb');
+});
 it('renders the default stone result and secondary values', () => {
   expect(calculate(defaults('stone'))).toMatchObject({
     main: '7 st 2 lb',
@@ -165,8 +176,11 @@ it.each([
   () => parse('1+2', true),
   () => parse('Infinity'),
 ])('rejects invalid input %s', (fn) => expect(fn).toThrow());
-it('builds the stone reference chart', () =>
-  expect(tables(defaults('stone'))[0].rows.map((row) => row[1])).toEqual([
+it('builds only the seven-row stone reference chart', () => {
+  const charts = tables(defaults('stone'));
+  expect(charts).toHaveLength(1);
+  expect(charts[0].rows.map((row) => row[0])).toEqual(['14', '98', '100', '112', '140', '150', '180']);
+  expect(charts[0].rows.map((row) => row[1])).toEqual([
     '1 st 0 lb',
     '7 st 0 lb',
     '7 st 2 lb',
@@ -174,4 +188,5 @@ it('builds the stone reference chart', () =>
     '10 st 0 lb',
     '10 st 10 lb',
     '12 st 12 lb',
-  ]));
+  ]);
+});

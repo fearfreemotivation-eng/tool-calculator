@@ -7,6 +7,8 @@ import {
   mixed,
   pounds,
   kgPerLb,
+  kgPerStone,
+  splitStone,
   lbPerStone,
   volumes,
   fluid,
@@ -14,6 +16,27 @@ import {
   densities as d,
   absoluteZero,
 } from './convert';
+
+const weightText = (text: string) => text.replace(/(\d) (st|lb|kg)\b/g, '$1\u00a0$2');
+
+const monthStart = pounds(12, 4);
+const monthEnd = pounds(12, 9);
+const formLb = pounds(11, 8);
+const boundaryLb = pounds(11, 0);
+const changeLb = 3;
+const halfStoneLb = pounds(0.5, 0);
+const decimalExample = pounds(10.5, 0);
+const decimalWeight = 11.5;
+const decimalLb = pounds(decimalWeight, 0);
+const separateLb = pounds(11, 5);
+const raceLb = pounds(9, 7);
+const race = splitStone(raceLb);
+
+const nextStone = 9;
+const shortBy = 1;
+const nextLb = pounds(nextStone, 0);
+const halfPoundExample = pounds(11, 3.5);
+const half = splitStone(halfPoundExample);
 const milk = d.Milk,
   oil = d['Olive oil'],
   flour = d['Wheat flour'];
@@ -29,46 +52,94 @@ const fao = [
   'https://www.fao.org/4/ap815e/ap815e.pdf',
 ];
 type Guide = {
-  overview?: string;
-  steps?: string[];
-  rounding?: string;
-  mistakes?: string[];
-  sections: [string, string, number?][];
-  examples: string[];
+  sections: [heading: string, body: string, index?: number][];
+  examples?: string[];
+  furtherReading?: {
+    heading: string;
+    paragraphs?: string[];
+    topics?: [title: string, explanation: string][];
+  }[];
   faq: [string, string][];
   sources: string[][];
 };
 export const guides: Record<import('../config').Id, Guide> = {
   stone: {
-    overview: 'You get your weight in stone and pounds, with decimal stone and kilograms underneath.',
-    steps: [
-      'Enter the weight in pounds from your bathroom scales.',
-      'Read the whole stones (st) and the pounds left over (lb).',
-      'Tap Copy to copy the result in stone and pounds.',
-    ],
     sections: [
       [
         'How to convert lbs to stones',
-        '1 st = ' +
-          lbPerStone +
-          ' lb. Divide the weight in pounds by 14. Count one stone for each full group of 14 lb, then write any pounds left over alongside it.',
+        `Divide the weight in pounds by ${lbPerStone}. Count the whole stones, then write the remainder in pounds.`,
       ],
       [
         'Pounds in stone chart',
         'If a form asks for stone and pounds separately, use the middle column. For a single box that accepts decimals, use the last column.',
         0,
       ],
+      [
+        'Decimal stone vs stone and pounds',
+        weightText(`${fmt(decimalExample / lbPerStone)} st is ${mixed(decimalExample)}. The 0.5 means half a stone. To find the extra pounds, multiply the decimal part by ${lbPerStone} (0.5 × ${lbPerStone} = ${halfStoneLb} lb).`),
+      ],
     ],
-    examples: [
-      '100 lb is ' + mixed(100) + '. 100 ÷ 14 gives 7 with a remainder of 2. You can check the extra pounds by subtracting 7 × 14 from 100.',
-      '140 lb divides evenly by 14, so the result is ' + mixed(140) + '.',
-    ],
-    rounding: `For 160 lb, the converter shows ${fmt(160 * kgPerLb)} kg. If your bathroom scales round to one decimal place, you’ll see ${fmt(160 * kgPerLb, 1)} kg for the same weight.`,
-    mistakes: [
-      'After you tap Swap, enter 10 st 5 lb as 10 and 5. Putting the full 145 lb alongside 10 st counts the stones twice.',
-      'Look at the pounds alone and a change from 9 st 13 lb to 10 st 1 lb looks like a drop. The weight has gone up by 2 lb.',
+    furtherReading: [
+      {
+        heading: 'Worked examples',
+        topics: [
+          [
+            weightText(`${boundaryLb - changeLb} lb is ${mixed(boundaryLb - changeLb)}`),
+            weightText(`${boundaryLb} lb is exactly ${splitStone(boundaryLb).st} st. If you take away ${changeLb} lb, you have ${splitStone(boundaryLb - changeLb).st} full stone and ${lbPerStone} − ${changeLb} = ${lbPerStone - changeLb} lb left over.`),
+          ],
+          [
+            'Comparing two readings a month apart',
+            weightText(`If your scales showed ${monthStart} lb (${mixed(monthStart)}) last month and ${monthEnd} lb (${mixed(monthEnd)}) today, the difference is ${monthEnd - monthStart} lb.`),
+          ],
+          [
+            'Filling in a form that asks for kilograms',
+            weightText(`If your scales show ${formLb} lb, enter ${fmt(formLb * kgPerLb)} kg. That’s ${formLb} × ${kgPerLb}, rounded to two decimal places.`),
+          ],
+        ],
+      },
+      {
+        heading: 'How to convert stone back to pounds',
+        topics: [
+          [
+            weightText(`${mixed(halfPoundExample)} is ${halfPoundExample} lb`),
+            weightText(`Start with the whole stones. ${half.st} × ${lbPerStone} = ${pounds(half.st, 0)} lb. Then add the extra ${half.rest} lb.`),
+          ],
+          [
+            weightText(`${mixed(nextLb - shortBy)} is ${nextLb - shortBy} lb`),
+            weightText(`It’s quicker to count back from ${nextStone} st. That’s ${nextLb} lb, so subtract ${shortBy} lb to get ${nextLb - shortBy} lb.`),
+          ],
+        ],
+      },
+      {
+        heading: 'Stone, pounds and kilograms',
+        paragraphs: [
+          weightText(`One pound is exactly ${kgPerLb} kg. One stone weighs ${lbPerStone} times as much, or ${fmt(kgPerStone, 8)} kg.`),
+        ],
+      },
+      {
+        heading: 'Where you’ll see stone in the UK',
+        paragraphs: [
+          weightText(`In British horse racing, ${race.st}-${race.rest} means ${mixed(raceLb)}. It’s the weight of the jockey and their equipment together.`),
+        ],
+      },
+      {
+        heading: 'Why results may differ',
+        paragraphs: [
+          weightText(`For 160 lb, the converter shows ${fmt(160 * kgPerLb)} kg. Your bathroom scales may show ${fmt(160 * kgPerLb, 1)} kg for the same weight if they round to one decimal place.`),
+        ],
+      },
+      {
+        heading: 'Common mistakes',
+        topics: [
+          [
+            'Pasting units into a numbers-only box',
+            'Copy includes the st and lb labels. If the form only accepts numbers, type each figure into its own box.',
+          ],
+        ],
+      },
     ],
     faq: [
+      ['How many pounds are in a stone?', weightText(`One stone is exactly ${lbPerStone} lb.`)],
       [
         'What is 100 lb in decimal stone?',
         'Divide 100 by 14. Rounded to four decimal places, that’s ' +
@@ -84,6 +155,16 @@ export const guides: Record<import('../config').Id, Guide> = {
         'No. 7.2 st is ' + mixed(pounds(7.2, 0)) + '.',
       ],
       ['What is 150 lb in stone?', '150 lb is ' + mixed(150) + '.'],
+      ['What is 280 lb in stone?', weightText(`280 lb is exactly ${splitStone(280).st} st.`)],
+      [
+        weightText(`Is ${decimalWeight} st the same as ${mixed(separateLb)}?`),
+        weightText(`No. ${decimalWeight} st is ${mixed(decimalLb)} (${decimalLb} lb). That’s ${decimalLb - separateLb} lb more than ${mixed(separateLb)}.`),
+      ],
+      ['How many pounds are in half a stone?', weightText(`Half a stone is ${halfStoneLb} lb.`)],
+      [
+        'Can I enter decimal pounds?',
+        weightText(`Yes. If your scales show ${fmt(146.5)} lb, type ${fmt(146.5)}. You’ll see ${mixed(146.5)}.`),
+      ],
       [
         'How do I convert stone and pounds back to pounds?',
         'Multiply the stone figure by 14, then add the extra pounds. For 7 st 2 lb, that’s 7 × 14 + 2 = ' +
@@ -91,7 +172,10 @@ export const guides: Record<import('../config').Id, Guide> = {
           ' lb.',
       ],
     ],
-    sources: [nist],
+    sources: [
+      nist,
+      ['British Horseracing Authority · How handicap weights are determined', 'https://www.britishhorseracing.com/races-can-horse-run-handicap-rating/'],
+    ],
   },
   liquid: {
     sections: [

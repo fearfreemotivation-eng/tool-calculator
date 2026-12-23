@@ -27,7 +27,7 @@ export const tools = {
     description:
       '100 lb equals 7 st 2 lb. Convert pounds into stone and pounds, decimal stone and kilograms, or reverse using separate st and lb fields.',
     h1: 'Lbs to Stones and Pounds Converter',
-    intro: 'Check mixed stone, decimal stone and kg.',
+    intro: 'Convert pounds to stone and pounds, decimal stone or kilograms.',
     initial: 100,
   },
   liquid: {

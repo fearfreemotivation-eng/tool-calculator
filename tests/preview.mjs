@@ -33,9 +33,9 @@ try {
   // questions to be phrased naturally, including spaces between values and units.
   const guideChecks = {
     stone: [
-      /100 lb is 7 st 2 lb/i,
+      /151 lb is 10 st 11 lb/i,
       /divide .*pounds by 14/i,
-      /100 ÷ 14.*remainder of 2/i,
+      /Pasting units into a numbers-only box/i,
       /7\.2 st is 7 st 2\.8 lb/i,
       /150 lb is 10 st 10 lb/i,
       /7 × 14 \+ 2 = 100 lb/i,
@@ -165,10 +165,10 @@ try {
       );
       assert.equal(await el('.ad').count(), 2);
       const questions = await el('details summary').allTextContents();
-      assert([5, 6].includes(questions.length));
+      assert(id === 'stone' ? questions.length === 10 : [5, 6].includes(questions.length));
       assert.equal(new Set(questions).size, questions.length);
       const guide = await el(
-        'article section > p, article li, article details',
+        'article section > p, article h3, article li, article details',
       ).evaluateAll((nodes) =>
         nodes
           .map((n) => n.textContent)
@@ -221,11 +221,24 @@ try {
       assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone' ? 1 : 0, url);
       if (id === 'stone') {
         assert.deepEqual(await el('article h2').allTextContents(), [
-          'What this converter does', 'How to use it', 'How to convert lbs to stones',
-          'Pounds in stone chart', 'Worked examples', 'Why results may differ',
+          'How to convert lbs to stones', 'Pounds in stone chart',
+          'Decimal stone vs stone and pounds', 'Worked examples',
+          'How to convert stone back to pounds', 'Stone, pounds and kilograms',
+          'Where you’ll see stone in the UK', 'Why results may differ',
           'Common mistakes', 'Frequently asked questions', 'Sources',
         ]);
-        assert.equal(await el('article ol > li').count(), 3);
+        assert(await el('#stone-help').isVisible());
+        assert.doesNotMatch(guide, /100 lb is 7 st 2 lb|100 ÷ 14|\b72 kg\b|Counting the stones twice/i);
+        assert.equal(await el('table').count(), 1);
+        assert(await el('table').isVisible());
+        assert.deepEqual(await page.evaluate(html => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          return [...doc.querySelectorAll('tbody')].map(body => body.rows.length);
+        }, await res.text()), [7]);
+        assert.equal(await el('details table').count(), 0);
+        assert.equal(await el('details[open]').count(), 0);
+        assert.equal(await el('tbody tr[aria-current] th').textContent(), '100');
+        assert.match(guide, /10\.5 st.*10 st 7 lb/);
       }
       if (!process.env.SKIP_SCREENSHOTS && width === 360)
         await page.screenshot({
@@ -248,6 +261,7 @@ try {
         assert.equal(await el('#extra').inputValue(), '2');
         await el('#extra').fill('3');
         await result('101 lb');
+        assert.equal(await el('tbody tr[aria-current]').count(), 0);
       }
       if (id === 'heat') {
         await fill('-1');
@@ -348,6 +362,14 @@ try {
         await result('0 K');
       }
       if (id === 'stone') {
+        await fill('0');
+        await result('0 st 0 lb');
+        await fill('-1');
+        await el('#amount').blur();
+        await result('Enter a non-negative amount.');
+        assert(await el('#copy').isDisabled());
+        await fill('153.996');
+        await result('11 st 0 lb');
         await fill('13.999999');
         await result('1 st 0 lb');
       }

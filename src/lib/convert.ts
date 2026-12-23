@@ -9,6 +9,7 @@ export const ounces = { oz: 28.349523125, 'troy oz': 31.1034768 };
 export const fluid = { 'UK fl oz': 28.4130625, 'US fl oz': 29.5735295625 };
 export const lbPerStone = 14;
 export const kgPerLb = 0.45359237;
+export const kgPerStone = lbPerStone * kgPerLb;
 export const absoluteZero = -459.67;
 
 export function parse(raw: string, fractions = false) {
