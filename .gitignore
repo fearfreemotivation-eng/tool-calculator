@@ -1,6 +1,13 @@
 # build output
 dist/
 
+# Local archives and screenshots
+/batch1.zip
+/design-screenshots.zip
+/design-screenshots/
+/screenshots/
+/pilot/
+
 # generated types
 .astro/
 

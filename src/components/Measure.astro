@@ -24,7 +24,7 @@ const max=id==='weight'?3:id==='angle'?10:0;
       <div class="amounts">
         {[first,second].map((name,i)=><div class="dimension" hidden={!name}>
           <label><span id={i?'second-label':'first-label'}>{name}</span>
-            <span class="number"><input id={i?'extra':'amount'} type="text" autocomplete="off" inputmode="decimal" aria-describedby="help error" value={i?state.extra:state.raw}/></span>
+            <span class="number"><input id={i?'extra':'amount'} type="text" autocomplete="off" inputmode="decimal" aria-describedby="amount-help error" value={i?state.extra:state.raw}/></span>
           </label>
           {area && <select id={i?'second':'unit'} aria-label={name+' unit'}>{Object.keys(lengths).map(u=><option>{u}</option>)}</select>}
         </div>)}
@@ -32,7 +32,7 @@ const max=id==='weight'?3:id==='angle'?10:0;
       </div>
       {!area && <button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
     </div>
-    <p class="text-meta text-muted" id="help">{help}</p>
+    <p class="text-meta text-muted" id="amount-help">{help}</p>
     <p hidden id="error" role="alert"></p>
   </div>
   <Answer {result} label={area?'Total area':'Result'}/>

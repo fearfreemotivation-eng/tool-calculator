@@ -13,30 +13,57 @@ const heightReading = height(initialEntry('height'));
 const bodyWeight = (kg: number) => mixedWeight(kg / kgPerLb);
 export const measureGuides: Record<MeasureId, Guide> = {
   weight: {
+    formula: 'Pounds = kilograms ÷ ' + kgPerLb,
     sections: [
       [
         'From kilos to stones and pounds',
-        'Pounds = kilograms ÷ ' +
-          kgPerLb +
-          '. Count one stone for each full group of 14 lb. The pounds left over go after the stone figure.',
+        'Count one stone for each full group of 14 lb. The pounds left over go after the stone figure.',
       ],
       [
         'Body weights in stones and pounds',
         'The second column shows the remaining pounds to two decimal places.',
         0,
       ],
-      [
-        'Back to kilograms',
-        'Multiply the stone figure by 14, add the spare pounds and multiply the total by ' +
-          kgPerLb +
-          '. Keep the pounds separate from the stone figure when you enter them.',
-      ],
     ],
-    examples: [
-      'If your scales read 65 kg, your weight is about ' + bodyWeight(65) + '.',
-      'At 80 kg, you have 12 full groups of 14 lb. That gives about ' +
-        bodyWeight(80) +
-        '.',
+    furtherReading: [
+      {
+        heading: 'Worked examples',
+        topics: [
+          [
+            '65 kg in stones and pounds',
+            'If your scales read 65 kg, your weight is about ' +
+              bodyWeight(65) +
+              '.',
+          ],
+          [
+            '80 kg in stones and pounds',
+            'At 80 kg, you have 12 full groups of 14 lb. That gives about ' +
+              bodyWeight(80) +
+              '.',
+          ],
+        ],
+      },
+      {
+        heading: 'Back to kilograms',
+        paragraphs: [
+          'Multiply the stone figure by 14, add the spare pounds and multiply the total by ' +
+            kgPerLb +
+            '. Keep the pounds separate from the stone figure when you enter them.',
+        ],
+      },
+      {
+        heading: 'Common mistakes',
+        topics: [
+          [
+            'Mixing stone and pounds in one box',
+            'Choose Stones and pounds and enter each number in its own field, with 0 in pounds for an exact stone.',
+          ],
+          [
+            'Entering decimal stone as stone and pounds',
+            'Decimal digits represent a fraction of a unit, not extra pounds.',
+          ],
+        ],
+      },
     ],
     faq: [
       [
@@ -75,37 +102,65 @@ export const measureGuides: Record<MeasureId, Guide> = {
     sources: [nist],
   },
   height: {
+    formula: 'Centimetres = (feet × 12 + inches) × ' + cmPerInch,
     sections: [
       [
         'Height in centimetres',
-        'Centimetres = (feet × 12 + inches) × ' +
-          cmPerInch +
-          '. Measure barefoot with your back against a wall.',
+        'Measure barefoot with your back against a wall.',
       ],
       [
         'Height comparison',
         'Read across to find the total inches and the equivalent in centimetres.',
         0,
       ],
-      [
-        'From centimetres to feet',
-        'Divide the centimetres by ' +
-          cmPerInch +
-          ' to get inches. Count each full set of 12 inches as a foot. Round only once, at the end.',
-      ],
     ],
-    examples: [
-      'A height of 5 ft 10 in is ' +
-        feetInches(5, 10) +
-        ' inches, so 5 ft 10 in = ' +
-        tall +
-        ' cm.',
-      'If a form asks for whole inches, round ' +
-        decimal(178 / cmPerInch) +
-        ' in' +
-        ' to ' +
-        decimal(178 / cmPerInch, 0) +
-        ' in for a height of 178 cm.',
+    furtherReading: [
+      {
+        heading: 'Worked examples',
+        topics: [
+          [
+            '5 ft 10 in in centimetres',
+            'A height of 5 ft 10 in is ' +
+              feetInches(5, 10) +
+              ' inches, so 5 ft 10 in = ' +
+              tall +
+              ' cm.',
+          ],
+          [
+            '178 cm in whole inches',
+            'If a form asks for whole inches, round ' +
+              decimal(178 / cmPerInch) +
+              ' in to ' +
+              decimal(178 / cmPerInch, 0) +
+              ' in for a height of 178 cm.',
+          ],
+        ],
+      },
+      {
+        heading: 'From centimetres to feet',
+        paragraphs: [
+          'Divide the centimetres by ' +
+            cmPerInch +
+            ' to get inches. Count each full set of 12 inches as a foot. Round only once, at the end.',
+        ],
+      },
+      {
+        heading: 'Common mistakes',
+        topics: [
+          [
+            'Treating 5.10 ft as 5 ft 10 in',
+            '5.10 ft is ' +
+              decimal(5.1 * 12 * cmPerInch, 3) +
+              ' cm, while 5 ft 10 in is ' +
+              tall +
+              ' cm. Choose Feet and inches for separate fields.',
+          ],
+          [
+            'Entering 12 inches or more',
+            'In Feet and inches mode, inches must be under 12. Add 1 to feet and enter the remainder in inches.',
+          ],
+        ],
+      },
     ],
     faq: [
       [
@@ -144,25 +199,49 @@ export const measureGuides: Record<MeasureId, Guide> = {
     sources: [nist],
   },
   angle: {
+    formula: 'rad = degrees × π ÷ 180',
     sections: [
       [
         'Degrees to radians',
-        'rad = degrees × π ÷ 180. Reduce the fraction before multiplying by π to keep the answer exact.',
+        'Reduce the fraction before multiplying by π to keep the answer exact.',
       ],
       [
         'Common angles',
         'The last column rounds radians to six decimal places.',
         0,
       ],
-      [
-        'Radians to degrees',
-        'Multiply by 180 and divide by π. Use Swap to enter a decimal or a fraction such as pi/2.',
-      ],
     ],
-    examples: [10, -45, 450].map((n) => {
-      const { exact, value } = radians(String(n));
-      return decimal(n) + '° = ' + exact + ' rad, about ' + value + ' rad.';
-    }),
+    furtherReading: [
+      {
+        heading: 'Worked examples',
+        topics: [10, -45, 450].map((n) => {
+          const { exact, value } = radians(String(n));
+          return [
+            decimal(n) + '° in radians',
+            decimal(n) + '° = ' + exact + ' rad, about ' + value + ' rad.',
+          ];
+        }),
+      },
+      {
+        heading: 'Radians to degrees',
+        paragraphs: [
+          'Multiply by 180 and divide by π. Use Swap to enter a decimal or a fraction such as pi/2.',
+        ],
+      },
+      {
+        heading: 'Common mistakes',
+        topics: [
+          [
+            'Typing degrees in radians mode',
+            'Check the selected input unit before typing. Use Swap to switch between degrees and radians.',
+          ],
+          [
+            'Using zero as a denominator',
+            'Fractions such as π/0 are rejected. Enter a non-zero number below the slash.',
+          ],
+        ],
+      },
+    ],
     faq: [
       [
         'What is 10 degrees in radians in terms of π?',
@@ -200,10 +279,11 @@ export const measureGuides: Record<MeasureId, Guide> = {
     sources: [nist],
   },
   area: {
+    formula: 'Area = length × width',
     sections: [
       [
         'Area in square inches',
-        'For a rectangle, area = length × width. Convert both sides to inches first. For a triangle, measure the height at right angles to the base.',
+        'Convert both sides to inches first. For a triangle, measure the height at right angles to the base.',
       ],
       [
         'Rectangle sizes',
@@ -211,20 +291,47 @@ export const measureGuides: Record<MeasureId, Guide> = {
         0,
       ],
     ],
-    examples: [
-      'A 24 × 12 in panel covers ' +
-        decimal(squareInches('rectangle', 24, 12)) +
-        ' in².',
-      'A 600 × 300 mm tile covers about ' +
-        decimal(
-          squareInches('rectangle', 600 * lengths.mm, 300 * lengths.mm),
-          2,
-          true,
-        ) +
-        ' in².',
-      'A round top with a 12 in diameter covers about ' +
-        decimal(squareInches('circle', 12, 0), 2, true) +
-        ' in².',
+    furtherReading: [
+      {
+        heading: 'Worked examples',
+        topics: [
+          [
+            'A 24 × 12 in panel',
+            'A 24 × 12 in panel covers ' +
+              decimal(squareInches('rectangle', 24, 12)) +
+              ' in².',
+          ],
+          [
+            'A 600 × 300 mm tile',
+            'A 600 × 300 mm tile covers about ' +
+              decimal(
+                squareInches('rectangle', 600 * lengths.mm, 300 * lengths.mm),
+                2,
+                true,
+              ) +
+              ' in².',
+          ],
+          [
+            'A 12 in diameter circle',
+            'A round top with a 12 in diameter covers about ' +
+              decimal(squareInches('circle', 12, 0), 2, true) +
+              ' in².',
+          ],
+        ],
+      },
+      {
+        heading: 'Common mistakes',
+        topics: [
+          [
+            'Mixing units without changing the selector',
+            'Pick mm, cm, in, ft or yd beside each dimension so both sides convert to inches accurately.',
+          ],
+          [
+            'Using slant height for a triangle',
+            'Measure the triangle’s height at right angles to the base, not along the sloped side.',
+          ],
+        ],
+      },
     ],
     faq: [
       [

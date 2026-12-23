@@ -17,7 +17,7 @@ interface Props { id:ToolId }
 const {id}=Astro.props;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const {sections,examples,faq,sources}=isMeasure(id)?measureGuides[id]:guides[id];
+const {sections,formula,furtherReading,faq,sources}=isMeasure(id)?measureGuides[id]:guides[id];
 const grids=isMeasure(id)?[reference[id]]:tables(defaults(id));
 const key=isMeasure(id)?read[id](initialEntry(id)).key:String(tool.initial);
 const url=absolute(path(id));
@@ -40,8 +40,10 @@ const schema={'@context':'https://schema.org','@graph':[
     <a class="link text-meta mt-2" href="#caption-0">View reference table ↓</a>
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
-      {sections.map(([heading,body,index])=><section>
-        <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2><p>{body}</p>
+      {sections.map(([heading,body,index],position)=><section>
+        <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2>
+        {position===0 && formula && <p class="mb-2 font-semibold">{formula}</p>}
+        <p>{body}</p>
         {id==="weight" && index===0 && <a class="link" href={path("stone")}>Pounds to stone converter</a>}
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
@@ -53,8 +55,14 @@ const schema={'@context':'https://schema.org','@graph':[
           </table>
         </div>}
       </section>)}
-      <h2>Worked examples</h2>
-      <ul class="list-disc space-y-2 pl-5">{examples.map(e=><li>{e}</li>)}</ul>
+      {furtherReading.map(({heading,paragraphs,topics})=><section>
+        <h2>{heading}</h2>
+        {paragraphs?.map(p=><p>{p}</p>)}
+        {topics?.map(([title,body])=><section class="mt-4">
+          <h3 class="mb-1">{title}</h3>
+          <p>{body}</p>
+        </section>)}
+      </section>)}
       {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
       <h2>Frequently asked questions</h2>
       {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}

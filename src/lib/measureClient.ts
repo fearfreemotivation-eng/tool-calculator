@@ -41,7 +41,7 @@ function render() {
   const [first, second, help] = fields(id, mode);
   get('first-label').textContent = first;
   get('second-label').textContent = second;
-  get('help').textContent = help;
+  get('amount-help').textContent = help;
   extra.closest<HTMLElement>('.dimension')!.hidden = !second;
   if (id === 'area') {
     get('unit').setAttribute('aria-label', first + ' unit');

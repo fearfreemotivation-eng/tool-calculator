@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
-import { tools, ids, path, SITE_URL } from '../src/config.ts';
+import { ADS_ENABLED, tools, ids, path, SITE_URL } from '../src/config.ts';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
 });
@@ -427,7 +427,7 @@ try {
   await p.reload();
   assert.deepEqual(
     await el('.ad').evaluateAll((as) => as.map((a) => a.offsetHeight)),
-    [278, 278],
+    ADS_ENABLED ? [278, 278] : [],
   );
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: 320,

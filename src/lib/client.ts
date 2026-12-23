@@ -1,6 +1,6 @@
 import './tableOverflow';
 import { parse, fmt, splitStone, lbPerStone } from './convert';
-import { quantities, spaced, suffix, swapLabel } from './display';
+import { amountHelp, quantities, spaced, suffix, swapLabel } from './display';
 import {
   defaults,
   calculate,
@@ -80,6 +80,7 @@ function update(refresh = false, editing = false) {
   if (id === 'ounce') field('food').disabled = !fluid;
   reveal('density', 'custom', custom, id === 'ounce' ? 'food' : undefined);
   reveal('remainder', 'extra', state.reverse);
+  get('amount-help').textContent = amountHelp(state);
   choices.forEach((b) =>
     b.setAttribute('aria-pressed', String(b.dataset.food === state.food)),
   );
@@ -90,6 +91,8 @@ function update(refresh = false, editing = false) {
     input.removeAttribute('aria-invalid');
     if (input.id === 'custom')
       input.setAttribute('aria-describedby', 'density-help');
+    else if (input.id === 'amount')
+      input.setAttribute('aria-describedby', 'amount-help');
     else input.removeAttribute('aria-describedby');
   }
   const result = get('result');

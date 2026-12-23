@@ -61,9 +61,9 @@ try {
     angle: [/π\/18/, /5π\/9/, /5π\/2/],
     area: [/279.00 in²/, /113.10 in²/],
     stone: [
-      /100 lb is 7 st 2 lb/i,
+      /151 lb is 10 st 11 lb/i,
       /divide .*pounds by 14/i,
-      /100 ÷ 14.*remainder of 2/i,
+      /Pasting units into a numbers-only box/i,
       /7\.2 st is 7 st 2\.8 lb/i,
       /150 lb is 10 st 10 lb/i,
       /7 × 14 \+ 2 = 100 lb/i,
@@ -72,13 +72,15 @@ try {
       /litre of water weighs about 1 kg/i,
       /kg = L × density/i,
       /four-pint UK bottle.*2\.34 kg/i,
+      /1\.836 kg.*2 L/i,
       /litre of milk.*1\.03 kg/i,
       /UK pint of olive oil.*0\.52 kg/i,
       /2\.06 kg of milk.*2 L/i,
     ],
     jug: [
-      /mass.*grams.*volume.*millilitres/i,
-      /divide .*grams by .*density in g\/ml/i,
+      /ml = grams ÷ density in g\/ml/i,
+      /250 g of milk.*242\.72 ml/i,
+      /150 ml.*154\.5 g/i,
       /100 g of milk.*97\.09 ml/i,
       /100 g of wheat flour.*191\.94 ml/i,
       /100 ml of olive oil.*91\.8 g/i,
@@ -89,12 +91,14 @@ try {
       /100 g is about 3\.53 regular ounces/i,
       /troy ounce weighs 31\.1034768 g/i,
       /UK fluid ounce of water.*28\.41 g/i,
+      /234\.12 g.*243\.69 g/i,
       /divide the grams by the same number/i,
     ],
     heat: [
       /0 °F is about 255\.37 K/i,
       /−17\.78 °C/,
-      /K = \(°F \+ 459\.67\) × 5\/9/,
+      /K = \(F − 32\) × 5\/9 \+ 273\.15/,
+      /300 K.*80\.33 °F/i,
       /−459\.67 °F/,
       /−40 °F is 233\.15 K/,
       /−40 °C/,
@@ -113,7 +117,6 @@ try {
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(page.url() + ': ' + msg.text());
     });
-    let copy = '';
     const titles = new Set(),
       descriptions = new Set();
     const el = (s) => page.locator(s);
@@ -194,10 +197,10 @@ try {
       );
       assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
       const questions = await el('details summary').allTextContents();
-      assert([5, 6].includes(questions.length));
+      assert(id === 'stone' ? questions.length === 10 : [5, 6].includes(questions.length));
       assert.equal(new Set(questions).size, questions.length);
       const guide = await el(
-        'article section > p, article li, article details',
+        'article section > p, article h3, article li, article details',
       ).evaluateAll((nodes) =>
         nodes
           .map((n) => n.textContent)
@@ -240,11 +243,60 @@ try {
         ),
         true,
       );
-      copy += await page
+      const copy = await page
         .locator('main')
         .evaluate((main) =>
           main.textContent.toLowerCase().replace(/\s+/g, ' '),
         );
+      for (const excluded of ['suggested next step', 'cite or embed'])
+        assert(!copy.includes(excluded), url + ' ' + excluded);
+      assert.equal(copy.match(/common mistakes/g)?.length ?? 0, 1, url);
+      assert.doesNotMatch(copy, /what this converter does|how to use it/);
+      assert(await el('#amount-help').isVisible());
+      assert(
+        (await el('#amount').getAttribute('aria-describedby'))
+          ?.split(/\s+/)
+          .includes('amount-help'),
+        url + ' amount-help',
+      );
+      if (id !== 'stone') {
+        const topics = title => el('article > section').filter({ has: page.getByRole('heading', {name: title, exact: true}) }).locator('h3');
+        const examples = await topics('Worked examples').count();
+        const mistakes = await topics('Common mistakes').count();
+        assert(examples > 0 && examples <= 3);
+        assert(mistakes > 0 && mistakes <= 2);
+        const rows = {
+          weight: [7],
+          height: [7],
+          angle: [9],
+          area: [7],
+          liquid: [5],
+          ounce: [8, 3],
+          jug: [4],
+          heat: [7],
+        };
+        assert.deepEqual(await el('tbody').evaluateAll(nodes => nodes.map(n => n.rows.length)), rows[id]);
+      }
+      if (id === 'stone') {
+        assert.deepEqual(await el('article h2').allTextContents(), [
+          'How to convert lbs to stones', 'Pounds in stone chart',
+          'Decimal stone vs stone and pounds', 'Worked examples',
+          'How to convert stone back to pounds', 'Stone, pounds and kilograms',
+          'Where you’ll see stone in the UK', 'Why results may differ',
+          'Common mistakes', 'Frequently asked questions', 'Sources',
+        ]);
+        assert.doesNotMatch(guide, /100 lb is 7 st 2 lb|100 ÷ 14|\b72 kg\b|Counting the stones twice/i);
+        assert.equal(await el('table').count(), 1);
+        assert(await el('table').isVisible());
+        assert.deepEqual(await page.evaluate(html => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          return [...doc.querySelectorAll('tbody')].map(body => body.rows.length);
+        }, await res.text()), [7]);
+        assert.equal(await el('details table').count(), 0);
+        assert.equal(await el('details[open]').count(), 0);
+        assert.equal(await el('tbody tr[aria-current] th').textContent(), '100');
+        assert.match(guide, /10\.5 st.*10 st 7 lb/);
+      }
       if (!process.env.SKIP_SCREENSHOTS && width === 360)
         await page.screenshot({
           path: 'screenshots/' + tools[id].slug + '.png',
@@ -336,6 +388,7 @@ try {
         assert.equal(await el('#extra').inputValue(), '2');
         await el('#extra').fill('3');
         await result('101 lb');
+        assert.equal(await el('tbody tr[aria-current]').count(), 0);
       }
       if (id === 'heat') {
         await fill('-1');
@@ -436,6 +489,14 @@ try {
         await result('0 K');
       }
       if (id === 'stone') {
+        await fill('0');
+        await result('0 st 0 lb');
+        await fill('-1');
+        await el('#amount').blur();
+        await result('Enter a non-negative amount.');
+        assert(await el('#copy').isDisabled());
+        await fill('153.996');
+        await result('11 st 0 lb');
         await fill('13.999999');
         await result('1 st 0 lb');
       }
@@ -443,12 +504,6 @@ try {
       await result(expected[id]);
       console.log(width, id, 'passed');
     }
-    for (const excluded of [
-      'suggested next step',
-      'cite or embed',
-      'common mistakes',
-    ])
-      assert(!copy.includes(excluded));
     console.log(width, titles.size, 'pages + robots and sitemap');
     await page.close();
   }
