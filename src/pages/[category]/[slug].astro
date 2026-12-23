@@ -23,23 +23,24 @@ const schema={'@context':'https://schema.org','@graph':[
 ]};
 ---
 <Layout {title} {description} {schema}>
-  <div class="wrap">
-    <nav aria-label="Breadcrumb" id="breadcrumb" class="flex flex-wrap items-center gap-x-2 text-xs md:mt-4 md:text-sm">
-      {crumbs.slice(0,2).map(([label,href])=><><a class="link" href={href}>{label}</a><span aria-hidden="true">/</span></>)}
-      <span aria-current="page">{name}</span>
-    </nav>
+  <div class="wrap tool">
+    <nav aria-label="Breadcrumb" id="breadcrumb"><ol>
+      {crumbs.slice(0,2).map(([label,href])=><li><a class="link" href={href}>{label}</a></li>)}
+      <li aria-current="page">{name}</li>
+    </ol></nav>
     <h1>{h1}</h1>
-    <p class="mt-2 mb-4 text-muted md:mb-6 md:text-lg">{tool.intro}</p>
+    <p class="intro">{tool.intro}</p>
     <Calculator {id}/>
     <div class="ad" aria-hidden="true"></div>
-    <article class="max-w-3xl">
+    <article class="guide-grid">
       {sections.map(([heading,body,index])=><section>
-        <h2>{heading}</h2><p>{body}</p>
-        {index!==undefined && <div class="mt-4 overflow-x-auto">
-          <p class="text-sm"></p>
-          <table aria-label={heading}>
+        <h2 id={index!==undefined?'caption-'+index:undefined}>{heading}</h2><p>{body}</p>
+        {index!==undefined && <div class="reference-frame mt-4">
+          <p class="text-meta"></p>
+          <table aria-labelledby={'caption-'+index} data-columns={grids[index].headers.length}>
+            <caption class="sr-only" aria-labelledby={'caption-'+index}></caption>
             <thead><tr>{grids[index].headers.map(h=><th scope="col">{h}</th>)}</tr></thead>
-            <tbody>{grids[index].rows.map(([n,...cells])=><tr><th scope="row">{n}</th>{cells.map(c=><td>{c}</td>)}</tr>)}</tbody>
+            <tbody>{grids[index].rows.map(([n,...cells])=><tr aria-current={Number(n)===tool.initial && index===0 ? "true":undefined}><th scope="row">{n}</th>{cells.map(c=><td>{c}</td>)}</tr>)}</tbody>
           </table>
         </div>}
       </section>)}

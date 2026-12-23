@@ -2,56 +2,61 @@
 import type {Id} from '../config';
 import {defaults,calculate,labels,presets} from '../lib/calculator';
 import {densities,volumes,fluid} from '../lib/convert';
+import {suffix,quantities,spaced} from '../lib/display';
 interface Props {id:Id}
 const {id}=Astro.props;
 const s=defaults(id);
 const result=calculate(s);
 const foods = [...Object.keys(densities).filter(f=>id!=='liquid'||f!=='Wheat flour'),'Custom'];
 ---
-<div id="calculator" data-id={id} class="grid border md:grid-cols-2">
-  <div class="px-4 py-3 md:p-8">
-    <div class="flex items-end gap-2">
-      <label class="min-w-0 grow"><span id="unit">{labels(s)}</span>
-        <input id="amount" inputmode="decimal" value={s.raw} autocomplete="off" class="text-2xl"/>
-      </label>
-      {id==='heat' && <button class="action size-12" id="sign" aria-label="Change sign">+/−</button>}
-      {id==='stone' && <label id="remainder" hidden class="min-w-0">Pounds (lb)<input id="extra" inputmode="decimal" value="0" class="text-2xl"/></label>}
-    </div>
-    {id==='liquid' && <div class="mt-3 grid grid-cols-2 gap-2">
-      <label>Liquid<select id="food">{foods.map(f=><option>{f}</option>)}</select></label>
+<div id="calculator" data-id={id} class="calculator-grid">
+  <div class="converter-fields">
+    {id==='liquid' && <div class="control-pair">
       <label>Volume unit<select id="volume">{Object.keys(volumes).map(u=><option>{u}</option>)}</select></label>
+      <label>Liquid<select id="food">{foods.map(f=><option>{f}</option>)}</select></label>
     </div>}
-    {id==='jug' && <fieldset class="mt-3">
-      <legend class="mb-1 text-sm">Ingredient</legend>
-      <div class="flex flex-wrap">{foods.map(f=><button class="choice" data-food={f} aria-pressed={f==='Water'}>{f}</button>)}</div>
+    {id==='jug' && <fieldset>
+      <legend class="mb-1">Ingredient</legend>
+      <div class="preset-list">{foods.map(f=><button data-food={f} aria-pressed={f==='Water'}>{f}</button>)}</div>
     </fieldset>}
-    {id==='ounce' && <>
-      <label class="mt-3">Ounce type<select id="mode"><option value="oz">Regular oz</option><option value="troy oz">Troy oz</option><option value="fluid">Fluid oz</option></select></label>
-      <div hidden id="fluid" class="mt-3 grid grid-cols-2 gap-2">
-        <label>Measure<select id="region">{Object.keys(fluid).map(u=><option>{u}</option>)}</select></label>
-        <label>Ingredient<select id="food">{foods.map(f=><option>{f}</option>)}</select></label>
+    {id==='ounce' && <div class="control-pair">
+      <label data-span="full">Ounce type<select id="mode"><option value="oz">Regular oz</option><option value="troy oz">Troy oz</option><option value="fluid">Fluid oz</option></select></label>
+      <label hidden id="fluid">Measure<select disabled id="region">{Object.keys(fluid).map(u=><option>{u}</option>)}</select></label>
+    </div>}
+    {['ounce','liquid','jug'].includes(id) && <div class="control-pair" id="ingredients" hidden>
+      {id==='ounce' && <label data-span="full">Ingredient<select disabled id="food">{foods.map(f=><option>{f}</option>)}</select></label>}
+      <label hidden id="density">Density ({id==='liquid'?'kg/L':'g/ml'})<input disabled type="text" id="custom" inputmode="decimal"/></label>
+    </div>}
+    <div class="amount-row">
+      <div class="amounts">
+        <label><span id="unit">{labels(s)}</span>
+          <span class="number"><input type="text" id="amount" inputmode="decimal" value={s.raw} autocomplete="off"/><span aria-hidden="true" id="suffix">{suffix(s)}</span></span>
+        </label>
+        {id==='heat' && <button class="action icon" id="sign" aria-label="Change sign">+/−</button>}
+        {id==='stone' && <label id="remainder" hidden>Pounds (lb)<span class="number"><input type="text" disabled id="extra" inputmode="decimal" value="0"/><span aria-hidden="true">lb</span></span></label>}
       </div>
-    </>}
-    {['ounce','liquid','jug'].includes(id) && <label hidden id="density" class="mt-3">Density ({id==='liquid'?'kg/L':'g/ml'})<input id="custom" inputmode="decimal"/></label>}
-  </div>
-  <div class="flex flex-col justify-between bg-paper px-4 py-3 md:p-8">
-    <div aria-live="polite" aria-atomic="true">
-      <div class="text-sm text-muted">Result</div>
-      <div id="result" class="text-[36px] leading-tight font-light wrap-anywhere md:text-[52px]">{result.main}</div>
-      <div id="detail" class="text-sm text-muted">{result.detail}</div>
+      <button class="action icon" id="swap" aria-label="Swap" title="Swap"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>
     </div>
-    <div class="mt-4 flex gap-2">
-      <button class="action primary" id="swap">Swap <span aria-hidden="true">⇄</span></button>
-      <button class="action" id="copy">Copy</button>
-      <button class="action border-transparent bg-transparent" id="reset">Reset</button>
-    </div>
-    <span id="status" role="status" class="text-sm"></span>
+    <p hidden id="error" role="alert"></p>
   </div>
-  {presets[id] && <div class="flex flex-wrap items-center gap-1 border-t px-2 py-2 md:col-span-2 md:px-8">
-    <span class="md:mr-2 text-sm" id="quick">{id==='heat'?'°F':'oz'}</span>
-    {presets[id]?.map(n=><button class="choice" data-preset={n}>{n===0.5?'½':n===2.5?'2½':n}</button>)}
-  </div>}
-  <p hidden id="warning" class="border-l-4 border-[#f1c21b] p-4 md:col-span-2">Packed flour takes up less space. For accuracy, weigh it on scales.</p>
+  <div class="answer">
+    <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+      <img width="20" height="20" src="/favicon.svg" alt=""/>Result
+      <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+    </div>
+    <output id="result" for="amount" aria-live="off">{quantities(result.main).map(({digits,unit},i)=><>{i?' ':''}<span>{digits}<small>{'\u00a0'+unit}</small></span></>)}</output>
+    <div id="detail" class="text-meta text-muted">{spaced(result.detail)}</div>
+    <p id="fallback" role="status" class="text-meta"></p>
+    <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+  </div>
+  <div class="actions">
+    {presets[id] && <div class="preset-list">
+      <span class="text-meta" id="quick">{suffix(s)}</span>
+      {presets[id]?.map(n=><button data-preset={n} aria-label={(n===0.5?'½':n===2.5?'2½':n===-40?'−40':n)+' '+suffix(s)} aria-pressed={n===Number(s.raw)}>{n===0.5?'½':n===2.5?'2½':n===-40?'−40':n}</button>)}
+    </div>}
+    <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>
+    <p hidden id="warning">Packed flour takes up less space. For accuracy, weigh it on scales.</p>
+  </div>
 </div>
 <script>
   import '../lib/client';

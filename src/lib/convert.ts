@@ -12,7 +12,15 @@ export const kgPerLb = 0.45359237;
 export const absoluteZero = -459.67;
 
 export function parse(raw: string, fractions = false) {
-  const s = raw.trim().replace('−', '-').replace(',', '.');
+  let s = raw.trim().replace('−', '-');
+  if (s.includes(',')) {
+    if (!/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(s)) {
+      throw Error(
+        'Use a decimal point (1.5) and commas only for thousands (1,000).',
+      );
+    }
+    s = s.replaceAll(',', '');
+  }
   const match = fractions && /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(s);
   const n = match
     ? Number(match[1] || 0) + Number(match[2]) / Number(match[3])

@@ -13,6 +13,66 @@ import {
 } from '../src/lib/convert';
 const milk = densities.Milk,
   oil = densities['Olive oil'];
+it.each([
+  ['1,000', 1000],
+  ['12,345,678.90', 12345678.9],
+  [' +123,456 ', 123456],
+  ['−1,234.5', -1234.5],
+  ['1.5', 1.5],
+  ['1000.5', 1000.5],
+] as const)('parses UK number %s', (raw, n) => expect(parse(raw)).toBe(n));
+
+it.each([
+  '1,5',
+  '1,00',
+  '12,34,567',
+  '1234,567',
+  '1,,000',
+  '1.5,000',
+  ',500',
+  '1,000,',
+])('rejects misplaced commas in %s', (raw) => {
+  expect(() => parse(raw)).toThrow(/decimal point .*thousands/);
+});
+
+it.each(['stone', 'liquid', 'ounce', 'jug', 'heat'] as const)(
+  'uses UK numbers in both directions on %s',
+  (id) => {
+    for (const reverse of [false, true]) {
+      const state = { ...defaults(id), reverse };
+      const convert = (raw: string) => calculate({ ...state, raw });
+      expect(convert('1,000')).toEqual(convert('1000'));
+      expect(convert('1,000.5')).toEqual(convert('1000.5'));
+      expect(() => convert('1,5')).toThrow(/decimal point/);
+    }
+  },
+);
+
+it('converts 1,000 lb to 71 st 6 lb', () => {
+  expect(calculate({ ...defaults('stone'), raw: '1,000' }).main).toBe(
+    '71 st 6 lb',
+  );
+});
+
+it('validates commas in reverse pounds and custom density', () => {
+  const stone = { ...defaults('stone'), reverse: true, raw: '0' };
+  const liquid = { ...defaults('liquid'), food: 'Custom' };
+  expect(calculate({ ...stone, extra: '1,000' }).main).toBe('1000 lb');
+  expect(calculate({ ...liquid, custom: '1,000' }).main).toBe('1000 kg');
+  expect(() => calculate({ ...stone, extra: '1,5' })).toThrow(/decimal point/);
+  expect(() => calculate({ ...liquid, custom: '1,5' })).toThrow(
+    /decimal point/,
+  );
+});
+
+it.each([
+  ['1/2', '14.17 g'],
+  ['2 1/2', '70.87 g'],
+])('keeps ounce fraction %s working', (raw, expected) => {
+  expect(calculate({ ...defaults('ounce'), raw }).main).toBe(expected);
+  expect(() => parse(raw)).toThrow();
+});
+
 it('suppresses rounded negative zero', () => expect(fmt(-1e-12)).toBe('0'));
 it('renders the default stone result and secondary values', () => {
   expect(calculate(defaults('stone'))).toMatchObject({

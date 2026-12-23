@@ -9,10 +9,10 @@ const icons = {
  heat:'M12 19V6a4 4 0 0 1 8 0v13a6 6 0 1 1-8 0ZM16 11v14M23 6h6M23 11h4M23 16h6'
 };
 ---
-<div class="grid md:grid-cols-2 lg:grid-cols-4">
-  {Astro.props.list.map(id=><a href={path(id)} data-search={[tools[id].name, tools[id].keywords,tools[id].category].join(' ').toLowerCase()} class="tile group">
-    <svg class="mb-6" width="36" height="36" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d={icons[id]}/></svg>
-    <span class="text-2xl">{tools[id].name}</span>
-    <span aria-hidden="true" class="mt-2 block text-right text-2xl text-brand group-hover:underline">→</span>
-  </a>)}
-</div>
+<ul class="cards">
+  {Astro.props.list.map(id=><li data-search={[tools[id].name, tools[id].keywords,tools[id].category].join(' ').toLowerCase()} ><a class="tile" href={path(id)}>
+    <svg  viewBox="0 0 32 32" stroke="currentColor" stroke-width="3.2" fill="none" aria-hidden="true"><path d={icons[id]}/></svg>
+    <span >{tools[id].name}</span>
+    <span aria-hidden="true" class="ml-auto">→</span>
+  </a></li>)}
+</ul>

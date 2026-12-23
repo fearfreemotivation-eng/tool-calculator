@@ -9,9 +9,10 @@ const {name,description}=Astro.props;
 const list=ids.filter(id=>tools[id].category===Astro.params.page);
 ---
 <Layout title={name+(list.length?' converters':'')+' | '+SITE_NAME} description={description}>
-  <div class="wrap py-12">
+  <div class:list={['wrap',!list.length && 'prose pt-10']}>
+    {!!list.length && <nav aria-label="Breadcrumb" id="breadcrumb"><ol><li><a class="link" href="/">Home</a></li><li aria-current="page">{name}</li></ol></nav>}
     <h1>{name}</h1>
-    <p class="my-6 max-w-2xl text-lg">{description}</p>
+    <p class={list.length?'intro mb-6':'my-6'}>{description}</p>
     {list.length ? <Tools list={list}/> : <p>Contact address (placeholder) — [CONTACT_EMAIL]</p>}
   </div>
 </Layout>

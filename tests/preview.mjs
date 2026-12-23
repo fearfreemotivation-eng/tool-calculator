@@ -64,13 +64,17 @@ try {
     const el = (s) => page.locator(s);
     const result = async (v) =>
       assert.equal(
-        await el('#result').innerText(),
+        await el('#error:visible, #result:not(:empty)')
+          .innerText()
+          .then((t) => t.replaceAll('\u00a0', ' ')),
         v,
         page.url() +
           ' expected ' +
           v +
           ' got ' +
-          (await el('#result').innerText()),
+          (await el('#error:visible, #result:not(:empty)')
+            .innerText()
+            .then((t) => t.replaceAll('\u00a0', ' '))),
       );
     const click = (s) => el('#' + s).click();
     const fill = (v) => el('#amount').fill(v);
@@ -124,7 +128,14 @@ try {
       await result(expected[id]);
       assert(
         (await res.text()).includes('id="result"') &&
-          (await res.text()).includes('>' + expected[id] + '</div>'),
+          (await page.evaluate(
+            ([html, value]) =>
+              new DOMParser()
+                .parseFromString(html, 'text/html')
+                .querySelector('output#result')
+                ?.textContent.replaceAll('\u00a0', ' ') === value,
+            [await res.text(), expected[id]],
+          )),
       );
       assert.equal(await el('.ad').count(), 2);
       assert.equal(await el('details').count(), 6);
@@ -147,8 +158,12 @@ try {
         [],
       );
       assert.equal(
-        await el('.ad').evaluateAll((nodes) =>
-          nodes.every((n) => !n.childElementCount && n.offsetHeight === 96),
+        await el('.ad').evaluateAll(
+          (nodes, height) =>
+            nodes.every(
+              (n) => !n.childElementCount && n.offsetHeight === height,
+            ),
+          width === 360 ? 278 : 118,
         ),
         true,
       );
