@@ -25,7 +25,7 @@ const tool=tools[id];
 const {title,description,category,h1,name}=tool;
 const related = [
   ...ids.filter(other => other !== id && tools[other].category === category),
-  ...ids.filter(other => tools[other].category !== category),
+  ...ids.filter(other => tools[other].category !== category && category!=='digital-storage'),
 ].slice(0, 4);
 const {sections,formula,furtherReading,faq,sources}=isNew(id)?forms[id].guide:isMeasure(id)?measureGuides[id]:guides[id];
 const grids=isNew(id)?[forms[id].table]:isMeasure(id)?[reference[id]]:tables(defaults(id));
@@ -54,6 +54,10 @@ const schema={'@context':'https://schema.org','@graph':[
         <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2>
         {position===0 && formula && <p class="mb-2 font-semibold">{formula}</p>}
         <p>{body}</p>
+        {id==="pounds" && index===0 && <div class="flex flex-wrap gap-x-4">
+          <a class="link" href={path("weight")}>Kilograms to stone and pounds</a>
+          <a class="link" href={path("kilos")}>Stone and pounds to kilograms</a>
+        </div>}
         {id==="weight" && index===0 && <a class="link" href={path("stone")}>Pounds to stone converter</a>}
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
@@ -85,6 +89,10 @@ const schema={'@context':'https://schema.org','@graph':[
   </div>
 </Layout>
 <style>
+  [data-tool="bytes"] table {min-inline-size: 30rem;table-layout:auto}
+  [data-tool="bytes"] table tr > :first-child {inline-size:7rem}
+  [data-tool="megabytes"] table, [data-tool="fluidOz"] table {min-inline-size: 23rem}
+  [data-tool="megabytes"] table tr > :first-child, [data-tool="fluidOz"] table tr > :first-child {inline-size:4rem}
   [data-tool="birthday"] table tr > :first-child,
   [data-tool="until"] table tr > :first-child {inline-size: 8rem}
   [data-tool="pints"] table {min-inline-size: 20rem}

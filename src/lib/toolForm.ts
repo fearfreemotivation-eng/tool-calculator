@@ -2,6 +2,7 @@ import type { Guide } from './guides';
 export type Values = Record<string, string>;
 export type Answer = {
   main: string;
+  copy?: string;
   detail: string;
   key?: string;
   swap?: Values;

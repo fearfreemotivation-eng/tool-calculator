@@ -1,3 +1,4 @@
+import { setupRows } from './runRows';
 import './tableOverflow';
 import { forms } from './forms';
 import { initial, type Answer, type Values } from './toolForm';
@@ -26,6 +27,17 @@ function clear() {
 }
 function render(tick = false) {
   const now = Date.now();
+  if (id === 'linear') {
+    for (const key of Object.keys(values))
+      if (/^(run|opening)\d/.test(key)) delete values[key];
+    for (const f of root.querySelectorAll<HTMLInputElement>(
+      '.runs input,.runs select',
+    ))
+      values[f.id] = f.value;
+    input('extraWaste').closest('label')!.hidden = values.waste !== 'custom';
+    get('stock-row').hidden = values.stock !== 'custom';
+  }
+  if (id === 'bytes') values.limit = input('limit').value;
   if (!tick) clear();
   const reverse = values.direction === 'reverse';
   let message = '';
@@ -82,6 +94,66 @@ function render(tick = false) {
       : values.standard + ' pints';
     get('presets').hidden = reverse;
   }
+  if (['bytes', 'megabytes', 'fluidOz', 'pounds'].includes(id)) {
+    const binary = values.unit === 'MiB';
+    const weight = values.mode === 'weight';
+    const labels: Record<string, string> = {
+      bytes: reverse ? 'Megabytes (MB)' : 'Bytes (B)',
+      megabytes: reverse
+        ? 'Bytes (B)'
+        : binary
+          ? 'Mebibytes (MiB)'
+          : 'Megabytes (MB)',
+      fluidOz: reverse
+        ? 'Millilitres (ml)'
+        : weight
+          ? 'Weight ounces (oz)'
+          : 'Fluid ounces (fl oz)',
+      pounds: reverse ? 'Pounds (lb)' : 'Kilograms (kg)',
+    };
+    get('amount-label').textContent = labels[id];
+    input('amount').inputMode =
+      labels[id] === 'Bytes (B)' ? 'numeric' : 'decimal';
+    if (id === 'bytes') {
+      input('places').closest('label')!.hidden = reverse;
+      root.querySelector<HTMLElement>('.file-options')!.hidden = reverse;
+      get('amount-help').textContent = reverse
+        ? 'Copy takes the largest whole byte count that fits.'
+        : form.helper;
+    }
+    if (id === 'megabytes')
+      get('amount-help').textContent = reverse
+        ? 'Enter a whole number of bytes.'
+        : form.helper;
+    if (id === 'fluidOz')
+      get('amount-help').textContent = weight
+        ? 'Use the density of your ingredient in g/ml.'
+        : reverse
+          ? 'Enter millilitres to compare UK and US fluid ounces.'
+          : form.helper;
+    if (buttons.length) {
+      get('presets').hidden = reverse;
+      for (const button of buttons) {
+        const key = button.dataset.preset!;
+        button.setAttribute(
+          'aria-pressed',
+          String(!!answer && !reverse && Number(values.amount) === Number(key)),
+        );
+        button.setAttribute(
+          'aria-label',
+          key +
+            ' ' +
+            (id === 'megabytes'
+              ? values.unit
+              : id === 'pounds'
+                ? 'kg'
+                : weight
+                  ? 'oz'
+                  : 'fl oz'),
+        );
+      }
+    }
+  }
   error.hidden = !message;
   if (error.textContent !== message) error.textContent = message;
   if (message) {
@@ -126,7 +198,10 @@ function render(tick = false) {
     300,
   );
   document.querySelectorAll('tbody tr').forEach((row, i) => {
-    if (answer?.key === form.table.rows[i][0])
+    if (
+      !(reverse && (id === 'bytes' || id === 'megabytes')) &&
+      answer?.key === form.table.rows[i][0]
+    )
       row.setAttribute('aria-current', 'true');
     else row.removeAttribute('aria-current');
   });
@@ -149,12 +224,35 @@ function sync() {
 function reset() {
   previous = undefined;
   values = initial(form);
+  if (id === 'bytes') input('limit').value = input('file').value = '';
+  if (id === 'linear') {
+    get('pieces').replaceChildren();
+    for (const field of root.querySelectorAll<
+      HTMLInputElement | HTMLSelectElement
+    >('.runs input,.runs select')) {
+      if (field instanceof HTMLSelectElement)
+        field.selectedIndex = field.id === 'stockUnit' ? 1 : 0;
+      else field.value = '';
+    }
+  }
   if (id === 'until') values.amount = targetDate('midnight', Date.now());
   sync();
 }
+if (id === 'linear') setupRows(root);
 root.oninput = (e) => {
   const field = e.target as HTMLInputElement;
-  if (field.id === 'places' && previous) previous.places = field.value;
+  if (id === 'bytes' && field.id === 'file') {
+    const file = field.files?.[0];
+    if (file)
+      values.amount = input('amount').value = file.size.toLocaleString('en-GB');
+    previous = undefined;
+    render();
+    return;
+  }
+  if (id === 'bytes' && field.id === 'amount') input('file').value = '';
+  if (id === 'bytes' && field.id === 'limit' && previous)
+    previous.limit = field.value;
+  else if (field.id === 'places' && previous) previous.places = field.value;
   else previous = undefined;
   values[field.id] = field.value;
   if (id === 'until' && field.id !== 'fold')
@@ -164,6 +262,7 @@ root.oninput = (e) => {
 get('reset').onclick = reset;
 if (swap)
   swap.onclick = () => {
+    if (id === 'bytes') input('file').value = '';
     const old = values;
     values = previous ?? {
       ...values,
@@ -202,7 +301,8 @@ copy.onclick = async () => {
   if (!answer) return;
   clear();
   const current = answer.main;
-  const value = id === 'until' ? current + ' · ' + answer.detail : current;
+  const value =
+    answer.copy ?? (id === 'until' ? current + ' · ' + answer.detail : current);
   try {
     await navigator.clipboard.writeText(value);
     if (answer?.main !== current) return;

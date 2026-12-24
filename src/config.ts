@@ -7,6 +7,7 @@ export const ADS_ENABLED = false;
 export const updated = '2026-12-23';
 
 export const categories = {
+  'digital-storage':['Digital storage','Compare bytes, megabytes and mebibytes or check a file against an upload limit.'],
   'date-time':['Date & time','Find your half birthday or count down to a date in UK time.'],
   electrical:['Electrical','Calculate watts or amps for DC and single-phase or balanced three-phase AC.'],
   'weight-mass': [
@@ -15,9 +16,9 @@ export const categories = {
   ],
   'kitchen-cooking': [
     'Kitchen & cooking',
-    'Measure ingredients in millilitres and compare UK and US pints in litres.',
+    'Measure ingredients in millilitres and compare UK and US pints and fluid ounces.',
   ],
-  'length-height': ['Length & height','Compare heights in centimetres, metres, feet and inches.'],
+  'length-height': ['Length & height','Convert heights and measure linear feet for skirting, fencing or trim.'],
   'maths-geometry': ['Maths & geometry','Convert angles or work out the area of a rectangle, circle or triangle.'],
   temperature: [
     'Temperature',
@@ -98,7 +99,7 @@ export const path = (id: ToolId) =>
 export const info = {
   about: [
     'About',
-    'These tools help UK readers convert weight, kitchen measures, temperature and height. You can convert angles, calculate area in square inches or work out electrical power. Our date tools find your half birthday and count down to a date in UK time. Each guide explains the calculation and any assumptions behind it.',
+    'These tools help UK readers convert weight, kitchen measures, temperature and height. You can convert angles, calculate area in square inches or work out electrical power. Our date tools find your half birthday and count down to a date in UK time. You can also check file sizes, compare upload limits and estimate lengths of timber. Each guide explains the calculation and any assumptions behind it.',
   ],
   privacy: [
     'Privacy',

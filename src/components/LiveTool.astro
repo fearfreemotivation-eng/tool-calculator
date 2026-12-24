@@ -2,13 +2,14 @@
 import type {NewId} from '../newTools';
 import {forms} from '../lib/forms';
 import {initial} from '../lib/toolForm';
+import RunOptions from './RunOptions.astro';
 import Answer from './Answer.astro';
 interface Props {id:NewId}
 const {id}=Astro.props;
 const form=forms[id],values=initial(form);
 const dated=id==='birthday'||id==='until';
 const result=dated?{main:'',detail:''}:form.calculate(values,0);
-const label=id==='birthday'?'Next half birthday':id==='until'?'Calendar days':'Result';
+const label=id==='birthday'?'Next half birthday':id==='until'?'Calendar days':id==='linear'?'Net length':'Result';
 ---
 <fieldset disabled id="calculator" data-id={id} class="calculator-grid">
   <div class="converter-fields">
@@ -19,13 +20,19 @@ const label=id==='birthday'?'Next half birthday':id==='until'?'Calendar days':'R
           :f.kind==='date'||f.kind==='time'?<input id={f.id} type={f.kind} autocomplete="off" aria-describedby="amount-help error"/>
           :<span class="number"><input id={f.id} value={f.value} autocomplete="off" inputmode={f.kind==='numeric'?'numeric':f.kind==='fraction'?'text':'decimal'} aria-describedby="amount-help error"/></span>}
       </label>)}
-      {!dated&&i===form.rows.length-1&&<button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
+      {!dated&&id!=='linear'&&i===form.rows.length-1&&<button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
     </div>)}
     <p class="text-meta text-muted" id="amount-help">{form.helper}</p>
     <p hidden id="error" role="alert"></p>
   </div>
   <Answer {result} {label}/>
   <div class="actions">
+    {id==='bytes'&&<div class="file-options">
+      <label>Upload limit (MB, optional)<input id="limit" inputmode="decimal" aria-describedby="error"/></label>
+      <label>Choose a file<input id="file" type="file" aria-describedby="privacy"/></label>
+      <p class="text-meta text-muted" id="privacy">Only the file size is read. Nothing is uploaded.</p>
+    </div>}
+    {id==='linear'&&<RunOptions/>}
     {form.presets&&<div class="preset-list" id="presets">{Object.entries(form.presets).sort((a,b)=>Number(a[1])-Number(b[1])).map(([name,value])=><button data-preset={value}>{name}</button>)}</div>}
     {id==='birthday'&&<button class="action" id="calendar">Add to calendar (.ics)</button>}
     <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>
@@ -36,6 +43,15 @@ const label=id==='birthday'?'Next half birthday':id==='until'?'Calendar days':'R
   import '../lib/liveClient';
 </script>
 <style>
+.file-options:not([hidden]){display:grid;width:100%;grid-template-columns:minmax(0,1fr);gap:.5rem}
+#file {padding:.25rem;height:auto;font-size:.875rem}
+#file::file-selector-button{min-height:2.75rem;padding-inline:.5rem;background:var(--color-answer);color:var(--color-brand);border-radius:.5rem;cursor:pointer}
+#calculator[data-id=linear] .fields .number{padding-inline:.375rem}
+#calculator:is([data-id=linear],[data-id=fluidOz],[data-id=bytes],[data-id=pounds]) :global(#detail){white-space:pre-line;overflow-wrap:anywhere}
+#calculator[data-id=linear] .actions{align-items:stretch}
+#calculator[data-id=linear] #reset{align-self:start}
+#calculator:is([data-id=bytes],[data-id=pounds]) .fields label:only-child{flex:1}
+#calculator[data-id=fluidOz] :global(#detail::first-line){color:var(--color-ink);font-size:1.125rem;font-weight:600;line-height:1.75rem}
 .fields {display:flex;align-items:end;gap:.5rem}
 .fields:has(> label:only-child[hidden]) {display:none}
 .fields label {min-width:0;flex:1}

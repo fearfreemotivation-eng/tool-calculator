@@ -20,7 +20,9 @@ const browser = await chromium.launch({
 });
 const errors = [],
   links = new Set();
+const batch4={bytes:6,megabytes:7,fluidOz:8,pounds:8,linear:9}
 const expected = {
+  bytes:'1 MB',megabytes:'1,000,000 B',fluidOz:'28.41 UK ml',pounds:'0.440925 lb',linear:'10 ft',
   kilos:'66.68 kg', pints:'0.568 L',birthday:'01/07/2027',power:'1150 W',until:'1 day left',
   weight: '11 st 0.32 lb',
   height: '5 ft 10.08 in',
@@ -48,10 +50,13 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
     m[1].replace(SITE_URL, ''),
   );
-  assert.equal(new Set(urls).size, 26);
+  assert.equal(new Set(urls).size, 32);
   // Check each guide's answers and examples on its own route. Allow the
   // questions to be phrased naturally, including spaces between values and units.
   const guideChecks = {
+    bytes:[/242,880 B over/,/1.048576 MB/],megabytes:[/1,214,400 B/,/1.5 B/],
+    fluidOz:[/3,409.5675 ml/,/236.5882365 ml/],pounds:[/200 g is about 0.440925 lb/,/11 st 0.32 lb/],
+    linear:[/13.2 m/,/14.52 m/,/7 boards/],
     kilos:[/67.95 kg/,/66.68 kg/],pints:[/2.273045/,/284.13/],
     birthday:[/182.5/,/29 August/],power:[/5542.56 W/,/2990 W/],until:[/23 hours/],
     weight: [
@@ -175,7 +180,7 @@ try {
       if (url === '/') {
         await el('#search').fill('milk');
         assert.equal(await el('[data-search]:visible').count(), 3);
-        for(const [term,key] of [['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['amps','power'],['days until','until']]){
+        for(const [term,key] of [['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['amps','power'],['days until','until']]){
           await el('#search').fill(term)
           assert(await el('[data-search]:visible a[href="'+path(key)+'"]').isVisible())
         }
@@ -192,7 +197,7 @@ try {
       await visible('#amount');
       await visible('#result');
       const dated=['birthday','until'].includes(id);
-      const fresh=['kilos','pints','birthday','power','until'].includes(id);
+      const fresh=id in batch4||['kilos','pints','birthday','power','until'].includes(id);
       if(fresh){
         assert.equal(title,tools[id].title)
         assert.equal(desc,tools[id].description)
@@ -200,7 +205,7 @@ try {
         assert.deepEqual(await page.evaluate(html=>{
           const doc=new DOMParser().parseFromString(html,'text/html')
           return [doc.querySelectorAll('details p').length,doc.querySelectorAll('tbody tr').length]
-        },await res.text()),[6,id==='kilos'?9:6])
+        },await res.text()),[6,batch4[id]??(id==='kilos'?9:6)])
 
       }
       await result(expected[id]);
@@ -291,6 +296,7 @@ try {
         assert(mistakes > 0 && mistakes <= 2);
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
+          ...Object.fromEntries(Object.entries(batch4).map(([id,n])=>[id,[n]])),
           kilos:[9],pints:[6],birthday:[6],power:[6],until:[6],
           weight: [7],
           height: [7],
@@ -333,9 +339,52 @@ try {
       );
       assert.equal(
         await page.evaluate(() => navigator.clipboard.readText()),
-        id==='until'?'1 day left · 0d 11h 0m 0s left · 29/03/2027 00:00 London time':expected[id],
+        id==='megabytes'?'1000000':id==='until'?'1 day left · 0d 11h 0m 0s left · 29/03/2027 00:00 London time':expected[id],
       );
       if (fresh) {
+        if(id in batch4){
+          if(width===320&&process.env.REVIEW_DIR)await page.screenshot({path:process.env.REVIEW_DIR+'/'+id+'.png'})
+          for(const invalid of ['-1','wrong']){
+            await fill(invalid);assert(await el('#copy').isDisabled());assert.equal(await el('#result').textContent(),'')
+          }
+          await click('reset')
+        }
+        if(id==='bytes'){
+          await click('swap');await result('1,000,000 B');await click('swap')
+          await select('places','2');await el('#limit').fill('5')
+          await el('#file').setInputFiles({name:'sample.bin',mimeType:'application/octet-stream',buffer:Buffer.alloc(5242880)})
+          await result('5.24 MB')
+          assert.match(await el('#detail').innerText(),/242,880\sB over/)
+          await click('copy')
+          assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'5.24288 MB')
+          await fill('1');await result('0.000001 MB')
+        }
+        if(id==='megabytes'){
+          await click('swap');await result('1 MB');await click('swap')
+          await select('unit','MiB');await el('[data-preset="2.5"]').click();await result('2,621,440 B')
+          await select('unit','MB');await fill('0.0000015');await result('1.5 B')
+          await click('copy');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'1')
+        }
+        if(id==='fluidOz'){
+          await click('swap');await fill('100');await result('3.52 UK fl oz')
+          await click('reset');await select('mode','weight');assert(await el('#copy').isDisabled())
+          await el('#density').fill('1');await result('28.35 ml')
+        }
+        if(id==='pounds'){
+          await click('swap');await fill('1');await result('0.453592 kg')
+          await click('reset');await el('[data-preset="70"]').click();await result('154.323584 lb')
+        }
+        if(id==='linear'){
+          await click('add-run');await el('#run1').fill('5');await el('#run1Qty').fill('2');await result('20 ft')
+          await click('add-opening');await el('#opening2').fill('3');await result('17 ft')
+          await el('#pieces button').last().click();await result('20 ft')
+          await el('#pieces button').first().click();await result('10 ft')
+          await select('stock','custom');await el('#customStock').fill('3.048')
+          assert.match(await el('#detail').innerText(),/Minimum boards · 1/)
+          await select('waste','custom');await el('#extraWaste').fill('10')
+          assert.match(await el('#detail').innerText(),/11\sft/)
+          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+        }
         if(id==='kilos'){
           await click('swap');await result('10 st 7 lb')
           await click('swap');await el('#lb').fill('14');assert(await el('#copy').isDisabled())
