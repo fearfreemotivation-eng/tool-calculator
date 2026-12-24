@@ -7,11 +7,6 @@ export const ADS_ENABLED = false;
 export const updated = '2026-12-24';
 
 export const categories = {
-  motoring:['Motoring','Compare UK and US miles per gallon with kilometres per litre and litres per 100 km.'],
-  'speed-pressure':['Speed & pressure','Convert knots to miles per hour and compare speeds in km/h and metres per second.'],
-  'digital-storage':['Digital storage','Compare bytes, megabytes and mebibytes or check a file against an upload limit.'],
-  'date-time':['Date & time','Find your birth year or half birthday, count down to a date in UK time, work out exam extra time or convert between Gregorian and Hebrew dates.'],
-  electrical:['Electrical','Calculate watts or amps for DC and single-phase or balanced three-phase AC.'],
   'weight-mass': [
     'Weight & mass',
     'Check a weight in stone, compare ounces with grams or estimate the mass of a liquid.',
@@ -20,12 +15,17 @@ export const categories = {
     'Kitchen & cooking',
     'Measure ingredients in millilitres and compare UK and US pints and fluid ounces.',
   ],
-  'length-height': ['Length & height','Convert heights and measure linear feet for skirting, fencing or trim.'],
-  'maths-geometry': ['Maths & geometry','Convert angles or work out the area of a rectangle, circle or triangle.'],
   temperature: [
     'Temperature',
     'Switch between Fahrenheit and kelvin with a Celsius reading alongside.',
   ],
+  'length-height': ['Length & height','Convert heights and measure linear feet for skirting, fencing or trim.'],
+  'maths-geometry': ['Maths & geometry','Convert angles or work out the area of a rectangle, circle or triangle.'],
+  'date-time':['Date & time','Find your birth year or half birthday, count down to a date in UK time, work out exam extra time or convert between Gregorian and Hebrew dates.'],
+  'digital-storage':['Digital storage','Compare bytes, megabytes and mebibytes or check a file against an upload limit.'],
+  electrical:['Electrical','Calculate watts or amps for DC and single-phase or balanced three-phase AC.'],
+  motoring:['Motoring','Compare UK and US miles per gallon with kilometres per litre and litres per 100 km.'],
+  'speed-pressure':['Speed & pressure','Convert knots to miles per hour and compare speeds in km/h and metres per second.'],
 } as const;
 
 const originalTools = {
