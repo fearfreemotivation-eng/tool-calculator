@@ -11,6 +11,12 @@ const imageAlt='ProperSums – UK unit converters and calculators';
 <html lang="en-GB">
 <head>
   <meta charset="utf-8"/>
+  <script is:inline>
+    try {
+      const theme = localStorage.getItem('propersums-theme');
+      if (theme === 'dark' || theme === 'light') document.documentElement.style.colorScheme = theme;
+    } catch {}
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{title}</title>
   <meta name="description" content={description}/>
@@ -43,6 +49,10 @@ const imageAlt='ProperSums – UK unit converters and calculators';
         {Object.entries(categories).map(([key,[name]])=><a aria-current={Astro.url.pathname==='/'+key+'/'?'page':undefined} href={'/'+key+'/'}>{name}</a>)}
       </nav>
       <a class="icon" id="find" aria-label="Search converters" href="/#search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></a>
+      <button class="icon" id="theme" aria-label="Dark mode" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
       <button class="icon" id="menu" aria-label="Categories" aria-expanded="false" aria-controls="categories"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 4h18M1 10h18M1 16h18"/></svg></button>
     </div>
   </header>
@@ -55,6 +65,23 @@ const imageAlt='ProperSums – UK unit converters and calculators';
     </div>
   </footer>
   <script>
+    const toggle = document.querySelector<HTMLButtonElement>('#theme')!;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
+    function syncTheme() {
+      const dark = root.style.colorScheme ? root.style.colorScheme === 'dark' : system.matches;
+      toggle.setAttribute('aria-pressed', String(dark));
+      toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+    syncTheme();
+    toggle.hidden = false;
+    system.addEventListener('change', syncTheme);
+    toggle.onclick = () => {
+      const theme = toggle.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+      root.style.colorScheme = theme;
+      syncTheme();
+      try { localStorage.setItem('propersums-theme', theme); } catch {}
+    };
     const menu=document.querySelector<HTMLButtonElement>('#menu')!;
     const nav=document.querySelector<HTMLElement>('#categories')!;
     const bar=nav.parentElement!;
