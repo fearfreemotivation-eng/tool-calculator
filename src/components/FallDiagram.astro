@@ -1,0 +1,16 @@
+<figure id="fall-figure" class="w-full text-meta text-muted">
+  <div class="levels"><span id="left-edge">High 0 mm</span><span id="right-edge">Low −50 mm</span></div>
+  <svg viewBox="0 0 300 94" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+    <defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor" stroke="none"/></marker></defs>
+    <path stroke-dasharray="3 4" d="M10 8V82M290 8V82"/>
+    <path d="M10 76H290M10 70V82M290 70V82"/>
+    <path id="fall-line" d="M10 10L290 58" stroke-width="5"/>
+    <path id="fall-arrow" d="M86 10L214 32" marker-end="url(#tip)" stroke-width="3"/>
+  </svg>
+  <figcaption class="text-center"><span id="horizontal">Horizontal run 3 m</span> · Not to scale</figcaption>
+</figure>
+<style>
+.levels{display:flex;justify-content:space-between;gap:.5rem;overflow-wrap:anywhere}
+#fall-figure svg{display:block;color:var(--color-brand);width:100%;height:auto;max-width:none;aspect-ratio:300/94}
+#fall-line{stroke:var(--color-ink)}
+</style>

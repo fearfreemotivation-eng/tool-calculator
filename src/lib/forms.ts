@@ -1,3 +1,8 @@
+import { gramCups } from './gramCups';
+import { mlCups } from './mlCups';
+import { birthYear } from './birthYear';
+import { patio } from './patio';
+import { freezing } from './freezing';
 import { bytes } from './bytes';
 import { megabytes } from './megabytes';
 import { fluidOz } from './fluidOz';
@@ -19,4 +24,9 @@ export const forms = {
   fluidOz,
   pounds,
   linear,
+  gramCups,
+  mlCups,
+  birthYear,
+  patio,
+  freezing,
 };

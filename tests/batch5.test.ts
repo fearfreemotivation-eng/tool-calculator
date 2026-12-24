@@ -1,0 +1,187 @@
+import { it, expect } from 'vitest';
+import { forms } from '../src/lib/forms';
+import { initial, type Values } from '../src/lib/toolForm';
+import { completed, range, yearTable } from '../src/lib/birthYear';
+import { today } from '../src/lib/calendar';
+import { customary } from '../src/lib/cups';
+import { slope } from '../src/lib/patio';
+import { freeze, calibrate } from '../src/lib/freezing';
+const now = Date.parse('2026-12-21T12:00Z');
+const rows = {
+  gramCups: [
+    'Plain flour|60|½',
+    'Plain flour|120|1',
+    'Granulated sugar|198|1',
+    'Packed brown sugar|213|1',
+    'Unsifted icing sugar|113|1',
+    'Butter|113|½',
+  ],
+  mlCups: [
+    '30|0.12|⅛|0.1268',
+    '60|0.24|¼|0.2536',
+    '80|0.32|⅓|0.3381',
+    '120|0.48|½|0.5072',
+    '125|0.5|25⁄48|0.5283',
+    '240|0.96|1|1.0144',
+    '250|1|25⁄24|1.0567',
+  ],
+  birthYear: [
+    '16|2010|2009',
+    '17|2009|2008',
+    '18|2008|2007',
+    '19|2007|2006',
+    '20|2006|2005',
+    '21|2005|2004',
+  ],
+  patio: [
+    '1.2|30|20|15',
+    '2.4|60|40|30',
+    '3|75|50|37.5',
+    '3.6|90|60|45',
+    '4.8|120|80|60',
+    '6|150|100|75',
+  ],
+  freezing: ['20|36|72', '50|90|181', '100|181|361', '200|361|723'],
+};
+type Id = keyof typeof rows;
+function run(id: Id, v: Values = {}, time = now) {
+  const form = forms[id];
+  return form.calculate({ ...initial(form), ...v }, time);
+}
+for (const id of Object.keys(rows) as Id[]) {
+  const table = id === 'birthYear' ? yearTable(today(now)) : forms[id].table;
+  rows[id].forEach((row, i) =>
+    it(id + ' reference ' + row, () =>
+      expect(table.rows[i].join('|')).toBe(row),
+    ),
+  );
+  it(id + ' invalid inputs', () => {
+    for (const amount of ['', ' ', '-1', 'word', 'Infinity'])
+      expect(() => run(id, { amount })).toThrow();
+  });
+}
+it('uses the chart for each ingredient and accurate practical differences', () => {
+  expect(customary.full()).toBe('236.5882365');
+  for (const row of rows.gramCups) {
+    const [ingredient, amount, cups] = row.split('|');
+    expect(run('gramCups', { amount, ingredient }).detail).toContain(
+      cups + ' cup',
+    );
+  }
+  expect(run('gramCups', { amount: '180' }).detail).toContain('1½ cups');
+  expect(
+    run('gramCups', { amount: '99', ingredient: 'Granulated sugar' }).detail,
+  ).toContain('½ cup');
+  expect(run('gramCups', { amount: '100' })).toMatchObject({
+    main: '0.8333 cups',
+    detail: expect.stringContaining('≈ ⅞ cup · 5 g over'),
+  });
+  expect(
+    run('gramCups', { amount: '100', ingredient: 'Granulated sugar' }).main,
+  ).toBe('0.5051 cups');
+  expect(run('gramCups', { basis: 'metric' }).main).toBe('0.9464 cups');
+  expect(run('gramCups', { basis: 'custom', custom: '60' }).main).toBe(
+    '2 cups',
+  );
+  expect(run('gramCups', { amount: '0' }).main).toBe('0 cups');
+  expect(() => run('gramCups', { ingredient: 'Unknown' })).toThrow();
+  expect(run('gramCups', run('gramCups', { amount: '100' }).swap).main).toBe(
+    '100 g',
+  );
+});
+it('distinguishes exact fractions from nearby scoops', () => {
+  expect(run('mlCups')).toMatchObject({
+    main: '0.32 cups',
+    detail: expect.stringContaining('8⁄25 cup\n≈ ⅓ cup · 3.33 ml over'),
+  });
+  expect(run('mlCups', { basis: 'label' }).detail).not.toContain('≈');
+  expect(run('mlCups', { amount: '250' }).main).toBe('1 cup');
+  expect(run('mlCups', { amount: '0' }).main).toBe('0 cups');
+  expect(
+    run('mlCups', { direction: 'reverse', amount: '⅓', places: '2' }).main,
+  ).toBe('83.33 ml');
+  expect(run('mlCups', { basis: 'us', places: '6' }).main).toBe('0.33814 cups');
+  for (const basis of ['us', 'label', 'metric']) {
+    const first = run('mlCups', { basis });
+    const back = run('mlCups', { basis, ...first.swap });
+    expect(back.main).toBe('80 ml');
+    expect(run('mlCups', { basis, ...back.swap }).main).toBe(first.main);
+  }
+  for (const id of ['mlCups', 'gramCups'] as const)
+    for (const custom of ['0', '-1', ''])
+      expect(() => run(id, { basis: 'custom', custom })).toThrow();
+});
+it('birth year fixtures, birthday today and invalid dates', () => {
+  expect(run('birthYear').main).toBe('2007 or 2008');
+  expect(run('birthYear').detail).toContain(
+    '22/12/2007 to 21/12/2008 inclusive',
+  );
+  expect(run('birthYear', { had: 'yes' }).main).toBe('2008');
+  expect(run('birthYear', { had: 'no' }).main).toBe('2007');
+  expect(run('birthYear', { mode: 'turn', had: 'no' }).main).toBe('2008');
+  expect(run('birthYear', { amount: '19', had: 'no' }).main).toBe('2006');
+  expect(run('birthYear', { amount: '0', had: 'yes' }).main).toBe('2026');
+  expect(completed('2008-12-21', '2026-12-21')).toBe(18);
+  expect(() => completed('2027-01-01', '2026-12-21')).toThrow();
+  expect(() => completed('2009-02-29', '2026-12-21')).toThrow();
+  for (const amount of ['2.5', '9999'])
+    expect(() => run('birthYear', { amount })).toThrow();
+});
+it('rolls the London table forward and handles leap birthdays on 1 March', () => {
+  const dec = Date.parse('2026-12-31T23:59:59Z');
+  expect(() => run('birthYear', { had: 'no' }, dec)).toThrow();
+  expect(yearTable(today(dec)).rows[2]).toEqual(['18', '2008', 'None']);
+  expect(yearTable(today(dec + 1000)).rows[2]).toEqual(['18', '2009', '2008']);
+  expect(completed('2008-02-29', '2026-02-28')).toBe(17);
+  expect(completed('2008-02-29', '2026-03-01')).toBe(18);
+  expect(range(17, '2026-02-28').start).toBe('2008-02-29');
+  expect(range(18, '2024-02-29').end).toBe('2006-02-28');
+});
+it('pitch ratios, edge levels, signed grade, units and invalid runs', () => {
+  const base = initial(forms.patio);
+  expect(run('patio').main).toBe('50 mm');
+  expect(run('patio').detail).toContain('1.667%');
+  expect(
+    slope({ ...base, run: '4.8', amount: '80', high: '1200' }),
+  ).toMatchObject({ drop: 60, low: 1140 });
+  expect(slope({ ...base, direction: 'reverse', amount: '60' })).toMatchObject({
+    grade: 2,
+    n: 50,
+  });
+  expect(run('patio', { direction: 'reverse', amount: '0' }).main).toBe('Flat');
+  expect(run('patio', { mode: 'rate', amount: '-20' }).main).toBe('-60 mm');
+  expect(run('patio', { mode: 'percent', amount: '2' }).main).toBe('60 mm');
+  expect(run('patio', { units: 'imperial', run: '10' }).main).toBe('2 in');
+  expect(run('patio', run('patio').swap).main).toBe('1.667%');
+  for (const runLength of ['0', '-2', ''])
+    expect(() => run('patio', { run: runLength })).toThrow();
+  expect(() => run('patio', { amount: '0' })).toThrow();
+});
+it('models each cavity and calibrates with time to solid', () => {
+  expect(run('freezing').main).toBe('72 min');
+  expect(run('freezing', { amount: '100' }).main).toBe('361 min');
+  expect(run('freezing', { amount: '100', start: '5' }).main).toBe('326 min');
+  expect(run('freezing', { count: '10' })).toMatchObject({
+    main: '72 min',
+    detail: expect.stringContaining('200 ml'),
+  });
+  expect(run('freezing', { start: '68', startUnit: 'F' }).main).toBe('72 min');
+  expect(freeze(20, 0, -18, 0.1).cooling).toBe(0);
+  const k = calibrate(20, 20, -18, 75);
+  expect(freeze(20, 20, -18, k).total).toBeCloseTo(4500);
+  expect(
+    run('freezing', { mode: 'timing', observed: '75' }).detail,
+  ).not.toContain('Illustrative');
+  for (const v of [
+    { count: '0' },
+    { count: '1.2' },
+    { start: '-1' },
+    { freezer: '0' },
+    { freezer: '5' },
+    { k: '0' },
+    { k: '-1' },
+    { amount: '0' },
+    { mode: 'timing', observed: '0' },
+  ] as Values[])
+    expect(() => run('freezing', v)).toThrow();
+});

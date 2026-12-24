@@ -21,7 +21,9 @@ const browser = await chromium.launch({
 const errors = [],
   links = new Set();
 const batch4={bytes:6,megabytes:7,fluidOz:8,pounds:8,linear:9}
+const batch5={gramCups:6,mlCups:7,birthYear:6,patio:6,freezing:4}
 const expected = {
+  gramCups:'1 cup',mlCups:'0.32 cups',birthYear:'2008 or 2009',patio:'50 mm',freezing:'72 min',
   bytes:'1 MB',megabytes:'1,000,000 B',fluidOz:'28.41 UK ml',pounds:'0.440925 lb',linear:'10 ft',
   kilos:'66.68 kg', pints:'0.568 L',birthday:'01/07/2027',power:'1150 W',until:'1 day left',
   weight: '11 st 0.32 lb',
@@ -50,10 +52,12 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
     m[1].replace(SITE_URL, ''),
   );
-  assert.equal(new Set(urls).size, 32);
+  assert.equal(new Set(urls).size, 37);
   // Check each guide's answers and examples on its own route. Allow the
   // questions to be phrased naturally, including spaces between values and units.
   const guideChecks = {
+    gramCups:[/0.8333 cup/,/0.5051 cup/],mlCups:[/83.33 ml/,/3.33 ml/],
+    birthYear:[/22\/12\/2007/,/21\/12\/2008/],patio:[/1.667%/,/1,140 mm/],freezing:[/361 minutes/,/326 minutes/],
     bytes:[/242,880 B over/,/1.048576 MB/],megabytes:[/1,214,400 B/,/1.5 B/],
     fluidOz:[/3,409.5675 ml/,/236.5882365 ml/],pounds:[/200 g is about 0.440925 lb/,/11 st 0.32 lb/],
     linear:[/13.2 m/,/14.52 m/,/7 boards/],
@@ -180,7 +184,7 @@ try {
       if (url === '/') {
         await el('#search').fill('milk');
         assert.equal(await el('[data-search]:visible').count(), 3);
-        for(const [term,key] of [['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['amps','power'],['days until','until']]){
+        for(const [term,key] of [['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['amps','power'],['days until','until']]){
           await el('#search').fill(term)
           assert(await el('[data-search]:visible a[href="'+path(key)+'"]').isVisible())
         }
@@ -194,10 +198,11 @@ try {
       }
       const id = ids.find((i) => path(i) === url);
       if (!id) continue;
+      if(id in batch5&&[320,360].includes(width)&&process.env.REVIEW_DIR)await page.screenshot({path:process.env.REVIEW_DIR+'/'+id+width+'.png'})
       await visible('#amount');
       await visible('#result');
       const dated=['birthday','until'].includes(id);
-      const fresh=id in batch4||['kilos','pints','birthday','power','until'].includes(id);
+      const fresh=id in batch5||id in batch4||['kilos','pints','birthday','power','until'].includes(id);
       if(fresh){
         assert.equal(title,tools[id].title)
         assert.equal(desc,tools[id].description)
@@ -205,19 +210,19 @@ try {
         assert.deepEqual(await page.evaluate(html=>{
           const doc=new DOMParser().parseFromString(html,'text/html')
           return [doc.querySelectorAll('details p').length,doc.querySelectorAll('tbody tr').length]
-        },await res.text()),[6,batch4[id]??(id==='kilos'?9:6)])
+        },await res.text()),[6,batch5[id]??batch4[id]??(id==='kilos'?9:6)])
 
       }
       await result(expected[id]);
       assert(
         (await res.text()).includes('id="result"') &&
           (await page.evaluate(
-            ([html, value]) =>
-              new DOMParser()
-                .parseFromString(html, 'text/html')
-                .querySelector('output#result')
-                ?.textContent.replaceAll('\u00a0', ' ') === value,
-            [await res.text(), dated?'':expected[id]],
+            ([html, value,year]) => {
+              const doc=new DOMParser().parseFromString(html,'text/html')
+              const initial=doc.querySelector('output#result')?.textContent.replaceAll('\u00a0',' ')
+              return year ? /^\d{4}( or \d{4})?$/.test(initial) : initial===value
+            },
+            [await res.text(),dated?'':expected[id],id==='birthYear'],
           )),
       );
       assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
@@ -296,7 +301,7 @@ try {
         assert(mistakes > 0 && mistakes <= 2);
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
-          ...Object.fromEntries(Object.entries(batch4).map(([id,n])=>[id,[n]])),
+          ...Object.fromEntries(Object.entries({...batch4,...batch5}).map(([id,n])=>[id,[n]])),
           kilos:[9],pints:[6],birthday:[6],power:[6],until:[6],
           weight: [7],
           height: [7],
@@ -339,9 +344,45 @@ try {
       );
       assert.equal(
         await page.evaluate(() => navigator.clipboard.readText()),
-        id==='megabytes'?'1000000':id==='until'?'1 day left · 0d 11h 0m 0s left · 29/03/2027 00:00 London time':expected[id],
+        id==='freezing'?'72 min · Illustrative only':id==='megabytes'?'1000000':id==='until'?'1 day left · 0d 11h 0m 0s left · 29/03/2027 00:00 London time':expected[id],
       );
       if (fresh) {
+        if(id==='gramCups'){
+          await el('#ingredient').fill('Granulated sugar');await fill('99');await result('0.5 cups')
+          await click('swap');await result('99 g');await click('reset')
+          await select('basis','metric');assert.notEqual(await el('#result').innerText(),'1 cup')
+          await select('basis','custom');assert(await el('#copy').isDisabled())
+          await el('#custom').fill('60');await result('2 cups')
+        }
+        if(id==='mlCups'){
+          assert.match(await el('#detail').innerText(),/3.33\sml over/)
+          await click('swap');await result('80 ml');await click('swap');assert.equal(await el('#amount').inputValue(),'80')
+          await select('basis','label');assert.match(await el('#detail').innerText(),/⅓/)
+          await click('swap');await result('80 ml')
+          await click('reset');await el('[data-preset="250"]').click();await result('1 cup')
+        }
+        if(id==='birthYear'){
+          assert.match(await el('#caption-0 + p').innerText(),/28\/03\/2027/)
+          await select('had','no');await result('2008')
+          await select('mode','turn');await result('2009')
+          await click('swap');await fill('28/03/2009');await result('18 years')
+          await fill('29/03/2009');await result('17 years')
+        }
+        if(id==='patio'){
+          await select('mode','percent');await fill('2');await result('60 mm')
+          assert((await el('#fall-figure svg').boundingBox()).height>60)
+          await click('reset');await click('swap');await fill('60');await result('2%')
+          await fill('0');await result('Flat')
+          await fill('-60');assert.match(await el('#fall-arrow').getAttribute('d'),/^M214/)
+          await click('reset');await el('#high').fill('1200')
+          assert.match(await el('#right-edge').innerText(),/1150/)
+        }
+        if(id==='freezing'){
+          assert.match(await el('#detail').innerText(),/Illustrative only/)
+          await el('#count').fill('6');await result('72 min')
+          await select('mode','timing');await el('#observed').fill('90');await result('90 min')
+          await el('#freezer').fill('0');assert(await el('#copy').isDisabled())
+        }
         if(id in batch4){
           if(width===320&&process.env.REVIEW_DIR)await page.screenshot({path:process.env.REVIEW_DIR+'/'+id+'.png'})
           for(const invalid of ['-1','wrong']){

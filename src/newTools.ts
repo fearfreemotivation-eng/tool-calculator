@@ -109,5 +109,61 @@ export const newTools = {
     keywords: 'runs metres ft inches boards skirting fencing trim waste stock',
     intro: 'Measure the length of skirting, fencing or trim.',
   },
+  gramCups: {
+    category: 'kitchen-cooking',
+    slug: 'grams-to-cups',
+    title: 'Grams to Cups Calculator | Flour, Sugar and More',
+    h1: 'Grams to Cups Calculator',
+    description:
+      'Convert grams to cups by ingredient. Compare flour, sugar and butter, select your recipe cup, and see decimal cups, practical fractions and grams.',
+    name: 'Grams to cups',
+    keywords: 'g gram cup flour butter sugar ingredients recipe baking',
+    intro: 'Measure a recipe ingredient in cups or grams.',
+  },
+  mlCups: {
+    category: 'kitchen-cooking',
+    slug: 'ml-to-cups',
+    title: 'ml to Cups Converter | 80 ml in Metric and US Cups',
+    h1: 'ml to Cups Converter',
+    description:
+      'Convert ml to cups using 250 ml metric, 240 ml US labelling or US customary measures. See 80 ml in cups, useful fractions and the reverse conversion.',
+    name: 'ml to cups',
+    keywords: 'millilitres milliliters cup metric US recipe volume',
+    intro: 'Check how much of a cup your liquid fills.',
+  },
+  birthYear: {
+    category: 'date-time',
+    slug: 'what-year-was-i-born',
+    title: 'What Year Was I Born If I’m 18? | Birth Year Calculator',
+    h1: 'What Year Would You Be Born to Be 18?',
+    description:
+      'Find your birth year at 16, 18, 19 or any age. Check both possible years, see the exact date range and compare being 18 now with turning 18 this year.',
+    name: 'What year was I born?',
+    keywords: 'birthday age date birth year turning 16 18 19 calculator',
+    intro: 'Check your birth year or your age today.',
+  },
+  patio: {
+    category: 'maths-geometry',
+    slug: 'patio-slope-calculator',
+    title: 'Patio Pitch Calculator | Fall in mm, Ratio and %',
+    h1: 'Patio Pitch Calculator',
+    description:
+      'Calculate patio fall in mm from a run in metres and a slope such as 1 in 60. Check the low edge level, gradient and angle for paving or a concrete slab.',
+    name: 'Patio pitch calculator',
+    keywords:
+      'slope fall gradient ratio drop paving concrete slab percentage drainage',
+    intro: 'Find the drop between the two edges of your patio.',
+  },
+  freezing: {
+    category: 'kitchen-cooking',
+    slug: 'freezing-time-calculator',
+    title: 'How Long Does Water Take to Freeze? | Calculator',
+    h1: 'Water Freezing Time Calculator',
+    description:
+      'Estimate how long water takes to freeze in a tray. Enter the water volume and temperatures, then compare cooling time with the time to freeze solid.',
+    name: 'Water freezing time',
+    keywords: 'ice cubes freeze freezer tray temperature cooling calculator',
+    intro: 'Estimate freezing time for an ice tray.',
+  },
 } as const;
 export type NewId = keyof typeof newTools;

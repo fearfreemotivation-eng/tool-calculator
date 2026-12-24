@@ -14,7 +14,7 @@ export type Field = {
   label: string;
   value: string;
   options?: Values;
-  kind?: 'date' | 'numeric' | 'time' | 'fraction';
+  kind?: 'date' | 'numeric' | 'time' | 'fraction' | 'ingredient';
   when?: Values;
 };
 export interface ToolForm {

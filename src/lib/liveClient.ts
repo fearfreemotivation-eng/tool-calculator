@@ -1,3 +1,4 @@
+import { updateFields } from './batch5Client';
 import { setupRows } from './runRows';
 import './tableOverflow';
 import { forms } from './forms';
@@ -49,7 +50,10 @@ function render(tick = false) {
     message = (e as Error).message;
     answer = undefined;
   }
-  if (id === 'birthday' || id === 'until') lastDay = today(now);
+  if (id === 'birthYear' || id === 'patio') values.direction ??= 'forward';
+  updateFields(id, values, form, !!answer, now);
+  if (id === 'birthday' || id === 'until' || id === 'birthYear')
+    lastDay = today(now);
   if (
     tick &&
     message === error.textContent &&
@@ -178,7 +182,8 @@ function render(tick = false) {
   result.setAttribute('for', fields.map((f) => f.id).join(' '));
   result.replaceChildren();
   if (answer) {
-    if (id === 'birthday') result.textContent = answer.main;
+    if (id === 'birthday' || id === 'birthYear' || (id === 'patio' && reverse))
+      result.textContent = answer.main;
     else
       quantities(answer.main).forEach(({ digits, unit }, i) => {
         const span = document.createElement('span'),
@@ -200,7 +205,10 @@ function render(tick = false) {
   document.querySelectorAll('tbody tr').forEach((row, i) => {
     if (
       !(reverse && (id === 'bytes' || id === 'megabytes')) &&
-      answer?.key === form.table.rows[i][0]
+      answer?.key ===
+        (id === 'gramCups'
+          ? form.table.rows[i].slice(0, 2).join('|')
+          : form.table.rows[i][0])
     )
       row.setAttribute('aria-current', 'true');
     else row.removeAttribute('aria-current');
@@ -239,6 +247,17 @@ function reset() {
   sync();
 }
 if (id === 'linear') setupRows(root);
+if (get('negative'))
+  get('negative').onclick = () => {
+    const field = input(id === 'patio' ? 'amount' : 'freezer');
+    field.value = /^[-−]/.test(field.value)
+      ? field.value.slice(1)
+      : '-' + field.value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+if (id === 'gramCups')
+  input('ingredient').onfocus = () => input('ingredient').select();
+
 root.oninput = (e) => {
   const field = e.target as HTMLInputElement;
   if (id === 'bytes' && field.id === 'file') {
@@ -315,7 +334,7 @@ copy.onclick = async () => {
 };
 reset();
 root.disabled = false;
-if (id === 'until' || id === 'birthday')
+if (id === 'until' || id === 'birthday' || id === 'birthYear')
   window.setInterval(() => {
     if (id === 'until' || lastDay !== today(Date.now())) render(true);
   }, 1000);

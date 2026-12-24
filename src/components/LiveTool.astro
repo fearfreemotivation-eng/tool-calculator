@@ -2,14 +2,16 @@
 import type {NewId} from '../newTools';
 import {forms} from '../lib/forms';
 import {initial} from '../lib/toolForm';
+import FallDiagram from './FallDiagram.astro';
+import {ingredients} from '../lib/gramCups';
 import RunOptions from './RunOptions.astro';
 import Answer from './Answer.astro';
 interface Props {id:NewId}
 const {id}=Astro.props;
-const form=forms[id],values=initial(form);
+const form=forms[id],values={direction:'forward',...initial(form)} as Record<string,string>;
 const dated=id==='birthday'||id==='until';
-const result=dated?{main:'',detail:''}:form.calculate(values,0);
-const label=id==='birthday'?'Next half birthday':id==='until'?'Calendar days':id==='linear'?'Net length':'Result';
+const result=dated?{main:'',detail:''}:form.calculate(values,Date.now());
+const label=id==='birthday'?'Next half birthday':id==='until'?'Calendar days':id==='linear'?'Net length':id==='freezing'?'Total time':id==='birthYear'?'Answer':'Result';
 ---
 <fieldset disabled id="calculator" data-id={id} class="calculator-grid">
   <div class="converter-fields">
@@ -17,16 +19,20 @@ const label=id==='birthday'?'Next half birthday':id==='until'?'Calendar days':id
       {row.map(f=><label hidden={!!f.when&&!Object.entries(f.when).every(([k,v])=>v.split(' ').includes(values[k]))}>
         <span id={f.id+'-label'}>{f.label}</span>
         {f.options?<select id={f.id} aria-describedby="error">{Object.entries(f.options).map(([key,text])=><option value={key} selected={key===f.value}>{text}</option>)}</select>
+          :f.kind==='ingredient'?<><input type="search" id="ingredient" list="ingredient-list" autocomplete="off" value={f.value} aria-describedby="error"/><datalist id="ingredient-list">{Object.keys(ingredients).map(name=><option value={name}/>)}</datalist></>
           :f.kind==='date'||f.kind==='time'?<input id={f.id} type={f.kind} autocomplete="off" aria-describedby="amount-help error"/>
           :<span class="number"><input id={f.id} value={f.value} autocomplete="off" inputmode={f.kind==='numeric'?'numeric':f.kind==='fraction'?'text':'decimal'} aria-describedby="amount-help error"/></span>}
       </label>)}
-      {!dated&&id!=='linear'&&i===form.rows.length-1&&<button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
+      {id==='freezing'&&i===1&&<button id="negative" class="action icon" aria-label="Change freezer sign">+/−</button>}
+      {id==='patio'&&i===2&&<button id="negative" hidden class="action icon" aria-label="Change fall sign">+/−</button>}
+      {!dated&&id!=='freezing'&&id!=='linear'&&i===form.rows.length-1&&<button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
     </div>)}
     <p class="text-meta text-muted" id="amount-help">{form.helper}</p>
     <p hidden id="error" role="alert"></p>
   </div>
-  <Answer {result} {label}/>
+  <Answer plain={id==='birthYear'} {result} {label}/>
   <div class="actions">
+    {id==='patio'&&<FallDiagram/>}
     {id==='bytes'&&<div class="file-options">
       <label>Upload limit (MB, optional)<input id="limit" inputmode="decimal" aria-describedby="error"/></label>
       <label>Choose a file<input id="file" type="file" aria-describedby="privacy"/></label>
@@ -43,6 +49,20 @@ const label=id==='birthday'?'Next half birthday':id==='until'?'Calendar days':id
   import '../lib/liveClient';
 </script>
 <style>
+#calculator:is([data-id=gramCups],[data-id=mlCups],[data-id=patio],[data-id=freezing]) :global(#detail){white-space:pre-line;overflow-wrap:anywhere}
+#calculator[data-id=freezing] .fields .number {padding-inline:.375rem}
+.fields label:has(#startUnit){flex:0 0 3.75rem}
+.fields label:has(#startUnit) select {padding-inline:.375rem}
+.fields label:has(#freezer){flex:1.25}
+.fields label:has(#start) {min-width:3.75rem}
+#calculator[data-id=freezing] .fields:has(#startUnit) .number{padding-inline:.25rem}
+#calculator[data-id=freezing] .fields:has(#startUnit) .number input{min-width:2.75rem}
+#ingredient {padding-inline:.75rem}
+#calculator[data-id=birthYear] .fields:has(>label[hidden]):not(:has(>label:not([hidden]))){display:none}
+#calculator[data-id=birthYear] :global(#result){font-size:clamp(2rem,9vw,2.75rem)}
+#calculator[data-id=birthYear] :global(#result small:empty){display:none}
+#calculator[data-id=patio] .actions{width:100%}
+
 .file-options:not([hidden]){display:grid;width:100%;grid-template-columns:minmax(0,1fr);gap:.5rem}
 #file {padding:.25rem;height:auto;font-size:.875rem}
 #file::file-selector-button{min-height:2.75rem;padding-inline:.5rem;background:var(--color-answer);color:var(--color-brand);border-radius:.5rem;cursor:pointer}

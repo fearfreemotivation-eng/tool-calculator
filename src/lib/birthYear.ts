@@ -1,0 +1,222 @@
+import { today, stamp, isoDate, ukDate, dayMs } from './calendar';
+import type { ToolForm } from './toolForm';
+const yearText = (n: number) => String(n).padStart(4, '0');
+function boundary(year: number, ref: string) {
+  const date = yearText(year) + ref.slice(4);
+  // 29 February in a non-leap birth year ends at the 28th.
+  return ref.endsWith('-02-29') &&
+    new Date(date + 'T00:00Z').getUTCMonth() !== 1
+    ? yearText(year) + '-02-28'
+    : date;
+}
+export function completed(birth: string, ref: string) {
+  stamp(birth);
+  stamp(ref);
+  if (birth > ref) throw Error('Enter a birth date up to today.');
+  return (
+    Number(ref.slice(0, 4)) -
+    Number(birth.slice(0, 4)) -
+    Number(birth.slice(5) > ref.slice(5))
+  );
+}
+export function range(age: number, ref: string) {
+  stamp(ref);
+  const passed = Number(ref.slice(0, 4)) - age;
+  if (!Number.isInteger(age) || age < 0 || passed < 1)
+    throw Error('Enter a whole age from zero that gives a valid year.');
+  const end = boundary(passed, ref);
+  const start =
+    passed === 1
+      ? '0001-01-01'
+      : isoDate(stamp(boundary(passed - 1, ref)) + dayMs);
+  return {
+    start,
+    end,
+    passed: yearText(passed),
+    due: start.slice(0, 4) === end.slice(0, 4) ? '' : yearText(passed - 1),
+  };
+}
+export function yearTable(ref: string) {
+  return {
+    headers: ['Age', 'Birthday passed', 'Still due'],
+    rows: [16, 17, 18, 19, 20, 21].map((age) => {
+      const r = range(age, ref);
+      return [String(age), r.passed, r.due || 'None'];
+    }),
+  };
+}
+const current = today(Date.now()),
+  fixture = '2026-12-21',
+  example = range(18, fixture),
+  sixteen = range(16, '2025-06-01');
+export const birthYear: ToolForm = {
+  rows: [
+    [
+      {
+        id: 'mode',
+        label: 'Age to check',
+        value: 'age',
+        options: { age: 'Current age', turn: 'Turning this year' },
+        when: { direction: 'forward' },
+      },
+      {
+        id: 'had',
+        label: 'Birthday had?',
+        value: 'maybe',
+        options: { maybe: 'Not sure', yes: 'Yes', no: 'No' },
+        when: { mode: 'age', direction: 'forward' },
+      },
+    ],
+    [{ id: 'amount', label: 'Age in years', kind: 'numeric', value: '18' }],
+  ],
+  helper: 'Count a birthday today as Yes. Dates use London time.',
+  calculate({ amount, mode, had, direction }, now) {
+    const ref = today(now);
+    if (direction === 'reverse') {
+      const match = /^(\d\d)\/?(\d\d)\/?(\d{4})$/.exec(amount);
+      if (!match) throw Error('Enter a birth date as DD/MM/YYYY.');
+      const birth = match[3] + '-' + match[2] + '-' + match[1];
+      const age = completed(birth, ref);
+      return {
+        main: age + (age === 1 ? ' year' : ' years'),
+        detail: 'Completed age on ' + ukDate(ref),
+        swap: {
+          amount: String(age),
+          mode: 'age',
+          direction: 'forward',
+          had: birth.slice(5) <= ref.slice(5) ? 'yes' : 'no',
+        },
+      };
+    }
+    if (!/^\d+$/.test(amount))
+      throw Error('Enter a whole age of zero or more.');
+    const r = range(Number(amount), ref);
+    const turning = mode === 'turn';
+    if (!turning && had === 'no' && !r.due)
+      throw Error('No birthday is still due for this age. Choose Yes.');
+    const both = !turning && had === 'maybe' && r.due;
+    const year = turning || had === 'yes' || !r.due ? r.passed : r.due;
+    const start = turning || had === 'yes' ? r.passed + '-01-01' : r.start;
+    const end = turning
+      ? r.passed + '-12-31'
+      : had === 'no'
+        ? r.due + '-12-31'
+        : r.end;
+    return {
+      main: both ? r.due + ' or ' + r.passed : year,
+      detail:
+        ukDate(start) +
+        ' to ' +
+        ukDate(end) +
+        ' inclusive · ' +
+        (turning
+          ? 'Turning ' + Number(amount) + ' this year'
+          : 'As of ' + ukDate(ref)),
+      key: turning ? undefined : String(Number(amount)),
+      swap: { direction: 'reverse', amount: ukDate(start), mode, had },
+    };
+  },
+  table: yearTable(current),
+  guide: {
+    formula:
+      'Birth year = current year − age − 1 if your birthday is still due, or current year − age otherwise.',
+    sections: [
+      [
+        'Your age today or this year',
+        'For the age you turn this year, subtract that age from the year. For your current age, go back one more year if your birthday is still to come.',
+      ],
+      [
+        'Birth years by current age',
+        'As of ' +
+          ukDate(current) +
+          ' in London. A birthday today counts as passed.',
+        0,
+      ],
+    ],
+    furtherReading: [
+      {
+        heading: 'Worked examples',
+        topics: [
+          [
+            'Aged 18 on ' + ukDate(fixture),
+            'With a birthday already celebrated, the year is ' +
+              example.passed +
+              '. With a birthday still due, it’s ' +
+              example.due +
+              '. The full range is ' +
+              ukDate(example.start) +
+              ' to ' +
+              ukDate(example.end) +
+              ' inclusive.',
+          ],
+          [
+            'Turning 18 in 2026',
+            'Everyone turning 18 during 2026 was born in ' +
+              example.passed +
+              ', even if they’re still 17 in December.',
+          ],
+          [
+            'Aged 19 with a birthday still due',
+            'On ' +
+              ukDate(fixture) +
+              ', that puts your birth year in ' +
+              range(19, fixture).due +
+              '.',
+          ],
+        ],
+      },
+      {
+        heading: 'From a birth date to your age',
+        paragraphs: [
+          'Choose Swap and replace the example date with your own. The calculator counts completed years. For a 29 February birthday, it counts the next year of age on 1 March in a non-leap year.',
+        ],
+      },
+      {
+        heading: 'Common mistakes',
+        topics: [
+          [
+            'Subtracting one year twice',
+            'When you know the age you turn this year, the birthday date makes no difference.',
+          ],
+        ],
+      },
+    ],
+    faq: [
+      [
+        'If I’m 18, what year was I born?',
+        'Use the row for 18. Read the first year if you’ve had your birthday and the second if it’s still due.',
+      ],
+      [
+        'What year was I born if I’m 19?',
+        'Subtract 19 from the current year if your birthday has passed. Otherwise subtract 20.',
+      ],
+      [
+        'What year was I born if I was 16 in 2025?',
+        'You were born in ' +
+          sixteen.passed +
+          ' if you turned 16 that year, or ' +
+          sixteen.due +
+          ' if you were still waiting to turn 17.',
+      ],
+      [
+        'What year was I born if my birthday is today?',
+        'Choose Yes. Subtract the age you reached today from this year.',
+      ],
+      ['What year will I turn 18?', 'Add 18 to your birth year.'],
+      [
+        'Why are there two possible birth years?',
+        'People of the same age can have birthdays on opposite sides of New Year. Your birthday decides which year applies.',
+      ],
+    ],
+    sources: [
+      [
+        'US Naval Observatory · Leap years',
+        'https://aa.usno.navy.mil/faq/leap_years',
+      ],
+      [
+        'GOV.UK · UK clock changes',
+        'https://www.gov.uk/when-do-the-clocks-change',
+      ],
+    ],
+  },
+};

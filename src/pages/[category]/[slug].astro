@@ -29,7 +29,7 @@ const related = [
 ].slice(0, 4);
 const {sections,formula,furtherReading,faq,sources}=isNew(id)?forms[id].guide:isMeasure(id)?measureGuides[id]:guides[id];
 const grids=isNew(id)?[forms[id].table]:isMeasure(id)?[reference[id]]:tables(defaults(id));
-const key=isNew(id)?(id==='birthday'||id==='until'?undefined:forms[id].calculate(initial(forms[id]),0).key):isMeasure(id)?read[id](initialEntry(id)).key:String(tools[id].initial);
+const key=isNew(id)?(id==='birthday'||id==='until'?undefined:forms[id].calculate(initial(forms[id]),Date.now()).key):isMeasure(id)?read[id](initialEntry(id)).key:String(tools[id].initial);
 const url=absolute(path(id));
 const crumbs=[['Home','/'],[categories[category][0],'/'+category+'/'],[name,path(id)]];
 const schema={'@context':'https://schema.org','@graph':[
@@ -65,7 +65,7 @@ const schema={'@context':'https://schema.org','@graph':[
           <table aria-labelledby={'caption-'+index} data-columns={grids[index].headers.length}>
             <caption class="sr-only" aria-labelledby={'caption-'+index}></caption>
             <thead><tr>{grids[index].headers.map(h=><th scope="col">{h}</th>)}</tr></thead>
-            <tbody>{grids[index].rows.map(([n,...cells])=><tr aria-current={(isMeasure(id)?rowKey(id,[n,...cells]):String(n))===key && index===0 ? "true":undefined}><th scope="row">{n}</th>{cells.map(c=><td>{c}</td>)}</tr>)}</tbody>
+            <tbody>{grids[index].rows.map(([n,...cells])=><tr aria-current={(isMeasure(id)?rowKey(id,[n,...cells]):id==='gramCups'?n+'|'+cells[0]:String(n))===key && index===0 ? "true":undefined}><th scope="row">{n}</th>{cells.map(c=><td>{c}</td>)}</tr>)}</tbody>
           </table>
         </div>}
       </section>)}
@@ -89,6 +89,10 @@ const schema={'@context':'https://schema.org','@graph':[
   </div>
 </Layout>
 <style>
+  [data-tool="gramCups"] table tr > :first-child {inline-size: 9rem;text-align:left}
+  [data-tool="mlCups"] table,[data-tool="patio"] table{min-inline-size:24rem}
+  [data-tool="mlCups"] table tr > :first-child {inline-size:4rem}
+  [data-tool="birthYear"] table tr > :first-child {inline-size:3.5rem}
   [data-tool="bytes"] table {min-inline-size: 30rem;table-layout:auto}
   [data-tool="bytes"] table tr > :first-child {inline-size:7rem}
   [data-tool="megabytes"] table, [data-tool="fluidOz"] table {min-inline-size: 23rem}
