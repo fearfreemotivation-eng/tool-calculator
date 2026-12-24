@@ -251,6 +251,10 @@ try {
       for (const excluded of ['suggested next step', 'cite or embed'])
         assert(!copy.includes(excluded), url + ' ' + excluded);
       assert.equal(copy.match(/common mistakes/g)?.length ?? 0, 1, url);
+      const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
+      const peers = ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
+      assert(related.length <= 4 && !related.includes(url), url);
+      assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
       assert.doesNotMatch(copy, /what this converter does|how to use it/);
       assert(await el('#amount-help').isVisible());
       assert(
@@ -265,6 +269,7 @@ try {
         const mistakes = await topics('Common mistakes').count();
         assert(examples > 0 && examples <= 3);
         assert(mistakes > 0 && mistakes <= 2);
+        if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
           weight: [7],
           height: [7],

@@ -17,6 +17,10 @@ interface Props { id:ToolId }
 const {id}=Astro.props;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
+const related = [
+  ...ids.filter(other => other !== id && tools[other].category === category),
+  ...ids.filter(other => tools[other].category !== category),
+].slice(0, 4);
 const {sections,formula,furtherReading,faq,sources}=isMeasure(id)?measureGuides[id]:guides[id];
 const grids=isMeasure(id)?[reference[id]]:tables(defaults(id));
 const key=isMeasure(id)?read[id](initialEntry(id)).key:String(tool.initial);
@@ -71,6 +75,6 @@ const schema={'@context':'https://schema.org','@graph':[
       <p class="mt-4 text-sm text-muted">Last updated <time datetime={updated}>{new Date(updated).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
     </article>
     <h2>Related tools</h2>
-    <Tools list={ids.filter(other=>other!==id)}/>
+    <Tools list={related}/>
   </div>
 </Layout>

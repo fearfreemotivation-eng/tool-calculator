@@ -2,8 +2,7 @@
 dist/
 
 # Local archives and screenshots
-/batch1.zip
-/design-screenshots.zip
+*.zip
 /design-screenshots/
 /screenshots/
 /pilot/

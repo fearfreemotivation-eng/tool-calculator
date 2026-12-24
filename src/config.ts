@@ -95,7 +95,7 @@ export const path = (id: ToolId) =>
 export const info = {
   about: [
     'About',
-    'These tools convert weight, kitchen measures and temperature for UK readers. Each guide shows the calculation and the assumptions behind it.',
+    'These tools help UK readers convert weight, kitchen measures, temperature and height. You can also convert angles between degrees and radians and calculate area in square inches. Each guide explains the calculation and any assumptions behind it.',
   ],
   privacy: [
     'Privacy',

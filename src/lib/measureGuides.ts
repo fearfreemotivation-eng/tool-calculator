@@ -58,10 +58,6 @@ export const measureGuides: Record<MeasureId, Guide> = {
             'Mixing stone and pounds in one box',
             'Choose Stones and pounds and enter each number in its own field, with 0 in pounds for an exact stone.',
           ],
-          [
-            'Entering decimal stone as stone and pounds',
-            'Decimal digits represent a fraction of a unit, not extra pounds.',
-          ],
         ],
       },
     ],
@@ -366,7 +362,7 @@ export const measureGuides: Record<MeasureId, Guide> = {
     sources: [
       [
         'NASA Glenn · Area of common shapes',
-        'https://www.grc.nasa.gov/www/k-12/airplane/area.html',
+        'https://www.grc.nasa.gov/www/K-12/airplane/area.html',
       ],
       nist,
     ],
