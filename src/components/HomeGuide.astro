@@ -1,0 +1,53 @@
+---
+import {path} from '../config';
+---
+<article class="prose">
+  <h2>What you can convert</h2>
+  <p>If you have a recipe in cups and a kitchen scale that reads grams, start with the ingredient. Type its name into the search box above, or try a unit such as “ml”. ProperSums is a free online converter for everyday measurements. You can also use it to work out dates, times and quantities.</p>
+
+  <h3 class="mt-5 mb-2">At home</h3>
+  <p>Choose a <a class="link" href="/weight-mass/">weight converter</a> to read a bathroom scale in stone or check the weight of a parcel in pounds. For a recipe, a <a class="link" href="/kitchen-cooking/">kitchen converter</a> can help you measure milk in a jug or flour in cups. If you’re making ice for drinks, the <a class="link" href={path('freezing')}>water freezing time calculator</a> gives an estimate for your tray.</p>
+  <p class="mt-4">The <a class="link" href="/length-height/">length and height tools</a> cover two quite different jobs. You can <a class="link" href={path('height')}>convert a height in centimetres to feet and inches</a> for a form, or add up the <a class="link" href={path('linear')}>linear feet of skirting</a> you need for a room. For a new patio, use the <a class="link" href="/maths-geometry/">maths and geometry calculators</a> to work out the fall from one edge to the other.</p>
+
+  <h3 class="mt-5 mb-2">Travel, weather and dates</h3>
+  <p>When you’re comparing cars, the <a class="link" href="/motoring/">motoring converter</a> puts fuel economy figures on the same scale. For a sailing forecast, the <a class="link" href="/speed-pressure/">speed converter</a> turns knots into miles per hour. The <a class="link" href="/temperature/">temperature converter</a> shows where a Fahrenheit reading falls on the Celsius and kelvin scales.</p>
+  <p class="mt-4">Use the <a class="link" href="/date-time/">date and time calculators</a> to <a class="link" href={path('until')}>count the days until a trip</a>, check a half birthday or convert a date to the Hebrew calendar. If an exam centre has confirmed an extra time allowance, enter the percentage and paper length to <a class="link" href={path('exam')}>work out your exam finish time</a>.</p>
+
+  <h3 class="mt-5 mb-2">Files and equipment</h3>
+  <p>A file marked 5 MB can still be too large for a 5 MB upload limit if your computer has rounded the size. Use the <a class="link" href="/digital-storage/">digital storage converters</a> to compare the two amounts in bytes. For a device label that gives volts and amps, the <a class="link" href="/electrical/">electrical calculator</a> works out power in watts.</p>
+
+  <h2>Popular converters</h2>
+  <h3 class="mb-2">From a packet to a measuring jug</h3>
+  <p>Suppose a recipe calls for 100 g of milk. Choose milk in the <a class="link" href={path('jug')}>grams to ml converter</a> and you’ll get about 97 ml. A hundred grams of water would come up to about 100 ml. The difference comes from how much each millilitre weighs.</p>
+  <p class="mt-4">If the recipe uses cups, check the equipment list for a cup size. Use <a class="link" href={path('gramCups')}>grams to cups</a> when you know the weight of an ingredient. If you already know the volume, go straight from <a class="link" href={path('mlCups')}>millilitres to cups</a>. You can leave the ingredient out of that calculation.</p>
+
+  <h3 class="mt-5 mb-2">From kilos to a familiar scale</h3>
+  <p>For a UK weight conversion, the <a class="link" href={path('weight')}>kg to stone and pounds calculator</a> splits the result into two parts. At 70 kg you’ll see 11 st and about 0.32 lb. If you need kilograms for a form, enter both parts in the <a class="link" href={path('kilos')}>stone to kg converter</a>.</p>
+
+  <h2>How results are calculated and rounded</h2>
+  <p>Each guide explains how the online calculator gets its answer. For example, to <a class="link" href={path('pounds')}>convert kilograms to pounds</a>, divide by 0.45359237. That number is the weight of one pound in kilograms. The reference table lets you check nearby values without typing each one in.</p>
+  <p class="mt-4">Rounding matters when you use one result in another calculation. A UK pint rounds to 0.568 litres at three decimal places. Multiply that rounded number by four and you get 2.272 litres. Convert four pints together and the result rounds to 2.273 litres. If you’re scaling a recipe, enter the full quantity first and round once at the end.</p>
+
+  <h2>UK and US units</h2>
+  <h3 class="mb-2">Pints and gallons</h3>
+  <p>A British pint contains 20 UK fluid ounces. A US liquid pint contains 16 US fluid ounces, and the fluid ounces themselves differ in size. Choose the recipe’s country when converting <a class="link" href={path('pints')}>pints to litres</a> or <a class="link" href={path('fluidOz')}>fluid ounces to ml</a>. A jug bought in Britain can still measure an American recipe if you use the millilitre scale.</p>
+  <p class="mt-4">A gallon holds eight pints in either system. That makes a UK gallon about 4.55 litres and a US gallon about 3.79 litres. When converting <a class="link" href={path('mpg')}>miles per gallon to kilometres per litre</a>, check which gallon the original figure uses.</p>
+
+  <h3 class="mt-5 mb-2">Stone and pounds</h3>
+  <p>One stone contains 14 pounds. To read an American weight of 150 lb in UK units, <a class="link" href={path('stone')}>convert pounds to stone</a>. Ten whole stone account for 140 lb, leaving 10 lb. Write that as 10 st 10 lb. A decimal point would change the meaning of the figure.</p>
+
+  <h2>Privacy</h2>
+  <p>Searches and calculations run in your browser. ProperSums sets no cookies and sends no calculator entries to a server. If you copy a result, it goes to your device’s clipboard. The <a class="link" href="/privacy/">privacy page</a> explains what the hosting provider may log when you open a page.</p>
+
+  <h2>Frequently asked questions</h2>
+  {[
+    ['Do I need an account?', 'No. Open a tool and enter your measurements. You can use the guides and reference tables without signing up.'],
+    ['What should I type into search?', 'Try a unit like “kg”, an ingredient like “milk” or a task like “exam extra time”. Clear the box to bring back the full list.'],
+    ['Can I work backwards from an answer?', 'Look for Swap on converters that work in both directions. For example, you can start with feet and inches and switch to a height in centimetres.'],
+    ['Does one litre always weigh a kilogram?', 'A litre of water weighs about a kilogram. A litre of milk weighs a little more and a litre of olive oil weighs less. Choose the liquid before converting.'],
+    ['Why can a day on the countdown be shorter than 24 hours?', 'The UK clocks go forward in spring. Midnight to midnight then takes 23 hours, although the calendar advances by one day. In autumn the change works the other way.'],
+  ].map(([question,answer])=><details class="border-t">
+    <summary class="cursor-pointer py-3">{question}</summary>
+    <p class="pb-4 text-muted">{answer}</p>
+  </details>)}
+</article>

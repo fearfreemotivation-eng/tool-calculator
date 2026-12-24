@@ -1,4 +1,5 @@
 ---
+import {hubs} from '../hubs';
 import Layout from '../layouts/Layout.astro';
 import Tools from '../components/Tools.astro';
 import {SITE_NAME,CONTACT_EMAIL,ids,tools,categories,info} from '../config';
@@ -6,13 +7,21 @@ export function getStaticPaths(){
   return Object.entries({...categories,...info}).map(([page,[name,description]])=>({params:{page},props:{name,description}}));
 }
 const {name,description}=Astro.props;
+const hub=hubs[Astro.params.page as keyof typeof hubs];
+const summaries: Record<string,string>={
+  about:'Learn which UK conversions and calculations ProperSums covers and where to find the formulas, assumptions and worked examples for each tool.',
+  privacy:'See how ProperSums handles searches, calculator entries and copied results. Learn what stays in your browser and what the hosting provider may log.',
+};
 const list=ids.filter(id=>tools[id].category===Astro.params.page);
 ---
-<Layout title={name+(list.length?(['date-time','electrical'].includes(Astro.params.page!)?' calculators':' converters'):'')+' | '+SITE_NAME} description={description}>
+<Layout title={hub?.title ?? name+' | '+SITE_NAME} description={hub?.description ?? summaries[Astro.params.page!] ?? description}>
   <div class:list={['wrap',!list.length && 'prose pt-10']}>
     {!!list.length && <nav aria-label="Breadcrumb" id="breadcrumb"><ol><li><a class="link" href="/">Home</a></li><li aria-current="page">{name}</li></ol></nav>}
     <h1>{name}</h1>
     <p class={list.length?'intro mb-6':'my-6'}>{description}</p>
     {list.length ? <Tools list={list}/> : <p>Email <a class="link" href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a></p>}
+    {hub && <article><h2>{hub.heading}</h2>
+      {hub.paragraphs.map(p=><p class="mb-4">{p}</p>)}
+    </article>}
   </div>
 </Layout>

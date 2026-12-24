@@ -20,7 +20,7 @@ export function getStaticPaths(){
 }
 interface Props { id:ToolId }
 const {id}=Astro.props;
-const modified=isNew(id)?"2026-12-24":updated;
+const modified=updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
 const related = id==='exam'?[]:[
@@ -52,6 +52,7 @@ const schema={'@context':'https://schema.org','@graph':[
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section>
         <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2>
+        {position===0 && <p class="mb-2">{tool.lead}</p>}
         {position===0 && formula && <p class="mb-2 font-semibold">{formula}</p>}
         <p>{body}</p>
         {id==="pounds" && index===0 && <div class="flex flex-wrap gap-x-4">

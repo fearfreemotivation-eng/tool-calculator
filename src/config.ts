@@ -4,7 +4,7 @@ export const SITE_NAME = 'ProperSums';
 export const SITE_URL = 'https://propersums.co.uk';
 export const CONTACT_EMAIL = 'hello@propersums.co.uk';
 export const ADS_ENABLED = false;
-export const updated = '2026-12-23';
+export const updated = '2026-12-24';
 
 export const categories = {
   motoring:['Motoring','Compare UK and US miles per gallon with kilometres per litre and litres per 100 km.'],
@@ -34,10 +34,12 @@ const originalTools = {
     slug: 'pounds-to-stone',
     name: 'Pounds to stone',
     keywords: 'lb lbs st kg stones pound kilogram kilograms',
-    title: 'Lbs to Stones Converter (UK Stone and Pounds)',
+    title: 'Lbs to Stones Converter - UK Stone and Pounds',
     description:
-      '100 lb equals 7 st 2 lb. Convert pounds into stone and pounds, decimal stone and kilograms, or reverse using separate st and lb fields.',
-    h1: 'Lbs to Stones and Pounds Converter',
+      'Use this lbs to stones converter to split pounds into stone and lb. See decimal stone and kilograms alongside the result or convert back to pounds.',
+    h1: 'Pounds (lbs) to Stone Converter',
+    lead:
+      'When converting lbs to stones, keep any leftover pounds separate. For example, 130 pounds in stone works out to 9 st 4 lb.',
     intro: 'Convert pounds to stone and pounds, decimal stone or kilograms.',
     initial: 100,
   },
@@ -47,10 +49,12 @@ const originalTools = {
     name: 'Litres to kg',
     keywords:
       'l litre liter liters kilogram kilograms milk water oil pint pints gallon gallons uk density',
-    title: 'Litres to kg Converter (L to kg): Water, Milk & Oil',
+    title: 'Ltr to kg Converter - Litres to Kilograms by Liquid',
     description:
-      'Convert litres to kilograms for water, milk or olive oil. Enter your own density, switch back to litres or check a UK pint of milk.',
-    h1: 'Litres to Kilograms Converter (L to kg)',
+      'Use the ltr to kg converter for water, milk or olive oil. Enter a custom density for another liquid or work backwards from kilograms to litres.',
+    h1: 'Litres to KG Converter',
+    lead:
+      'For an ltr to kg conversion, check the label for a density in kg/L. If it gives grams per millilitre, you can use the same number.',
     intro: 'The weight of a litre depends on the liquid.',
     initial: 1,
   },
@@ -59,10 +63,12 @@ const originalTools = {
     slug: 'ounces-to-grams',
     name: 'Ounces to grams',
     keywords: 'oz g ounce gram troy fluid fl uk us fraction fractions',
-    title: 'Ounces to Grams Converter (oz to g): 5 oz and 28 oz',
+    title: 'How Many Grams in an Oz? Ounces to Grams Converter',
     description:
-      '1 oz is 28.35 g rounded. Convert 5 oz, 28 oz or a fraction to grams, go from grams to ounces, and avoid fluid ounce mix-ups.',
-    h1: 'Ounces to Grams Converter (oz to g)',
+      'Find out how many grams are in an oz, convert 5 or 28 ounces to grams and compare regular and troy ounces. For fluid ounces, choose an ingredient and UK or US units.',
+    h1: 'Ounces to Grams Converter',
+    lead:
+      'How many grams are in an oz of silver? A troy ounce weighs about 31.10 g, compared with 28.35 g for a regular ounce. To convert 5 ounces to grams for a recipe, choose Regular oz.',
     intro: 'The weight in grams depends on the ounce type.',
     initial: 1,
   },
@@ -72,10 +78,12 @@ const originalTools = {
     name: 'Grams to ml',
     keywords:
       'g gram millilitre millilitres milliliter milliliters flour milk water oil density',
-    title: 'Grams to ml Converter: Milk, Flour, Oil & Water',
+    title: 'G into ml Converter - Grams to Millilitres by Ingredient',
     description:
-      'Convert grams into ml for water, milk, oil and wheat flour. Compare 100 g portions and see why a measuring jug gives different readings.',
-    h1: 'Grams to ml Converter by Ingredient',
+      'Convert g into ml for milk, water, olive oil or wheat flour. Compare equal weights in a measuring jug or enter a density to convert another ingredient.',
+    h1: 'Grams to ML Converter',
+    lead:
+      'When you turn g into ml, check whether the jug has separate scales for flour and liquids. Read the result against the millilitre marks.',
     intro: 'The volume depends on the ingredient.',
     initial: 100,
   },
@@ -84,10 +92,12 @@ const originalTools = {
     slug: 'fahrenheit-to-kelvin',
     name: 'Fahrenheit to kelvin',
     keywords: 'f °f k c °c celsius degree degrees',
-    title: 'Fahrenheit to Kelvin Converter (°F to K) and Formula',
+    title: 'Fahrenheit to Kelvin - Free Online Converter and Formula',
     description:
-      '0 °F is about 255.37 K. Convert Fahrenheit to kelvin, check the Celsius equivalent and see the formula for freezing, boiling and absolute zero.',
-    h1: 'Fahrenheit to Kelvin Converter (°F to K)',
+      'Convert Fahrenheit to kelvin and see the temperature in Celsius too. Check 0 °F, water’s freezing and boiling points and absolute zero in the table.',
+    h1: 'Fahrenheit to Kelvin Converter',
+    lead:
+      'Converting 1 °F to kelvin gives about 255.93 K. A rise of 1 °F is much smaller, just over half a kelvin. The starting point matters when you convert a temperature reading.',
     intro: 'Convert Fahrenheit to kelvin, with Celsius shown alongside.',
     initial: 0,
   },

@@ -1,3 +1,4 @@
+import { checkSeo } from './seo.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -55,6 +56,7 @@ try {
     m[1].replace(SITE_URL, ''),
   );
   assert.equal(new Set(urls).size, 44);
+  await checkSeo(browser, urls);
   // Check each guide's answers and examples on its own route. Allow the
   // questions to be phrased naturally, including spaces between values and units.
   const guideChecks = {
