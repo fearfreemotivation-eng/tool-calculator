@@ -106,30 +106,25 @@ export const terabytes: ToolForm = {
     ],
     faq: [
       [
-        'How many gigabytes are in 1 TB?',
-        'One terabyte contains ' +
-          exact(divisor('decimal')).full() +
-          ' gigabytes.',
+        'How many GB are in 1 TB?',
+        `One decimal terabyte contains ${exact(divisor('decimal')).full()} GB. In binary units, one TiB contains ${exact(divisor('binary')).full()} GiB. So 1,024 GB is ${larger(1024)} TB.`,
       ],
       [
         'How do I convert GB to TB?',
-        'Move the decimal point three places to the left.',
+        `Divide the number of gigabytes by ${exact(divisor('decimal')).full()}, or move the decimal point three places to the left. For example, 0.25 GB equals ${larger(0.25)} TB. Keep the full figure until the end.`,
       ],
       [
-        'Is 1,024 GB exactly one terabyte?',
-        'No. It equals ' +
-          larger(1024) +
-          ' TB. A total of 1,024 GiB makes one TiB.',
+        'How do I convert TB to GB?',
+        'Multiply decimal terabytes by 1,000 to get gigabytes. For binary units, multiply TiB by 1,024 to get GiB. Use Swap if you want to start with the larger unit.',
       ],
       [
-        'What does "gig to TB" mean?',
-        'For storage, “gig” usually means a gigabyte. Check whether the size is labelled GB or GiB.',
+        'What order do KB, MB, GB and TB go in?',
+        `From smallest to largest, the decimal units are KB, MB, GB and TB. Each unit contains ${exact(divisor('decimal')).full()} of the one before it. The corresponding binary units are KiB, MiB, GiB and TiB, with ${exact(divisor('binary')).full()} of each smaller unit in the next.`,
       ],
       [
-        'Why does my computer show GiB or a smaller size?',
-        'Some systems display binary units. A GiB contains more bytes than a GB, so the same byte count gives a smaller number in GiB.',
+        'Why does my hard drive show less space than advertised?',
+        'Some systems report capacity in binary units. A GiB holds more bytes than a GB, so the same byte count gives fewer GiB. Check the unit letters before comparing the drive label with the display.',
       ],
-      ['How many terabytes is 0.25 GB?', 'Exactly ' + larger(0.25) + ' TB.'],
     ],
     sources: [binarySource],
   },

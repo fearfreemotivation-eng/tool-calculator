@@ -122,32 +122,24 @@ export const mlCups: ToolForm = {
     ],
     faq: [
       [
-        'How do I convert 80 ml to cups?',
-        'Divide 80 by the volume of your cup in millilitres.',
+        'How many ml are in a cup?',
+        `A metric cup holds ${metric} ml. A US customary cup holds ${customary.full()} ml, and US nutrition labels use ${label} ml. Check the recipe or measuring cup before choosing a size.`,
       ],
       [
-        'What is 80 ml in cups for a UK recipe?',
-        'For a 250 ml cup it’s ' +
-          example.over(metric).full() +
-          ' cup. A UK recipe can use a different cup size.',
+        'How do I convert ml to cups?',
+        `Divide the millilitres by the size of one cup in ml. For example, divide by ${metric} for metric cups. To go back to ml, press Swap and enter the number of cups or a fraction such as 1/3.`,
       ],
       [
-        'Is 80 ml exactly one third of a cup?',
-        'Yes for a 240 ml cup. For a metric cup, a third is just over 80 ml.',
+        'How many cups is 100 ml?',
+        `100 ml is ${100 / metric} of a ${metric} ml metric cup. With a US customary cup of about ${customary.show(2)} ml, it comes to roughly ${exact(100).over(customary).show(3)} of a cup.`,
       ],
       [
-        'How many millilitres are in a US cup?',
-        'US customary measures use ' +
-          customary.full() +
-          ' ml per cup. US nutrition labels use 240 ml.',
+        'How many cups is 500 ml?',
+        `500 ml fills exactly ${500 / metric} metric cups of ${metric} ml each. For a US recipe, you’ll need just over two US customary cups (about ${exact(500).over(customary).show(3)} cups at ${customary.show(2)} ml each).`,
       ],
       [
-        'Is 250 ml always one cup?',
-        'Only when the recipe defines one cup as 250 ml.',
-      ],
-      [
-        'How do I convert cups back to ml?',
-        'Choose Swap and enter the number of cups. You can type a fraction such as 1/3.',
+        'Is 80 ml a third of a metric cup?',
+        `It’s ${example.over(metric).full()} of a ${metric} ml metric cup. A third of that cup is about ${third.show(2)} ml. You get exactly 80 ml for a third of a ${label} ml US label cup.`,
       ],
     ],
     sources: [

@@ -139,30 +139,24 @@ export const gramCups: ToolForm = {
     ],
     faq: [
       [
-        'How do I convert g to cups?',
-        'Divide the weight by the grams in one cup of that ingredient.',
+        'How do I convert grams to cups?',
+        'Divide the weight in grams by the weight of one cup of that ingredient. If the recipe gives a figure in grams per cup, use it. Level the flour or pack the brown sugar as the recipe directs.',
       ],
       [
-        'Why does the calculator ask for an ingredient?',
-        'A cup of sugar weighs more than a cup of flour, so the same weight fills less of the cup.',
+        'How many cups is 200 g of flour?',
+        `200 g of plain flour fills about ${cups(200).show(2)} US customary cups. That assumes ${ingredients[flour]} g per cup of about ${customary.show(2)} ml. Packing the flour down means the same weight fills less of the cup.`,
       ],
       [
-        'How many cups is 100 g of flour?',
-        'Using the US recipe chart, 100 g of plain flour is about ' +
-          cups(100).show(4) +
-          ' cup.',
+        'How many grams are in 3/4 cup?',
+        `Three quarters of a US customary cup holds about ${ingredients[flour] * 0.75} g of plain flour or ${ingredients[sugar] * 0.75} g of granulated sugar. A full cup is about ${customary.show(2)} ml. Spoon the flour in loosely and level the top.`,
       ],
       [
-        'Is 100 g of sugar the same volume as flour?',
-        'No. The sugar fills roughly half a cup while the flour fills more than three quarters.',
-      ],
-      [
-        'Which cup size should I use for a UK recipe?',
-        'Check the recipe’s measuring notes. Choose metric for a 250 ml cup or enter the author’s grams per cup.',
+        'What cup size do UK recipes use?',
+        `Check the measuring notes first. A metric cup holds ${metric} ml, while a US customary cup holds about ${customary.show(2)} ml. If the author specifies a weight per cup, use that directly.`,
       ],
       [
         'How do I convert cups back to grams?',
-        'Tap Swap and enter cups. The result uses the weight for your selected ingredient.',
+        'Select your ingredient and cup size, press Swap and enter the number of cups. Weigh out the gram result if you need more precision than the nearest eighth of a cup.',
       ],
     ],
     sources: [

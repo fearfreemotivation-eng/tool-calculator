@@ -133,29 +133,23 @@ export const birthday: ToolForm = {
     faq: [
       [
         'When is my half birthday?',
-        'Look six months ahead from your birthday. The calculator shows the next occurrence, including today.',
+        'Your half birthday is six calendar months after your birthday. Enter the day and month to see the next one, including today if it falls due. Add your birth year to find your first half birthday.',
       ],
       [
-        'How many days is half a year?',
-        'Half a common year is 182 days and 12 hours. Half a leap year is 183 days.',
+        'What is a half birthday?',
+        'It’s the date halfway between birthdays when you count in months. It usually falls on the same day number in another month. If that month is shorter, use its last day.',
       ],
       [
-        'What happens with 31 August?',
-        'Your half birthday falls on 28 February, or 29 February in a leap year.',
+        'Is my half birthday always 182 days after my birthday?',
+        'No. Calendar months vary in length. Half a 365-day year is 182 days and 12 hours, and half a leap year is 183 days. Counting six months can give a different interval.',
       ],
       [
-        'What if I was born on 29 February?',
-        'You can celebrate on 29 August every year.',
+        'When is my half birthday if I was born on 31 August?',
+        'For a birthday on 31 August, use 28 February in an ordinary year and 29 February in a leap year. The same month-end rule applies whenever February lacks your day number.',
       ],
       [
-        'Is a half birthday always 182 days away?',
-        'No. From 1 January to 1 July 2026 there are ' +
-          days(samples[0], half(samples[0])) +
-          ' days.',
-      ],
-      [
-        'Do I need my birth year?',
-        'Day and month are enough for the next date. Your birth year also lets you check the first one.',
+        'When is my half birthday if I was born on 29 February?',
+        'It’s 29 August every year. If you include your birth year, use the leap year you were born in.',
       ],
     ],
     sources: [

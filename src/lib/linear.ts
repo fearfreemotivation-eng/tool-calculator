@@ -243,28 +243,24 @@ export const linear: ToolForm = {
     ],
     faq: [
       [
-        'How do I figure out linear feet?',
-        'Add each measured length as many times as you need it, then subtract any gaps.',
+        'What is a linear foot?',
+        `A linear foot is 12 inches of length, regardless of width. For example, 10 linear feet is 120 inches or ${feet(10).full()} metres, whether you’re measuring narrow trim or a wide board.`,
       ],
       [
-        'How do I measure a linear foot?',
-        'Measure 12 inches along the edge of the material.',
+        'How do I calculate linear feet?',
+        'Measure each length in inches, add the measurements and divide by 12. For skirting, subtract each doorway once if you measured the full wall. Leave the gaps out if you measured each piece separately.',
       ],
       [
-        'How do I convert feet to linear feet?',
-        'Keep the same number. The word linear tells you that you’re measuring length.',
+        'How do I measure linear feet for cabinets?',
+        `Measure along the wall where each run of cabinets will sit. Leave out gaps for appliances and count each corner once. Add the lengths in inches and divide by 12 to get linear feet. Keep separate totals for wall and base cabinets.`,
       ],
       [
-        'Does width matter?',
-        'Width makes no difference to the distance along an edge.',
+        'How do I convert square feet to linear feet?',
+        'Divide the area in square feet by the usable width of each strip in feet. If the strips overlap, use the exposed width. You need the width to convert area to length.',
       ],
       [
-        'How do I measure around doors?',
-        'Subtract the doorway once if you measured the full wall. For unbroken pieces, measure each side separately and leave out the doorway.',
-      ],
-      [
-        'Can I convert square feet to linear feet?',
-        'Only if you know the coverage width. Divide the area in square feet by that width in feet.',
+        'How many boards do I need for a given length?',
+        'For a continuous run that can include joins, divide the total length by the board length and round up. If you need unbroken pieces, check how many cuts fit on each board before ordering.',
       ],
     ],
     sources: [

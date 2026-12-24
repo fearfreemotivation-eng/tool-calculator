@@ -47,8 +47,7 @@ export function yearTable(ref: string) {
 }
 const current = today(Date.now()),
   fixture = '2026-12-21',
-  example = range(18, fixture),
-  sixteen = range(16, '2025-06-01');
+  example = range(18, fixture);
 export const birthYear: ToolForm = {
   rows: [
     [
@@ -183,29 +182,24 @@ export const birthYear: ToolForm = {
     ],
     faq: [
       [
-        'If I’m 18, what year was I born?',
-        'Use the row for 18. Read the first year if you’ve had your birthday and the second if it’s still due.',
+        'How do I work out what year I was born?',
+        'Subtract your age from this year. If you haven’t had your birthday yet this year, subtract one more. If your birthday is today, use the age you’ve just turned.',
       ],
       [
-        'What year was I born if I’m 19?',
-        'Subtract 19 from the current year if your birthday has passed. Otherwise subtract 20.',
+        'What year was I born if I’m 15, 17 or 21?',
+        'If you’re 15, subtract 15 from this year. At 17, subtract 17, and at 21, subtract 21. If you haven’t had your birthday yet this year, subtract one more from the result.',
       ],
       [
-        'What year was I born if I was 16 in 2025?',
-        'You were born in ' +
-          sixteen.passed +
-          ' if you turned 16 that year, or ' +
-          sixteen.due +
-          ' if you were still waiting to turn 17.',
+        'What if I know the age I’ll turn this year?',
+        'Subtract the age you’ll turn from this year. You can use that calculation before or after your birthday because you’re using the age you reach during the year.',
       ],
       [
-        'What year was I born if my birthday is today?',
-        'Choose Yes. Subtract the age you reached today from this year.',
+        'Why does the calculator show two possible birth years?',
+        'Two people of the same age can have birthdays on opposite sides of today. Choose whether you’ve already had your birthday this year to narrow the result down to one year.',
       ],
-      ['What year will I turn 18?', 'Add 18 to your birth year.'],
       [
-        'Why are there two possible birth years?',
-        'People of the same age can have birthdays on opposite sides of New Year. Your birthday decides which year applies.',
+        'What year will I turn 18?',
+        'Add the age to your birth year. For example, add 18 to find the year of your eighteenth birthday. Use Swap with a full birth date to check your age on a specific day.',
       ],
     ],
     sources: [

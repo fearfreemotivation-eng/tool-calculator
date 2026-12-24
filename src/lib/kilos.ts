@@ -125,27 +125,24 @@ export const kilos: ToolForm = {
     ],
     faq: [
       [
-        'How do I convert stone to kg?',
-        'Multiply a decimal stone reading by ' + decimal(kgPerStone, 8) + '.',
+        'How many kg are in one stone?',
+        `One stone is exactly ${decimal(kgPerStone, 8)} kg. Multiply a decimal stone reading by that figure to get kilograms, or divide kilograms by the same figure to work back to decimal stone.`,
       ],
       [
-        'What is the stone to kilo conversion factor?',
-        'Each stone weighs exactly ' + decimal(kgPerStone, 8) + ' kg.',
+        'How do I convert stone and pounds to kg?',
+        `Multiply the stones by 14, add the pounds and multiply the total by ${kgPerLb}. For 10 st 7 lb that gives about ${mixed} kg. Use the separate pounds box for the 7.`,
       ],
       [
-        'Can I include pounds?',
-        'Yes. Choose Stone and lb and put the extra pounds in the second box.',
-      ],
-      ['How much is 10 st 7 lb in kg?', 'It’s about ' + mixed + ' kg.'],
-      [
-        'Is 10.7 stone the same as 10 st 7 lb?',
-        'No. The difference is ' + decimal(pounds(0.7, 0) - 7) + ' lb.',
+        'Is 10.7 stone the same as 10 stone 7 pounds?',
+        `No. The decimal part is a fraction of a stone. Here 0.7 stone means ${decimal(pounds(0.7, 0), 1)} lb, which is 2.8 lb more than 7 lb. Use decimal stone only when your scales show a single decimal reading.`,
       ],
       [
-        'How do I convert kg back to stone?',
-        'Choose Kilograms to see whole stones and the remaining pounds, or divide by ' +
-          decimal(kgPerStone, 8) +
-          ' for decimal stone.',
+        'What if I have 14 pounds or more?',
+        'Carry each complete group of 14 lb into the stones box. Mixed entries need whole stones and fewer than 14 extra pounds. To go back from kg, select Kilograms and read the two parts separately.',
+      ],
+      [
+        'Is it better to weigh yourself in kg or stone?',
+        'Either is fine. Kilograms and stone measure the same thing. If you keep a record, using the same unit each time makes it easier to compare readings.',
       ],
     ],
     sources: [weightsAct],

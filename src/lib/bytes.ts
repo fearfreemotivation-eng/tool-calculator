@@ -77,30 +77,24 @@ export const bytes: ToolForm = {
     ],
     faq: [
       [
-        'How do I convert bytes into MB?',
-        'Divide the byte count by one million.',
+        'How do I convert bytes to MB?',
+        `Divide the number of bytes by ${exact(mb).full()} to get decimal megabytes (MB). For binary mebibytes (MiB), divide by ${exact(mib).full()} instead. Enter a whole number of bytes.`,
       ],
       [
-        'How many bytes are in a megabyte?',
-        'One megabyte contains ' + exact(mb).full() + ' bytes.',
+        'How many bytes are in 1 MB?',
+        `One decimal megabyte contains ${exact(mb).full()} bytes. One binary mebibyte contains ${exact(mib - mb).full()} more bytes. MB measures file size, while MB/s measures transfer speed.`,
       ],
       [
-        'Is the byte to megabyte conversion decimal?',
-        'Yes. The prefix mega means one million.',
+        'How do I convert bytes to MB in Excel?',
+        `If A1 contains the number of bytes, type =A1/${mb} in another cell for decimal megabytes (MB). For binary mebibytes (MiB), use =A1/${mib} instead. Label the column with the unit you chose.`,
       ],
       [
-        'Why does 1 byte in MB look like zero?',
-        'One byte is ' +
-          exact(1).over(mb).full() +
-          ' MB. You need six decimal places to see that last digit.',
+        'Why does my file show as 0 MB?',
+        `The display can round away a small value. One byte is ${exact(1).over(mb).full()} MB, so choose at least six decimal places to see it. Enter whole bytes even when the answer in MB is fractional.`,
       ],
       [
-        'How do megabytes differ from MiB?',
-        'One MiB holds ' + exact(mib - mb).full() + ' more bytes than one MB.',
-      ],
-      [
-        'Does MB/s mean the same as MB?',
-        'No. MB measures size and MB/s measures transfer speed.',
+        'Is my file too big to upload?',
+        'Compare the original byte count with the limit in the same units. A file just over the limit can round to the same displayed size as one just under it. Check the spare or excess bytes.',
       ],
     ],
     sources: [binarySource],

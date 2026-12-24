@@ -5,6 +5,8 @@ import { places, weightsAct, type ToolForm } from './toolForm';
 const uk = fluid['UK fl oz'],
   us = fluid['US fl oz'];
 const ml = (n: number, factor = uk) => exact(n).times(factor).full();
+const examples = (size: number) =>
+  [8, 16, 32].map(n => exact(n).times(size).show(2)).join(', ').replace(/, ([^,]+)$/, ' and $1');
 export const fluidOz: ToolForm = {
   rows: [
     [
@@ -137,32 +139,24 @@ export const fluidOz: ToolForm = {
     ],
     faq: [
       [
-        'How do I convert ounces to ml?',
-        'For fluid ounces, multiply by the UK or US factor above. For weight ounces, choose Weight ounces and enter the density.',
+        'How do I convert oz to ml?',
+        `Multiply UK fluid ounces by ${uk} or US fluid ounces by ${us}. For a weight in ounces, choose Weight ounces and enter the ingredient’s density in g/ml.`,
       ],
       [
-        'How many ml are in one UK fluid ounce?',
-        'One UK fluid ounce holds ' + ml(1) + ' ml.',
+        'How many ml are in 1 fluid ounce?',
+        `One UK fluid ounce holds about ${exact(uk).show(2)} ml. One US fluid ounce holds about ${exact(us).show(2)} ml. Use the measure from the country the recipe comes from.`,
       ],
       [
-        'What is 120 oz in ml in the UK and US?',
-        'For fluid ounces the UK result is ' +
-          ml(120) +
-          ' ml and the US result is ' +
-          ml(120, us) +
-          ' ml.',
+        'How many ml are in 8, 16 and 32 fl oz?',
+        `In UK fluid ounces, 8, 16 and 32 fl oz come to about ${examples(uk)} ml respectively. The same amounts in US fluid ounces give about ${examples(us)} ml.`,
       ],
       [
-        'Why can the answer differ?',
-        'A UK pint contains 20 UK fluid ounces. A US liquid pint has a different volume and contains 16 US fluid ounces.',
+        'How many fluid ounces are in a pint?',
+        'A UK pint contains 20 UK fluid ounces. A US liquid pint contains 16 US fluid ounces. Those two pint marks represent different volumes, so use the same standard throughout the recipe.',
       ],
       [
-        'Can I convert weight ounces to ml?',
-        'Yes, if you know how many grams of the ingredient fill one millilitre.',
-      ],
-      [
-        'How do I convert ml back to fl oz?',
-        'Choose Swap and enter millilitres to see both UK and US readings.',
+        'How do I convert ml back to fluid ounces?',
+        'Press Swap and enter millilitres. You’ll see both the UK and US readings. The UK fluid ounce is smaller, so you need more of them for the same volume.',
       ],
     ],
     sources: [weightsAct, nist],

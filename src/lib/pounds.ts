@@ -111,30 +111,25 @@ export const pounds: ToolForm = {
       },
     ],
     faq: [
-      ['How much is 0.2 kg in lb?', 'It’s about ' + example.show(6) + ' lb.'],
       [
         'How many pounds are in 1 kg?',
-        'One kilogram is about ' + lb(1).show(6) + ' lb.',
+        `One kilogram is about ${lb(1).show(6)} lb. For an accurate conversion, divide kilograms by ${kgPerLb}. Round the final answer to the number of decimal places you need.`,
       ],
       [
-        'How does a kilos to pounds calculator work?',
-        'It divides the kilos you enter by ' +
-          kgPerLb +
-          ' and rounds the answer for display.',
+        'How do I convert kg to lb without a calculator?',
+        `For a quick estimate, double the kilos and add a tenth of that result. For 50 kg, double 50 to get 100, then add 10. That gives you 110 lb, close to the more precise ${lb(50).show(2)} lb.`,
       ],
       [
-        'Can it show ounces?',
-        'Yes. The result includes total ounces and a separate reading in pounds and ounces.',
+        'How many pounds is 200 g?',
+        `200 g is 0.2 kg, or about ${example.show(6)} lb. Divide grams by 1,000 before entering the weight in kilograms.`,
       ],
       [
-        'How do I convert kilos to stone and pounds?',
-        'Convert to pounds first. Count complete groups of 14 lb as stones and keep the remainder in pounds.',
+        'How do I convert decimal pounds to pounds and ounces?',
+        'Multiply the fractional part by 16 to find the extra ounces. The calculator gives both the total in ounces and a separate pounds and ounces reading, so you can match your scales.',
       ],
       [
-        'How do I convert pounds back to kg?',
-        'Each pound adds ' +
-          kgPerLb +
-          ' kg. Multiply your reading in pounds by that amount.',
+        'How do I convert pounds to stone?',
+        `Count each complete group of 14 lb as a stone and keep the remaining pounds. To check the original weight in kilos, multiply the total pounds by ${kgPerLb}.`,
       ],
     ],
     sources: [weightsAct, nist],

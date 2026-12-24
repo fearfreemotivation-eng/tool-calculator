@@ -145,28 +145,24 @@ export const exam: ToolForm = {
     ],
     faq: [
       [
-        'How does an exam extra time calculator work?',
-        'It takes the approved percentage of the paper length and adds that allowance to your writing time.',
+        'How do I calculate extra time in an exam?',
+        'Multiply the original exam length by your approved percentage and divide by 100. Add those extra minutes to the original time. Your exam centre confirms the percentage you’re entitled to.',
       ],
       [
         'How much is 25% extra time on a 90-minute exam?',
-        morning.extraMinutes + ' minutes, or 22 minutes and 30 seconds.',
+        'It adds 22 minutes and 30 seconds, bringing the total to 112.5 minutes. Multiply the original paper length by the approved percentage and add that allowance to the original duration.',
       ],
       [
-        'Can I use a different percentage?',
-        'Yes. Enter the percentage approved by your centre. This tool cannot decide eligibility.',
+        'What time will my exam finish?',
+        `Add the total writing time to your start time. A 90-minute exam starting at 09:00 with 25% extra time finishes at ${morning.finish}, before any separate breaks. Enter your actual start time in 24-hour format.`,
       ],
       [
-        'What time will my exam finish for 90 minutes plus 25% from 09:00?',
-        'Your finish is ' + morning.finish + ' before any separate breaks.',
+        'Do rest breaks count as extra time in an exam?',
+        'No. Keep them separate. A supervised pause can move the clock time at which you finish without increasing your writing time. Ask your centre how it records the breaks on the day.',
       ],
       [
-        'Do supervised rest breaks count as extra time?',
-        'No. A supervised pause does not give you extra writing time.',
-      ],
-      [
-        'Should I round a half minute up?',
-        'Keep the seconds until you’ve checked your centre’s rounding instructions.',
+        'Do I round extra exam time up to the next minute?',
+        'Keep the seconds until you know your centre’s rounding instructions. Enter the original duration in whole hours and minutes and let the calculator work out any fractional minutes in the allowance.',
       ],
     ],
     sources: [

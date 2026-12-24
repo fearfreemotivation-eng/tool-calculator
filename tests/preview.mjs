@@ -1,4 +1,4 @@
-import { checkSeo } from './seo.mjs';
+import { checkSeo, toolFaqCount } from './seo.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -235,7 +235,7 @@ try {
         assert.deepEqual(await page.evaluate(html=>{
           const doc=new DOMParser().parseFromString(html,'text/html')
           return [doc.querySelectorAll('details p').length,doc.querySelectorAll('tbody tr').length]
-        },await res.text()),[6,batch6[id]??batch5[id]??batch4[id]??(id==='kilos'?9:6)])
+        },await res.text()),[toolFaqCount,batch6[id]??batch5[id]??batch4[id]??(id==='kilos'?9:6)])
 
       }
       await result(expected[id]);
@@ -253,7 +253,7 @@ try {
       );
       assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
       const questions = await el('details summary').allTextContents();
-      assert(id === 'stone' ? questions.length === 10 : [5, 6].includes(questions.length));
+      assert.equal(questions.length, toolFaqCount, id);
       assert.equal(new Set(questions).size, questions.length);
       const guide = await el(
         'article section > p, article h3, article li, article details',
@@ -277,7 +277,7 @@ try {
       )['@graph'];
       assert.deepEqual(
         graph.map((o) => o['@type']),
-        ['WebPage', 'WebApplication', 'BreadcrumbList'],
+        ['WebPage', 'WebApplication', 'BreadcrumbList', 'FAQPage'],
       );
       assert.equal(graph[0].name, title);
       assert.deepEqual(

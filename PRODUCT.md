@@ -47,7 +47,7 @@ Reverse conversions live inside each converter via Swap rather than on duplicate
 - **Language:** British English (`en-GB`). Natural, plain, direct prose covering search intent and factual accuracy rather than forced exact-match keyword phrases, keyword lists, or filler.
 - **Numeric fidelity:** Unit definitions are exact (NIST: 1 lb = 0.45359237 kg, 1 st = 14 lb, 1 avoirdupois oz = 28.349523125 g, 1 troy oz = 31.1034768 g, UK pint = 0.56826125 L, UK gallon = 4.54609 L, UK fl oz = 28.4130625 ml, US fl oz = 29.5735295625 ml, K = (°F + 459.67) × 5/9). Ingredient densities (FAO/INFOODS) are approximate and must be labelled as such (water 1, milk 1.03, olive oil 0.918, wheat flour 0.521 kg/L or g/ml).
 - **Monetisation and trust:** Display ads only, limited to two reserved-height placeholder slots per tool page (never placed between input and result). No ad scripts active yet. No affiliate links, user accounts, pop-ups, sticky ads, floating toolbars, autoplay, or rating/review widgets. The site itself sets no cookies today; live ads will need a consent decision before launch.
-- **Structured data:** `WebPage` (with `dateModified`), `WebApplication`, and `BreadcrumbList` JSON-LD on tool pages; no `FAQPage`, `HowTo`, offers, or ratings markup.
+- **Structured data:** `WebPage` (with `dateModified`), `WebApplication`, and `BreadcrumbList` JSON-LD on tool pages. Include one `FAQPage` matching the visible FAQs on each tool page and the home page. Exclude `HowTo`, offers and ratings markup.
 - **Truthful metadata:** "Last updated" dates reflect actual changes and are shared between visible text and JSON-LD (`src/config.ts`). No invented company, team, address, or testimonials.
 
 ### Open / undecided facts
@@ -64,7 +64,7 @@ Reverse conversions live inside each converter via Swap rather than on duplicate
 ## Evidence on Hand
 
 - **Live implementation:** `src/config.ts`, `src/lib/convert.ts`, `src/lib/calculator.ts`, `src/lib/client.ts`, `src/lib/guides.ts`, `src/pages/`.
-- **Guide content:** 21 guide sections, 10 worked examples, and 27 FAQs across the 5 converters (`src/lib/guides.ts`).
+- **Guide content:** 21 guide sections, 10 worked examples, and 25 FAQs across the 5 Batch 1 converters (`src/lib/guides.ts` and `src/lib/faq.ts`).
 - **Cited external references:**
   - NIST Special Publication 811, Appendix B.8 (conversion factors by unit)
   - NIST SI units of temperature

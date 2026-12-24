@@ -182,28 +182,24 @@ export const patio: ToolForm = {
     ],
     faq: [
       [
-        'How does a patio pitch calculator work?',
-        'It uses the horizontal run and gradient to find the height difference between edges.',
+        'How do I calculate the slope of a patio?',
+        'To find the slope as a percentage, divide the drop by the horizontal distance in the same units and multiply by 100. To find the drop from a ratio, divide the run by the second number. For a 1 in 60 fall over 3 metres, divide 3,000 by 60. The far edge is 50 mm lower.',
       ],
       [
-        'How much fall is 1 in 60 over 3 metres?',
-        'The low edge is ' + first.drop + ' mm below the high edge.',
+        'How much fall does a patio need?',
+        'Use the fall specified for your paving and site. Surface texture and joints affect drainage. Enter the recommended ratio or percentage to see how much lower the far edge should be.',
       ],
       [
-        'How do I use a paver patio slope calculator?',
-        'Enter the run and the ratio from the paving specification. Add a high level to see the low level.',
+        'How do I measure the slope of an existing patio?',
+        'Measure the horizontal distance between the edges and the vertical drop between them. Press Swap and enter those measurements. A tape laid along the paving gives a slightly longer distance than the horizontal run.',
       ],
       [
-        'Can a patio fall calculator use percentages?',
-        'Yes. Select Percentage and enter the signed grade.',
+        'How do I work out the height of the lower edge?',
+        'Subtract the drop from the height of the upper edge. You can enter the high level with the run and gradient to do this automatically. Measure both heights from the same fixed point.',
       ],
       [
-        'How do I check an existing concrete slab slope?',
-        'Measure the horizontal run and the vertical drop, then use Swap to calculate the grade.',
-      ],
-      [
-        'Why does patio slope depend on the surface?',
-        'The surface texture and joints affect how water drains. Check the specified fall for the material you’re using.',
+        'What does a negative slope mean?',
+        'A negative drop means the surface rises in the direction you measured. Use Percentage for a signed grade, or Swap to enter a measured drop. A zero drop means the two edges are level.',
       ],
     ],
     sources: [

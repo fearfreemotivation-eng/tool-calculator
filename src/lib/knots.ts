@@ -99,30 +99,24 @@ export const knots: ToolForm = {
     ],
     faq: [
       [
-        'How do I convert knots to miles per hour?',
-        'Each knot is about ' +
-          mph(1) +
-          ' mph. The calculator uses the full mile lengths before rounding.',
+        'How many mph is one knot?',
+        `One knot is about ${mph(1)} mph, so it’s roughly 15% faster than 1 mph. A knot covers one nautical mile in an hour. The mile used for road speeds is shorter.`,
       ],
       [
-        'What is 50 kts in mph?',
-        'About ' + mph(wind, 2) + ' mph to two decimal places.',
+        'How do I convert knots to mph?',
+        `Multiply the knots by ${nautical} and divide by ${mile}. These are the lengths of a nautical mile and an international mile in kilometres. For example, 50 kts gives about ${mph(50, 2)} mph.`,
       ],
       [
-        'Is kts the same as knots?',
-        'Yes. Forecasts often use kts for knots. The symbol kn means the same thing.',
-      ],
-      [
-        'Why is "knots per hour" misleading?',
-        'A knot already measures distance per hour. A second “per hour” changes the meaning.',
-      ],
-      [
-        'What is the formula?',
-        'Multiply knots by the length of a nautical mile and divide by the length of a road mile, using kilometres for both.',
+        'What do kn and kts mean?',
+        'Both stand for knots. The hour is already part of the unit. Knots per hour would describe how quickly the speed changes, rather than the speed itself.',
       ],
       [
         'How do I convert mph back to knots?',
-        'Select Swap and enter the speed in mph to see knots first.',
+        `Press Swap and enter a speed of zero or more in mph. To check by hand, multiply the mph reading by ${mile} and divide by ${nautical}.`,
+      ],
+      [
+        'Why do I get a different answer when I multiply knots by 1.15?',
+        'Rounding the factor before multiplying introduces a small error that grows with the speed. The calculator uses the full mile lengths and rounds the displayed answer to your chosen precision.',
       ],
     ],
     sources: [

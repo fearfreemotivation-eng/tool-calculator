@@ -162,29 +162,23 @@ export const freezing: ToolForm = {
     faq: [
       [
         'How long does it take for water to freeze?',
-        'It depends on the amount in each cavity, the temperatures and how quickly heat escapes.',
+        `A small ice cube can freeze in about ${minutes(20)} minutes. That’s for 20 ml of water starting at 20 °C in a −18 °C freezer, with heat transfer of 0.10 W/K. Larger amounts usually take longer.`,
       ],
       [
-        'How long will it take for water to freeze at −18 °C?',
-        'At −18 °C, the model gives about ' +
-          minutes(20) +
-          ' minutes for 20 ml starting at 20 °C with K = 0.10 W/K.',
+        'What temperature does water freeze at?',
+        'Pure water normally starts to freeze at 0 °C. It still has to release heat as it turns to ice, so the water can reach freezing point before the whole cube is solid.',
       ],
       [
-        'How long does water take to freeze in a freezer tray?',
-        'Use the water volume per cavity. More identical cavities increase total volume while the model keeps the same time per cavity.',
+        'Does a full ice cube tray take longer to freeze?',
+        'The calculator assumes identical cubes freeze at the same rate. Enter the volume of one cavity and the number of cavities. In practice, airflow and the freezer’s load can affect the time.',
       ],
       [
-        'When does water start to form ice?',
-        'The model starts freezing at 0 °C. Removing the heat released as ice forms takes more time.',
+        'Why do some ice cube trays freeze faster than others?',
+        'Shallow moulds can expose more water to cooling than deep ones. To estimate heat transfer for your tray, time one cube until solid. Enter that time, its volume and both temperatures under Tray timing.',
       ],
       [
-        'Why does freezing time change with container shape?',
-        'A shallow tray exposes more surface for heat transfer than a deep, narrow cavity of the same volume.',
-      ],
-      [
-        'How do I calibrate the calculator for my freezer?',
-        'Enter a measured time for the same tray and conditions. Save the estimated K for later calculations.',
+        'Can I use this calculator for drinks other than water?',
+        'It’s designed for water. Sugar and other dissolved ingredients can change the freezing point. The model needs a positive volume and heat transfer rate, water at or above 0 °C and a freezer between −273.15 °C and 0 °C, excluding both limits.',
       ],
     ],
     sources: [

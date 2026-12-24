@@ -187,27 +187,23 @@ export const hebrew: ToolForm = {
     faq: [
       [
         'How do I convert a date to the Hebrew calendar?',
-        'Enter the UK day, month and year, then choose whether the event took place before or after sunset.',
+        'Enter the day, month and year in UK order. Choose After sunset if the sun had already set where the event took place. The Hebrew day starts at sunset, and the converter relies on your choice.',
       ],
       [
-        'Why does one Hebrew year span two civil years?',
-        'The Hebrew year starts in the autumn, so January comes partway through it.',
+        'How do I convert a Hebrew date to a Gregorian date?',
+        'Choose Hebrew to Gregorian, or use Swap from a displayed result. Enter the Hebrew year first so you can choose a month that exists that year. The result also identifies the evening when the Hebrew day begins.',
       ],
       [
-        'Does the date change at sunset?',
-        'Yes. The Hebrew date changes at sunset while the civil date changes at midnight.',
+        'Why are there two months of Adar?',
+        'Hebrew leap years add a month to keep the lunar months aligned with the seasons. In those years you’ll see Adar I and Adar II. Check which one the original record specifies.',
       ],
       [
-        'How do I convert a Hebrew date to a UK date?',
-        'Select Hebrew to Gregorian or use Swap to start from the date shown.',
+        'When does Hebrew year 5787 start and end?',
+        'Its daytime dates run from 12/09/2026 to 01/10/2027 inclusive. The Hebrew year starts in autumn, so the civil year changes in January while the Hebrew year continues.',
       ],
       [
-        'Why are there two Adars?',
-        'The extra month in a Hebrew leap year keeps the lunar months aligned with the seasons.',
-      ],
-      [
-        'Which Gregorian dates fall in Hebrew year 5787?',
-        'From ' + range.first + ' through ' + range.last + ' by day.',
+        'How far back does the Hebrew calendar converter go?',
+        'The converter covers Hebrew years 5700 to 5900. The corresponding daytime dates run from 14/09/1939 to 11/09/2140. A month may have fewer than 30 days, so check the day if the date is rejected.',
       ],
     ],
     sources: [

@@ -145,25 +145,24 @@ export const mpg: ToolForm = {
     ],
     faq: [
       [
-        'How do I convert MPG to km/L?',
-        'Multiply mpg by the distance in kilometres per mile, then divide by the volume of the gallon in litres.',
-      ],
-      ['What is 40 UK mpg in km/L?', 'It’s about ' + fixed(forty) + ' km/L.'],
-      [
-        'Why is US mpg different from UK mpg?',
-        'A US gallon holds less fuel than a UK gallon. The same car therefore travels fewer miles per US gallon.',
+        'How do I convert mpg to km per litre?',
+        `Multiply mpg by ${mile} to convert miles to kilometres. Divide by ${uk} for UK gallons or ${us} for US gallons. Round the result after both steps.`,
       ],
       [
-        'Do kml and kmpl mean kilometres per litre?',
-        'Yes. Both are informal ways of writing km/L.',
+        'What is 40 UK mpg in km per litre?',
+        `40 UK mpg is about ${fixed(forty)} km/L. That means the car travels just over 14 kilometres on a litre of fuel at that rate.`,
       ],
       [
-        'How do I convert km/L back to mpg?',
-        'Choose your gallon and use Swap to enter kilometres per litre.',
+        'Why are UK and US mpg different?',
+        `A US gallon holds ${us} litres, less than a UK gallon. The same car travels fewer miles per US gallon. Choose US mpg if your figure comes from an American fuel economy rating.`,
       ],
       [
-        'Can I convert miles per gallon to litres per 100 km?',
-        'Yes. The calculator shows consumption for the selected gallon. At zero km/L, division by zero makes this figure undefined.',
+        'How do I convert km per litre back to mpg?',
+        'Read kmpl or kpl as kilometres per litre (km/L). Choose the gallon used in the mpg figure, then press Swap and enter the km/L value. Compare the two readings using the same gallon.',
+      ],
+      [
+        'How do I convert km/L to litres per 100 km?',
+        'Divide 100 by the kilometres per litre. A car that travels further per litre uses less fuel over the same distance. At zero km/L, the calculation would divide by zero, so there’s no result.',
       ],
     ],
     sources: [

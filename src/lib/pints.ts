@@ -5,6 +5,8 @@ import { nist } from './guides';
 const uk = volumes['UK pint'],
   us = (fluid['US fl oz'] * 16) / 1000;
 const litres = (n: number, f = uk) => decimal(n * f, 10);
+const examples = (size: number) =>
+  [2, 3, 5].map(l => decimal(l / size, 2)).join(', ').replace(/, ([^,]+)$/, ' and $1');
 const sizes = [0.5, 1, 2, 4, 6, 8];
 const label = (n: number) => (n === 0.5 ? '½' : String(n));
 export const pints: ToolForm = {
@@ -108,36 +110,24 @@ export const pints: ToolForm = {
     ],
     faq: [
       [
-        'What is the UK pint to litre conversion factor?',
-        'Multiply by ' +
-          uk +
-          '. One UK pint holds ' +
-          decimal(uk * 1000, 5) +
-          ' ml.',
+        'How many litres are in a pint?',
+        `A UK pint holds exactly ${uk} litres. A US liquid pint holds ${litres(1, us)} litres. Each pint is an eighth of its own gallon, and the US gallon is smaller.`,
       ],
       [
-        'How many litres are in 4 UK pints?',
-        'A four-pint bottle holds ' + litres(4) + ' litres.',
+        'How do I convert pints to litres?',
+        `Multiply UK pints by ${uk} or US liquid pints by ${litres(1, us)}. For example, four UK pints of milk fill ${litres(4)} litres.`,
       ],
       [
-        'Why does the result differ by country?',
-        'Britain and the US use different gallons. Each liquid pint is one eighth of its own gallon.',
-      ],
-      [
-        'How much is one US liquid pint in litres?',
-        'One US liquid pint holds ' + litres(1, us) + ' litres.',
-      ],
-      [
-        'How many UK pints are in a litre?',
-        'A litre is about ' + decimal(1 / uk, 4) + ' UK pints.',
+        'How many pints are in 2, 3 and 5 litres?',
+        `For 2, 3 and 5 litres, the UK equivalents are about ${examples(uk)} pints respectively. In US liquid pints, the figures are about ${examples(us)}.`,
       ],
       [
         'How many ml are in half a pint?',
-        'Allow about ' +
-          decimal(uk * 500) +
-          ' ml for a UK half pint or ' +
-          decimal(us * 500) +
-          ' ml for a US liquid half pint.',
+        `Pour about ${decimal(uk * 500, 2)} ml for a UK half pint or ${decimal(us * 500, 2)} ml for a US liquid half pint. Check the recipe’s origin before measuring, especially if your jug has only metric markings.`,
+      ],
+      [
+        'How many UK pints are in a litre?',
+        `A litre is about ${decimal(1 / uk, 4)} UK pints. Divide the number of litres by ${uk} to convert larger amounts.`,
       ],
     ],
     sources: [weightsAct, nist],

@@ -1,4 +1,4 @@
-import { binarySource, byteCount, fromBytes, toBytes } from './storage';
+import { mb, mib, binarySource, byteCount, fromBytes, toBytes } from './storage';
 import type { ToolForm } from './toolForm';
 const sizes = [0.5, 1, 2.5, 5, 10, 25, 100];
 const count = (n: number, unit = 'MB') => byteCount(String(n), unit).full();
@@ -88,27 +88,24 @@ export const megabytes: ToolForm = {
     ],
     faq: [
       [
-        'How much is one megabyte in bytes?',
-        'A 1 MB allowance gives you ' + count(1) + ' bytes.',
+        'How many bytes are in 1 MB?',
+        `There are ${count(1)} bytes in a decimal megabyte (MB). A binary mebibyte (MiB) contains ${count(1, 'MiB')} bytes. Check the unit shown next to your file size.`,
       ],
       [
         'How do I convert MB to bytes?',
-        'Move the decimal point six places to the right. Add zeros if needed.',
-      ],
-      ['What is 2.5 megabytes in bytes?', 'You get ' + count(2.5) + ' bytes.'],
-      [
-        'Why is a MiB larger than a megabyte?',
-        'A MiB is two to the power of 20 bytes, which is ' +
-          count(1, 'MiB') +
-          ' bytes.',
+        `Multiply the size in MB by ${count(1)}, or move the decimal point six places to the right. For example, 2.5 MB gives ${count(2.5)} bytes. Keep any fractional part until after multiplication.`,
       ],
       [
-        'Does "MBs to bytes" mean MB or MB/s?',
-        'For a file size, “MBs” usually means megabytes. MB/s is a rate, so you’d also need the transfer time.',
+        'How many KB are in 1 MB?',
+        `There are ${Math.sqrt(Number(mb)).toLocaleString('en-GB')} kilobytes (KB) in 1 decimal megabyte (MB). In binary units, 1 mebibyte (MiB) contains ${Math.sqrt(Number(mib)).toLocaleString('en-GB')} kibibytes (KiB). Check the unit beside the file size before converting.`,
       ],
       [
-        'Can I use a fraction of a byte as a file limit?',
-        'Files use whole bytes. Use the whole number shown below a fractional answer.',
+        'Can a file size include half a byte?',
+        'No. Use the largest whole number of bytes that fits. Copy takes that value for you. Rounding up could exceed the limit because a file size must be a whole number of bytes.',
+      ],
+      [
+        'How do I convert MB/s to total bytes?',
+        'Multiply the average speed in MB/s by the number of seconds, then convert the result from megabytes to bytes. You need the download time because MB/s measures speed.',
       ],
     ],
     sources: [binarySource],

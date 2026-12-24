@@ -144,37 +144,25 @@ export const guides: Record<import('../config').Id, Guide> = {
       },
     ],
     faq: [
-      ['How many pounds are in a stone?', weightText(`One stone is exactly ${lbPerStone} lb.`)],
       [
-        'What is 100 lb in decimal stone?',
-        'Divide 100 by 14. Rounded to four decimal places, that’s ' +
-          fmt(100 / lbPerStone, 4) +
-          ' st.',
+        'How many pounds are in a stone?',
+        `One stone is exactly ${lbPerStone} pounds. Half a stone is ${halfStoneLb} lb.`,
       ],
       [
-        'How do I enter a weight under one stone?',
-        'If you’re converting back to pounds, press Swap, enter 0 in the stone box and put the whole weight in the pounds box.',
+        'How do I convert pounds to stone and pounds?',
+        `Divide the pounds by ${lbPerStone}. Count the whole stones and keep the remaining pounds. For example, 150 lb is ${mixed(150)}. For decimal stone, keep the fraction instead. At 100 lb that gives ${fmt(100 / lbPerStone, 4)} st.`,
       ],
       [
-        'Is 7.2 st the same as 7 st 2 lb?',
-        'No. 7.2 st is ' + mixed(pounds(7.2, 0)) + '.',
+        'Is 7.2 stone the same as 7 stone 2 pounds?',
+        `No. The decimal part is a fraction of 14 lb. For example, 7.2 st is ${mixed(pounds(7.2, 0))}. Half a stone is 7 lb, so 11.5 st means ${mixed(decimalLb)}, two pounds more than ${mixed(separateLb)}.`,
       ],
-      ['What is 150 lb in stone?', '150 lb is ' + mixed(150) + '.'],
-      ['What is 280 lb in stone?', weightText(`280 lb is exactly ${splitStone(280).st} st.`)],
       [
-        weightText(`Is ${decimalWeight} st the same as ${mixed(separateLb)}?`),
-        weightText(`No. ${decimalWeight} st is ${mixed(decimalLb)} (${decimalLb} lb). That’s ${decimalLb - separateLb} lb more than ${mixed(separateLb)}.`),
-      ],
-      ['How many pounds are in half a stone?', weightText(`Half a stone is ${halfStoneLb} lb.`)],
-      [
-        'Can I enter decimal pounds?',
-        weightText(`Yes. If your scales show ${fmt(146.5)} lb, type ${fmt(146.5)}. You’ll see ${mixed(146.5)}.`),
+        'Can I convert pounds and ounces to stone?',
+        `Yes. Divide the ounces by 16 and add the result to the pounds. For example, 146 lb 8 oz is 146.5 lb, or ${mixed(146.5)}. If the remaining pounds round to 14, the converter adds a stone.`,
       ],
       [
         'How do I convert stone and pounds back to pounds?',
-        'Multiply the stone figure by 14, then add the extra pounds. For 7 st 2 lb, that’s 7 × 14 + 2 = ' +
-          pounds(7, 2) +
-          ' lb.',
+        'Multiply the whole stones by 14 and add the extra pounds. For 7 st 2 lb, that gives 7 × 14 + 2 = 100 lb. For a weight under one stone, use Swap and enter zero stones.',
       ],
     ],
     sources: [
@@ -223,28 +211,24 @@ export const guides: Record<import('../config').Id, Guide> = {
     ],
     faq: [
       [
-        'Can I use the same figure for litres and kilograms?',
-        'Only if the liquid has a density of 1 kg/L. Litres measure volume and kilograms measure mass, so check which liquid a conversion chart assumes.',
+        'How do I convert litres to kg?',
+        'Multiply the litres by the liquid’s density in kg/L. For a liquid outside the list, choose Custom and enter a positive density. A density in g/ml has the same numerical value in kg/L.',
       ],
       [
-        'Does a litre of water weigh exactly 1 kg?',
-        'It’s a close estimate. The density of water varies with temperature.',
+        'Does 1 litre weigh 1 kg?',
+        `A litre of water weighs about 1 kg, depending on its temperature. A litre of milk weighs about ${milk} kg, depending partly on its fat content. The weight depends on the liquid.`,
       ],
       [
-        'How much does a litre of milk weigh?',
-        'About ' +
-          kg(1, milk) +
-          ' kg. The exact weight depends partly on the fat content.',
+        'How many litres is 1 kg of milk or oil?',
+        `A kilogram of milk takes up about ${fmt(kg(1, milk, 'L', true), 3)} litres and a kilogram of olive oil about ${fmt(kg(1, oil, 'L', true), 3)} litres. These estimates use densities of ${milk} kg/L for milk and ${oil} kg/L for olive oil. Other oils vary.`,
       ],
       [
         'How much does a UK pint of olive oil weigh?',
-        'About ' + fmt(kg(1, oil, 'UK pint')) + ' kg.',
+        `A UK pint of olive oil weighs about ${fmt(kg(1, oil, 'UK pint'))} kg at ${oil} kg/L. A US liquid pint is smaller, so convert it to litres first.`,
       ],
       [
-        'How do I convert kilograms back to litres?',
-        'Divide the weight in kilograms by the density in kg/L. For example, 2.06 kg of milk fills about ' +
-          kg(2.06, milk, 'L', true) +
-          ' L. To try it here, choose Milk and press Swap.',
+        'How do I convert kg back to litres?',
+        `Divide kilograms by density in kg/L. For example, 2.06 kg of milk takes up about 2 L at ${milk} kg/L. Choose Milk and press Swap to try another weight.`,
       ],
     ],
     sources: [nist, fao],
@@ -290,36 +274,24 @@ export const guides: Record<import('../config').Id, Guide> = {
     ],
     faq: [
       [
-        'What if my ingredient isn’t listed?',
-        'Choose Custom and enter its density in g/ml. Then enter the weight from your recipe in grams.',
+        'How do I convert grams to ml?',
+        'Divide the weight in grams by the ingredient’s density in g/ml. For an ingredient outside the list, choose Custom and enter a positive density. To find it from a packet, divide the net grams by the millilitres.',
       ],
       [
-        'Why does 100 g of flour take up more room than 100 g of milk?',
-        'Air between the grains of flour takes up space in the jug.',
+        'Is 1 gram the same as 1 ml?',
+        `For water, 1 g takes up about 1 ml. A gram measures weight and a millilitre measures volume. Olive oil is less dense than water, so 1 g takes up about ${fmt(ml(1, oil))} ml.`,
       ],
       [
-        'Is 1 g the same as 1 ml?',
-        'For water, 1 g takes up about 1 ml. A gram of olive oil takes up about ' +
-          fmt(ml(1, oil)) +
-          ' ml.',
+        'How many ml is 100 g of milk?',
+        `For 100 g of milk, aim for about ${fmt(ml(100, milk))} ml at ${milk} g/ml. Stand the jug on a level surface and read the scale at eye height. Use scales if the markings are too far apart.`,
       ],
       [
-        'How do I measure 100 g of milk in a jug?',
-        'Set the jug on a flat surface and pour in about ' +
-          fmt(ml(100, milk)) +
-          ' ml. Check the level at eye height.',
+        'How many ml is 100 g of flour?',
+        `Loosely spooned, 100 g of wheat flour occupies about ${fmt(ml(100, flour))} ml at ${flour} g/ml. Tapping the jug settles the flour and pushes air out. For baking, weighing the flour is more reliable.`,
       ],
       [
-        'How many ml is 100 g of wheat flour?',
-        'About ' +
-          fmt(ml(100, flour)) +
-          ' ml if you spoon it in loosely. For a more reliable measure, weigh the flour on kitchen scales.',
-      ],
-      [
-        'How do I convert millilitres back to grams?',
-        'Multiply the volume in ml by the density in g/ml. For example, 100 ml of olive oil weighs about ' +
-          fmt(ml(100, oil, true)) +
-          ' g.',
+        'Can I convert ml back to grams for any ingredient?',
+        `Yes, if you know its density. Multiply the volume in ml by the density in g/ml. For instance, 100 ml of olive oil weighs about ${fmt(ml(100, oil, true))} g at ${oil} g/ml.`,
       ],
     ],
     sources: [fao],
@@ -374,38 +346,24 @@ export const guides: Record<import('../config').Id, Guide> = {
     ],
     faq: [
       [
-        'How many ounces are in 100 g?',
-        '100 g is about ' + fmt(grams(100, 'oz', 1, true)) + ' regular ounces.',
+        'How many grams are in an ounce?',
+        `One regular ounce weighs exactly ${ounces.oz} g, or about ${fmt(ounces.oz)} g. Use this for food weights. For example, 5 oz of flour weighs about ${g(5)}. A fluid ounce measures volume.`,
       ],
       [
-        'How do I convert ounces to grams by hand?',
-        'Multiply the number of regular ounces by ' +
-          ounces.oz +
-          '. To go back to ounces, divide the grams by the same number.',
+        'How do I convert ounces to grams?',
+        `Multiply the weight in regular ounces by ${ounces.oz}. A 28 oz packet weighs about ${g(28)}. To check the label in reverse, divide the grams by the same number. For example, 100 g is about ${fmt(grams(100, 'oz', undefined, true))} regular ounces.`,
       ],
       [
-        'How do I convert a 28 oz pack to grams?',
-        'Choose Regular oz and press 28. The pack weighs about ' + g(28) + '.',
+        'What is 3.5 grams in ounces?',
+        `3.5 g is about ${fmt(grams(3.5, 'oz', undefined, true), 4)} oz. This uses the regular ounce you see on food packets. To work it out by hand, divide 3.5 by ${ounces.oz}.`,
       ],
       [
-        'Which setting should I use for 5 oz of flour?',
-        'Choose Regular oz. You’ll need about ' +
-          g(5) +
-          ' of flour. The abbreviation fl oz means fluid ounces.',
+        'How many grams are in a troy ounce?',
+        `A troy ounce weighs ${ounces['troy oz']} g, compared with ${ounces.oz} g for a regular ounce. Gold dealers usually quote troy ounces.`,
       ],
       [
-        'How does a troy ounce compare with a regular ounce?',
-        'A troy ounce weighs ' +
-          ounces['troy oz'] +
-          ' g, compared with ' +
-          ounces.oz +
-          ' g for a regular ounce.',
-      ],
-      [
-        'How many grams are in a UK fluid ounce?',
-        'A UK fluid ounce of water weighs about ' +
-          fmt(grams(1, 'UK fl oz', 1)) +
-          ' g. For another ingredient, choose Fluid oz, then UK fl oz and the ingredient.',
+        'How many grams are in a fluid ounce?',
+        `A UK fluid ounce of water weighs about ${fmt(fluid['UK fl oz'])} g and a US fluid ounce about ${fmt(fluid['US fl oz'])} g at 1 g/ml. Other liquids have different densities.`,
       ],
     ],
     sources: [nist, fao],
@@ -451,34 +409,24 @@ export const guides: Record<import('../config').Id, Guide> = {
     ],
     faq: [
       [
-        'Can I enter a negative Fahrenheit temperature?',
-        'Yes. Use the +/− button if your keypad has no minus sign. The lowest valid reading is ' +
-          minus(absoluteZero) +
-          ' °F.',
+        'How do I convert Fahrenheit to kelvin?',
+        `Use K = (°F + ${-absoluteZero}) × ${fahrenheitRatio.numerator}/${fahrenheitRatio.denominator}. Add ${-absoluteZero} to the Fahrenheit reading first, then multiply the sum by five and divide by nine. For example, 32 °F gives ${temperature(32).k} K.`,
       ],
       [
-        'Why do I add 459.67 before multiplying?',
-        'Absolute zero is −459.67 °F, so adding 459.67 gives you the number of degrees above absolute zero. A change of 1 °F equals a change of 5/9 of a kelvin.',
+        'What is absolute zero in Fahrenheit?',
+        `The lower limit is ${minus(absoluteZero)} °F, which is absolute zero, or 0 K. For a reading below freezing, use the +/− button if your phone keyboard lacks a minus key.`,
       ],
       [
         'What is −40 °F in kelvin?',
-        '−40 °F is ' +
-          k(-40) +
-          '. This is where the Fahrenheit and Celsius scales agree, so the Celsius reading is ' +
-          minus(fmt(temperature(-40).c)) +
-          ' °C.',
+        `−40 °F is ${k(-40)}. This is also −40 °C, where the Fahrenheit and Celsius readings match. The symbol for kelvin is K, without a degree sign.`,
       ],
       [
-        'Why is there no degree sign before K?',
-        'The SI unit is the kelvin. Its symbol is K, so you write ' +
-          k(0) +
-          ' without a degree sign.',
+        'How much is a change of 1 °F in kelvin?',
+        'A change of 1 °F is a change of 5/9 K. A rise of 9 °F therefore equals a rise of 5 K. For temperature differences, leave out the offset for absolute zero.',
       ],
       [
         'How do I convert kelvin back to Fahrenheit?',
-        'Press Swap to enter kelvin, or use °F = K × 9/5 − 459.67. For example, 273.15 K equals ' +
-          fmt(temperature(273.15, true).f) +
-          ' °F.',
+        `Press Swap and enter the kelvin value, or use °F = K × 9/5 − 459.67. As a quick check, ${kelvinAtZeroC} K equals ${zeroCInF} °F.`,
       ],
     ],
     sources: [

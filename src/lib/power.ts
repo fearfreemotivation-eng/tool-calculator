@@ -125,36 +125,24 @@ export const power: ToolForm = {
     ],
     faq: [
       [
-        'How many watts is one amp at 230 V?',
-        'At single-phase 230 V and PF 1, one amp gives ' +
-          watts(1) +
-          ' W. At PF 0.8 it gives ' +
-          watts(1, 230, 0.8) +
-          ' W.',
-      ],
-      [
         'How do I convert amps to watts?',
-        'Multiply current by voltage. For AC, apply the power factor and the multiplier for your supply.',
+        'For DC, multiply amps by volts. For single-phase AC, multiply amps by volts and the power factor. For balanced three-phase AC, multiply the line current by the line-to-line voltage, power factor and √3.',
       ],
       [
-        'Why does the answer depend on voltage?',
-        'At the same current and power factor, doubling the voltage doubles the power.',
+        'How many watts is 13 amps at 230 volts?',
+        `On single-phase AC, 13 A at 230 V gives ${watts(13)} W at power factor 1 or ${watts(13, 230, 0.8)} W at 0.8. The current and voltage alone tell you the apparent power.`,
       ],
       [
-        'Can I convert without the power factor?',
-        'For DC, yes. For AC you can find VA, but you need the power factor for watts.',
+        'How do I calculate amps from watts and volts?',
+        `For DC, divide watts by volts. For example, ${watts(5, 12)} W at 12 V DC gives 5 A. For single-phase AC, divide watts by voltage times power factor. For balanced three-phase AC, include √3 in the divisor and use line-to-line voltage.`,
       ],
       [
-        'What is 13 amps in watts at 230 V?',
-        'On single-phase AC that gives ' +
-          watts(13) +
-          ' W at PF 1 or ' +
-          watts(13, 230, 0.8) +
-          ' W at PF 0.8.',
+        'Why does the calculator show VA instead of watts?',
+        'An AC voltage and current give apparent power in volt-amperes (VA). To find real power in watts, multiply VA by the power factor. Use a value from 0 to 1, and above zero for the reverse calculation.',
       ],
       [
-        'How does the three-phase calculation work?',
-        'For a balanced load, multiply line voltage by line current and √3 to get VA. Multiply by power factor to get watts.',
+        'Which voltage do I use for three-phase power?',
+        'Use the line-to-line voltage and line current for a balanced load. Multiply them by √3 for VA, then apply the power factor to get watts. The calculation assumes the phases carry equal loads.',
       ],
     ],
     sources: [

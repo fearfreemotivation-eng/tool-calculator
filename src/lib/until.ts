@@ -147,27 +147,23 @@ export const until: ToolForm = {
     faq: [
       [
         'How do I count the days until a date?',
-        'Choose the date and count the midnights from today in London.',
+        'Choose the date you’re counting down to. The calculator counts each midnight you cross in London, starting with the next one. The live timer shows the time left down to the second.',
       ],
       [
-        'How long is it until 12am?',
-        'Select Next midnight to see the hours, minutes and seconds until 00:00 in London.',
+        'Does the countdown include today?',
+        'No. Tomorrow counts as one day away even just before midnight. Choose Next midnight to see the time left today, or enter a date and leave Time blank for 00:00.',
       ],
       [
-        'How is the Christmas countdown calculated?',
-        'Christmas selects 25 December at 00:00. After Christmas Day it picks next year’s date.',
+        'How many days until Halloween?',
+        'Choose 31 October in the Date field for Halloween, or select the date you have in mind. If Halloween has passed, choose next year. The countdown uses London time.',
       ],
       [
-        'Does the count include today?',
-        'No. The count starts with the next calendar date.',
+        'Do the UK clock changes affect the countdown?',
+        'The calendar advances by a day even when the elapsed time is 23 or 25 hours. In autumn, choose which occurrence of a repeated time you mean. A time skipped in spring needs a different selection.',
       ],
       [
-        'Why can a day last 23 or 25 hours?',
-        'Britain puts the clocks forward an hour in spring and back an hour in autumn.',
-      ],
-      [
-        'What does a past date show?',
-        'You’ll see the calendar days since that date and the elapsed time since the selected hour.',
+        'How many days have passed since a date?',
+        'Enter a past date to see how many calendar days have passed. Add the time of the event to see the elapsed time more precisely.',
       ],
     ],
     sources: [
