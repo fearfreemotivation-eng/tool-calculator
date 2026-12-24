@@ -46,7 +46,7 @@ export const measureTools = {
     slug: 'square-inches-calculator',
     name: 'Square inches calculator',
     keywords: 'area sq in in² rectangle circle triangle mm cm ft',
-    title: 'Figure Out Square Inches - Area Calculator for Shapes',
+    title: 'Square Inches Calculator - How to Figure Out Area',
     description:
       'Figure out square inches for a rectangle, circle or triangle. Enter the measurements for one piece, then use the quantity to calculate the area of a batch.',
     h1: 'Square Inches Calculator',

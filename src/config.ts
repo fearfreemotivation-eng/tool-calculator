@@ -78,7 +78,7 @@ const originalTools = {
     name: 'Grams to ml',
     keywords:
       'g gram millilitre millilitres milliliter milliliters flour milk water oil density',
-    title: 'G into ml Converter - Grams to Millilitres by Ingredient',
+    title: 'Grams to ml Converter - g into ml by Ingredient',
     description:
       'Convert g into ml for milk, water, olive oil or wheat flour. Compare equal weights in a measuring jug or enter a density to convert another ingredient.',
     h1: 'Grams to ML Converter',

@@ -5,6 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import {
   ADS_ENABLED,
   SITE_URL,
+  categories,
   tools,
   ids,
   path,
@@ -188,6 +189,21 @@ try {
       for (const a of await el('a').evaluateAll((as) => as.map((a) => a.href)))
         if (a.startsWith(base)) links.add(a);
       if (url === '/') {
+        const hrefs = selector => el(selector).evaluateAll(links => links.map(a => a.pathname));
+        assert.deepEqual(await hrefs('.initial a'), ['stone','jug','ounce','weight','pints','kilos'].map(path));
+        assert.deepEqual(await hrefs('.finder h3 a'), Object.keys(categories).map(key => '/' + key + '/'));
+        assert.deepEqual((await hrefs('.finder section .tile:visible')).sort(), ids.map(path).sort());
+        assert(await page.evaluate(() => [...document.querySelectorAll('.finder section')].every(group =>
+          [...group.querySelectorAll('.tile')].every(a => a.pathname.startsWith(group.querySelector('h3 a').pathname))
+        )));
+        await page.keyboard.press('Tab');
+        assert(await el('.logo:focus-visible').evaluate(a => getComputedStyle(a).outlineStyle === 'solid'));
+        assert.equal(await el('.logo').evaluate(a => getComputedStyle(a).textDecorationLine), 'none');
+        for (const w of [1023, 1024, width]) {
+          await page.setViewportSize({width:w, height});
+          assert.equal(await el('#menu').isVisible(), w < 1024);
+          assert.equal(await el('#categories a:visible').count(), w < 1024 ? 0 : Object.keys(categories).length);
+        }
         await el('#search').fill('milk');
         assert.equal(await el('[data-search]:visible').count(), 3);
         for(const [term,key] of [['mpg','mpg'],['exam extra time','exam'],['knots to mph','knots'],['gb to tb','terabytes'],['hebrew calendar','hebrew'],['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['amps','power'],['days until','until']]){
@@ -196,6 +212,9 @@ try {
         }
         await el('#search').fill('zzzzz');
         assert.equal(await el('[data-search]:visible').count(), 0);
+        await el('.finder button').click();
+        assert.equal(await el('.finder section .tile:visible').count(), ids.length);
+        assert.equal(await el('.initial .tile:visible').count(), 6);
         if (width === 360) {
           await click('menu');
           assert(await el('#categories').isVisible());

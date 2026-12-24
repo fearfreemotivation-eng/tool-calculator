@@ -226,7 +226,7 @@ export const newTools = {
   knots: {
     category: 'speed-pressure',
     slug: 'knots-to-mph',
-    title: 'Conversion from Knots to Miles per Hour - Knots to MPH',
+    title: 'Knots to MPH Converter - Knots to Miles per Hour',
     h1: 'Knots to MPH Converter',
     lead:
       'For a conversion from knots to miles per hour, look for kn or kts on the forecast. To convert 50 kts to mph, enter 50 in the knots field.',

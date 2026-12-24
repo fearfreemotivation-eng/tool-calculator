@@ -71,13 +71,7 @@ const imageAlt='ProperSums – UK unit converters and calculators';
         menu.focus();
       }
     });
-    function fit(){
-      bar.classList.remove('compact');
-      if(nav.offsetWidth && nav.scrollWidth>nav.clientWidth) bar.classList.add('compact');
-      if(!menu.offsetWidth && bar.classList.contains('open')) setMenu(false);
-    }
-    new ResizeObserver(fit).observe(bar);
-    document.fonts.ready.then(fit);
+    matchMedia('(min-width: 1024px)').addEventListener('change',()=>setMenu(false));
   </script>
 </body>
 </html>

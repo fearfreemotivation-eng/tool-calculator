@@ -449,7 +449,7 @@
     min-height: calc(3.5rem - 1px);
   }
   .logo {
-    @apply gap-2 font-bold mr-auto;
+    @apply gap-2 font-bold mr-auto no-underline;
     font-size: 1.25rem;
     line-height: 1.5rem;
     max-width: calc(100% - 6.5rem);
@@ -457,7 +457,7 @@
   .logo img {
     flex: none;
   }
-  .bar [aria-current] {
+  #categories [aria-current] {
     @apply underline decoration-2 underline-offset-4;
   }
   @media (hover: hover) {
@@ -485,14 +485,17 @@
       min-height: calc(4.5rem - 1px);
     }
   }
-  @media (min-width: 64rem) {
-    .bar:not(.compact) {
-      flex-wrap: nowrap;
+  @media (min-width: 1024px) {
+    .bar {
+      @apply flex-nowrap gap-4;
     }
-    .bar:not(.compact) #categories {
-      @apply flex flex-row gap-6 w-auto order-none pb-0 mr-4 whitespace-nowrap;
+    .bar #categories {
+      @apply grid grid-cols-5 gap-x-2 flex-1 order-none pb-0;
     }
-    .bar:not(.compact) #menu {
+    #categories a {
+      @apply justify-center text-center;
+    }
+    #menu {
       display: none;
     }
   }

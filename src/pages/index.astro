@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Search from '../components/Search.astro';
 import HomeGuide from '../components/HomeGuide.astro';
-import {SITE_NAME,categories,absolute} from '../config';
+import {SITE_NAME,absolute} from '../config';
 const url=absolute('/');
 const publisher={'@id':url+'#organisation'};
 const schema={'@context':'https://schema.org','@graph':[
@@ -14,9 +14,7 @@ const schema={'@context':'https://schema.org','@graph':[
   <div class="wrap pt-6 md:pt-10">
     <h1>Free Unit Converter and Calculators for the UK</h1>
     <p class="intro mb-4">Convert weights, kitchen measures, temperatures, lengths and angles. Compare fuel economy, speeds and file sizes, or calculate dates, exam time, area and power.</p>
-    <Search id="search"/>
-    <h2>Browse by category</h2>
-    <div class="cards">{Object.entries(categories).map(([key,[name]])=><a class="tile" href={'/'+key+'/'}>{name}<span aria-hidden="true" class="ml-auto">→</span></a>)}</div>
+    <Search id="search" directory/>
     <HomeGuide/>
   </div>
 </Layout>
