@@ -1,3 +1,8 @@
+import { mpg } from './mpg';
+import { exam } from './exam';
+import { knots } from './knots';
+import { terabytes } from './terabytes';
+import { hebrew } from './hebrew';
 import { gramCups } from './gramCups';
 import { mlCups } from './mlCups';
 import { birthYear } from './birthYear';
@@ -29,4 +34,9 @@ export const forms = {
   birthYear,
   patio,
   freezing,
+  mpg,
+  exam,
+  knots,
+  terabytes,
+  hebrew,
 };

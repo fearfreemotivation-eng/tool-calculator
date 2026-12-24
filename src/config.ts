@@ -7,8 +7,10 @@ export const ADS_ENABLED = false;
 export const updated = '2026-12-23';
 
 export const categories = {
+  motoring:['Motoring','Compare UK and US miles per gallon with kilometres per litre and litres per 100 km.'],
+  'speed-pressure':['Speed & pressure','Convert knots to miles per hour and compare speeds in km/h and metres per second.'],
   'digital-storage':['Digital storage','Compare bytes, megabytes and mebibytes or check a file against an upload limit.'],
-  'date-time':['Date & time','Find your half birthday or count down to a date in UK time.'],
+  'date-time':['Date & time','Find your birth year or half birthday, count down to a date in UK time, work out exam extra time or convert between Gregorian and Hebrew dates.'],
   electrical:['Electrical','Calculate watts or amps for DC and single-phase or balanced three-phase AC.'],
   'weight-mass': [
     'Weight & mass',
@@ -99,7 +101,7 @@ export const path = (id: ToolId) =>
 export const info = {
   about: [
     'About',
-    'These tools help UK readers convert weight, kitchen measures, temperature and height. You can convert angles, calculate area in square inches or work out electrical power. Our date tools find your half birthday and count down to a date in UK time. You can also check file sizes, compare upload limits and estimate lengths of timber. Each guide explains the calculation and any assumptions behind it.',
+    'Use these tools to convert weights, kitchen measures, temperatures, heights and speeds. Compare fuel economy and digital storage sizes or calculate electrical power, angles, area, linear feet and patio fall. In the kitchen you can also estimate water freezing time. The date and time tools cover birth years, half birthdays, countdowns, exam extra time and Hebrew calendar dates. Each guide explains the calculation and its assumptions.',
   ],
   privacy: [
     'Privacy',

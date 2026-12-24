@@ -1,3 +1,5 @@
+import { batch6Fields, bindTabs, calendarMonths } from './batch6Client';
+import { ukDate } from './calendar';
 import { updateFields } from './batch5Client';
 import { setupRows } from './runRows';
 import './tableOverflow';
@@ -39,10 +41,13 @@ function render(tick = false) {
     get('stock-row').hidden = values.stock !== 'custom';
   }
   if (id === 'bytes') values.limit = input('limit').value;
+  if (id === 'hebrew') calendarMonths(values);
   if (!tick) clear();
   const reverse = values.direction === 'reverse';
   let message = '';
   try {
+    if (id === 'exam' && input('start').validity.badInput)
+      throw Error('Complete the start time or clear it.');
     if (id === 'until' && input('time').validity.badInput)
       throw Error('Complete the time or clear it.');
     answer = form.calculate(values, now);
@@ -51,6 +56,7 @@ function render(tick = false) {
     answer = undefined;
   }
   if (id === 'birthYear' || id === 'patio') values.direction ??= 'forward';
+  batch6Fields(id, values, answer);
   updateFields(id, values, form, !!answer, now);
   if (id === 'birthday' || id === 'until' || id === 'birthYear')
     lastDay = today(now);
@@ -182,7 +188,13 @@ function render(tick = false) {
   result.setAttribute('for', fields.map((f) => f.id).join(' '));
   result.replaceChildren();
   if (answer) {
-    if (id === 'birthday' || id === 'birthYear' || (id === 'patio' && reverse))
+    if (
+      id === 'exam' ||
+      id === 'hebrew' ||
+      id === 'birthday' ||
+      id === 'birthYear' ||
+      (id === 'patio' && reverse)
+    )
       result.textContent = answer.main;
     else
       quantities(answer.main).forEach(({ digits, unit }, i) => {
@@ -243,9 +255,23 @@ function reset() {
       else field.value = '';
     }
   }
+  if (id === 'hebrew') {
+    lastDay = today(Date.now());
+    values.amount = ukDate(lastDay);
+  }
   if (id === 'until') values.amount = targetDate('midnight', Date.now());
   sync();
 }
+bindTabs((mode) => {
+  if (mode === values.mode) return;
+  previous = undefined;
+  if (id === 'hebrew' && answer?.swap) {
+    if (mode === 'range' && answer.swap.year) values.year = answer.swap.year;
+    if (mode === answer.swap.mode) Object.assign(values, answer.swap);
+  }
+  values.mode = mode;
+  sync();
+});
 if (id === 'linear') setupRows(root);
 if (get('negative'))
   get('negative').onclick = () => {
@@ -300,6 +326,7 @@ for (const b of buttons)
         time: '00:00',
         fold: 'BST',
       });
+    else if (id === 'exam') values.rate = key;
     else values.amount = key;
     sync();
   };
@@ -337,4 +364,15 @@ root.disabled = false;
 if (id === 'until' || id === 'birthday' || id === 'birthYear')
   window.setInterval(() => {
     if (id === 'until' || lastDay !== today(Date.now())) render(true);
+  }, 1000);
+if (id === 'hebrew')
+  window.setInterval(() => {
+    const current = today(Date.now());
+    if (current === lastDay) return;
+    if (values.mode === 'civil' && values.amount === ukDate(lastDay)) {
+      values.amount = ukDate(current);
+      previous = undefined;
+      sync();
+    }
+    lastDay = current;
   }, 1000);

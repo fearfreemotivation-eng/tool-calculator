@@ -165,5 +165,63 @@ export const newTools = {
     keywords: 'ice cubes freeze freezer tray temperature cooling calculator',
     intro: 'Estimate freezing time for an ice tray.',
   },
+  mpg: {
+    category: 'motoring',
+    slug: 'mpg-to-km-per-litre',
+    title: 'MPG to km/L Calculator | UK and US Gallons',
+    h1: 'MPG to km/L Calculator',
+    description:
+      'Convert UK or US miles per gallon to kilometres per litre. Compare both results, check litres per 100 km and switch from km/L back to mpg.',
+    name: 'MPG to km/L',
+    keywords:
+      'mpg fuel economy miles gallon litres kilometres kmpl kml km l 100 UK US',
+    intro: 'Compare UK and US mileage in kilometres per litre.',
+  },
+  exam: {
+    category: 'date-time',
+    slug: 'exam-extra-time-calculator',
+    title: 'Exam Extra Time Calculator | 25% and Finish Time',
+    h1: 'Extra Time Calculator for Exams',
+    description:
+      'Add 25% or a custom approved allowance to an exam. See extra minutes, total writing time and your UK finish time, including seconds.',
+    name: 'Exam extra time calculator',
+    keywords:
+      'exam exams minutes paper finish approved percentage 25 allowance',
+    intro: 'Find your writing time and UK exam finish time.',
+  },
+  knots: {
+    category: 'speed-pressure',
+    slug: 'knots-to-mph',
+    title: 'Knots to MPH Converter | 50 kts in Miles per Hour',
+    h1: 'Knots to Miles per Hour Converter',
+    description:
+      'Convert knots to miles per hour or back. See 50 kts in mph, check common wind speeds and compare mph, km/h and metres per second.',
+    name: 'Knots to mph',
+    keywords: 'knot kn kts miles per hour mph wind speed km/h',
+    intro: 'Check a wind or travel speed in miles per hour.',
+  },
+  terabytes: {
+    category: 'digital-storage',
+    slug: 'gigabytes-to-terabytes',
+    title: 'GB to TB Converter | How Many Gigabytes in a Terabyte?',
+    h1: 'Gigabytes to Terabytes Converter',
+    description:
+      'Convert gigabytes to terabytes and back. See why 1 TB is 1,000 GB, compare GiB and TiB, and keep small file sizes visible.',
+    name: 'GB to TB',
+    keywords:
+      'gigabytes terabytes gigabyte terabyte gib tib binary storage gig',
+    intro: '1 TB = 1,000 GB.',
+  },
+  hebrew: {
+    category: 'date-time',
+    slug: 'hebrew-calendar-converter',
+    title: 'Hebrew Calendar Converter | Jewish Dates and Years',
+    h1: 'Hebrew Calendar Converter',
+    description:
+      'Convert UK dates to Hebrew dates or back. Check the Gregorian range of a Hebrew year, switch to after sunset and find Adar I or Adar II.',
+    name: 'Hebrew calendar converter',
+    keywords: 'Jewish dates year Gregorian sunset Adar Hebrew calendar date',
+    intro: 'Convert a UK date or check a Hebrew year.',
+  },
 } as const;
 export type NewId = keyof typeof newTools;

@@ -23,9 +23,9 @@ const {id}=Astro.props;
 const modified=isNew(id)?"2026-12-24":updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const related = [
+const related = id==='exam'?[]:[
   ...ids.filter(other => other !== id && tools[other].category === category),
-  ...ids.filter(other => tools[other].category !== category && category!=='digital-storage'),
+  ...ids.filter(other => tools[other].category !== category && !['digital-storage','motoring','speed-pressure'].includes(category)),
 ].slice(0, 4);
 const {sections,formula,furtherReading,faq,sources}=isNew(id)?forms[id].guide:isMeasure(id)?measureGuides[id]:guides[id];
 const grids=isNew(id)?[forms[id].table]:isMeasure(id)?[reference[id]]:tables(defaults(id));
@@ -84,11 +84,15 @@ const schema={'@context':'https://schema.org','@graph':[
       {sources.map(([label,href])=><div><a class="link" href={href}>{label} ↗</a></div>)}
       <p class="mt-4 text-sm text-muted">Last updated <time datetime={modified}>{new Date(modified).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
     </article>
-    <h2>Related tools</h2>
-    <Tools list={related}/>
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related}/></>}
   </div>
 </Layout>
 <style>
+  [data-tool="hebrew"] table tr > :first-child, [data-tool="terabytes"] table tr > :first-child {inline-size:42%}
+  [data-tool="hebrew"] table td{text-align:left}
+  [data-tool="exam"] table tr > :first-child {inline-size:4.8rem}
+  [data-tool="exam"] table {min-inline-size:17.5rem}
+  [data-tool="mpg"] table tr > :first-child {inline-size:4rem}
   [data-tool="gramCups"] table tr > :first-child {inline-size: 9rem;text-align:left}
   [data-tool="mlCups"] table,[data-tool="patio"] table{min-inline-size:24rem}
   [data-tool="mlCups"] table tr > :first-child {inline-size:4rem}
