@@ -21,6 +21,7 @@ const browser = await chromium.launch({
 const errors = [],
   links = new Set();
 const expected = {
+  kilos:'66.68 kg', pints:'0.568 L',birthday:'01/07/2027',power:'1150 W',until:'1 day left',
   weight: '11 st 0.32 lb',
   height: '5 ft 10.08 in',
   angle: 'π/18 rad',
@@ -47,10 +48,12 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
     m[1].replace(SITE_URL, ''),
   );
-  assert.equal(new Set(urls).size, 19);
+  assert.equal(new Set(urls).size, 26);
   // Check each guide's answers and examples on its own route. Allow the
   // questions to be phrased naturally, including spaces between values and units.
   const guideChecks = {
+    kilos:[/67.95 kg/,/66.68 kg/],pints:[/2.273045/,/284.13/],
+    birthday:[/182.5/,/29 August/],power:[/5542.56 W/,/2990 W/],until:[/23 hours/],
     weight: [
       /70 kg is about 11 st 0.32 lb/,
       /20 st 0 lb/,
@@ -112,6 +115,7 @@ try {
       viewport: { width, height },
       permissions: ['clipboard-read', 'clipboard-write'],
     });
+    await page.clock.setFixedTime(new Date('2027-03-28T12:00:00Z'));
     page.setDefaultTimeout(3000);
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (msg) => {
@@ -170,7 +174,11 @@ try {
         if (a.startsWith(base)) links.add(a);
       if (url === '/') {
         await el('#search').fill('milk');
-        assert.equal(await el('[data-search]:visible').count(), 2);
+        assert.equal(await el('[data-search]:visible').count(), 3);
+        for(const [term,key] of [['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['amps','power'],['days until','until']]){
+          await el('#search').fill(term)
+          assert(await el('[data-search]:visible a[href="'+path(key)+'"]').isVisible())
+        }
         await el('#search').fill('zzzzz');
         assert.equal(await el('[data-search]:visible').count(), 0);
         if (width === 360) {
@@ -183,6 +191,18 @@ try {
       if (!id) continue;
       await visible('#amount');
       await visible('#result');
+      const dated=['birthday','until'].includes(id);
+      const fresh=['kilos','pints','birthday','power','until'].includes(id);
+      if(fresh){
+        assert.equal(title,tools[id].title)
+        assert.equal(desc,tools[id].description)
+        assert.equal(await el('h1').innerText(),tools[id].h1)
+        assert.deepEqual(await page.evaluate(html=>{
+          const doc=new DOMParser().parseFromString(html,'text/html')
+          return [doc.querySelectorAll('details p').length,doc.querySelectorAll('tbody tr').length]
+        },await res.text()),[6,id==='kilos'?9:6])
+
+      }
       await result(expected[id]);
       assert(
         (await res.text()).includes('id="result"') &&
@@ -192,7 +212,7 @@ try {
                 .parseFromString(html, 'text/html')
                 .querySelector('output#result')
                 ?.textContent.replaceAll('\u00a0', ' ') === value,
-            [await res.text(), expected[id]],
+            [await res.text(), dated?'':expected[id]],
           )),
       );
       assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
@@ -211,7 +231,7 @@ try {
         assert.match(guide, answer, url + ' ' + answer);
       assert.equal(
         await el('time').innerText(),
-        new Date(updated).toLocaleDateString('en-GB', {
+        new Date(fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
           dateStyle: 'long',
           timeZone: 'UTC',
         }),
@@ -271,6 +291,7 @@ try {
         assert(mistakes > 0 && mistakes <= 2);
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
+          kilos:[9],pints:[6],birthday:[6],power:[6],until:[6],
           weight: [7],
           height: [7],
           angle: [9],
@@ -312,8 +333,56 @@ try {
       );
       assert.equal(
         await page.evaluate(() => navigator.clipboard.readText()),
-        expected[id],
+        id==='until'?'1 day left · 0d 11h 0m 0s left · 29/03/2027 00:00 London time':expected[id],
       );
+      if (fresh) {
+        if(id==='kilos'){
+          await click('swap');await result('10 st 7 lb')
+          await click('swap');await el('#lb').fill('14');assert(await el('#copy').isDisabled())
+          await result('Use whole stones and less than 14 lb. For 10.5 st, choose Decimal stone.')
+          await select('mode','decimal');await fill('10.7');await result('67.95 kg')
+        }
+        if(id==='pints'){
+          assert.equal(await el('#places').inputValue(),'3')
+          assert.match(guide,/Four UK pints hold 2\.273045 litres\./)
+          assert.doesNotMatch(guide,/overflow/i)
+          await select('standard','US');await fill('1/2');await select('places','0');await result('0 L')
+          await click('swap');assert.equal(await el('#amount').inputValue(),'0.2365882365')
+          await click('swap');await select('places','10');await result('0.2365882365 L')
+          await el('[data-preset="4"]').click();await result('1.892705892 L')
+        }
+        if(id==='birthday'){
+          await fill('29');await el('#month').fill('02');await el('#year').fill('2023')
+          assert(await el('#calendar').isDisabled())
+          await el('#year').fill('2024');await result('29/08/2027')
+          assert.match(await el('#detail').innerText(),/29\/08\/2024/)
+          const [file]=await Promise.all([page.waitForEvent('download'),click('calendar')])
+          assert.equal(file.suggestedFilename(),'half-birthday.ics')
+          assert.equal(new URL(page.url()).search,'')
+        }
+        if(id==='power'){
+          await el('#factor').fill('0.8');await result('920 W');await click('swap');await result('5 A')
+          await click('swap');await el('#factor').fill('0');assert(await el('#swap').isDisabled())
+          await el('#factor').fill('');await result('1150 VA')
+          await select('mode','dc');await result('1150 W')
+          await select('mode','three');await el('#volts').fill('400');await el('#factor').fill('.8');await fill('10');await result('5542.56 W')
+        }
+        if(id==='until'){
+          await fill('9999-12-31');await result('Choose an earlier date.')
+          await fill('2027-03-28');await result('0 days · Today')
+          await el('#time').fill('01:30');assert(await el('#copy').isDisabled())
+          await fill('2027-10-31');assert(await el('#fold').isVisible())
+          const first=await el('#detail').textContent()
+          await select('fold','GMT');assert.notEqual(await el('#detail').textContent(),first)
+          for(const [key,date] of [['christmas','2027-12-25'],['newyear','2028-01-01'],['midnight','2027-03-29']]){
+            await el('[data-preset="'+key+'"]').click();assert.equal(await el('#amount').inputValue(),date)
+          }
+        }
+        await fill('');assert(await el('#copy').isDisabled())
+        await click('reset');await result(expected[id])
+        console.log(width,id,'passed')
+        continue
+      }
       if (['weight', 'height', 'angle', 'area'].includes(id)) {
         assert.equal(await el('tbody tr').count(), id === 'angle' ? 9 : 7);
         if (id !== 'area') {

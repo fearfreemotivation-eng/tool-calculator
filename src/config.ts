@@ -1,3 +1,4 @@
+import {newTools} from './newTools.ts';
 import {measureTools} from './measureTools.ts';
 export const SITE_NAME = 'ProperSums';
 export const SITE_URL = 'https://propersums.co.uk';
@@ -6,13 +7,15 @@ export const ADS_ENABLED = false;
 export const updated = '2026-12-23';
 
 export const categories = {
+  'date-time':['Date & time','Find your half birthday or count down to a date in UK time.'],
+  electrical:['Electrical','Calculate watts or amps for DC and single-phase or balanced three-phase AC.'],
   'weight-mass': [
     'Weight & mass',
     'Check a weight in stone, compare ounces with grams or estimate the mass of a liquid.',
   ],
   'kitchen-cooking': [
     'Kitchen & cooking',
-    'Find the mark to use on your measuring jug for a recipe written in grams.',
+    'Measure ingredients in millilitres and compare UK and US pints in litres.',
   ],
   'length-height': ['Length & height','Compare heights in centimetres, metres, feet and inches.'],
   'maths-geometry': ['Maths & geometry','Convert angles or work out the area of a rectangle, circle or triangle.'],
@@ -87,7 +90,7 @@ const originalTools = {
   },
 } as const;
 export type Id = keyof typeof originalTools;
-export const tools = {...originalTools,...measureTools};
+export const tools = {...originalTools,...measureTools,...newTools};
 export type ToolId=keyof typeof tools;
 export const ids = Object.keys(tools) as ToolId[];
 export const path = (id: ToolId) =>
@@ -95,7 +98,7 @@ export const path = (id: ToolId) =>
 export const info = {
   about: [
     'About',
-    'These tools help UK readers convert weight, kitchen measures, temperature and height. You can also convert angles between degrees and radians and calculate area in square inches. Each guide explains the calculation and any assumptions behind it.',
+    'These tools help UK readers convert weight, kitchen measures, temperature and height. You can convert angles, calculate area in square inches or work out electrical power. Our date tools find your half birthday and count down to a date in UK time. Each guide explains the calculation and any assumptions behind it.',
   ],
   privacy: [
     'Privacy',

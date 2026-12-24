@@ -4,14 +4,14 @@ import {ids,tools,categories} from '../config';
 const {id}=Astro.props;
 ---
 <div class="finder">
-  <label class="sr-only" for={id}>Search converters</label>
+  <label class="sr-only" for={id}>Search tools</label>
   <div class="relative max-w-search">
     <svg class="absolute top-4 left-4 text-muted" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
-    <input type="search" id={id} placeholder="Search by unit or ingredient"/>
+    <input type="search" id={id} placeholder="Search by tool, unit or ingredient"/>
     <button hidden class="icon absolute right-1 top-1" aria-label="Clear"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg></button>
   </div>
   <span role="status" class="sr-only"></span>
-  <h2>Popular converters</h2>
+  <h2>Popular tools</h2>
   <div class="initial"><Tools list={ids}/></div>
   {Object.entries(categories).map(([key,[name]])=><section hidden><h3 class="my-3">{name}</h3><Tools list={ids.filter(i=>tools[i].category===key)}/></section>)}
 </div>
@@ -35,8 +35,8 @@ const {id}=Astro.props;
         }
         group.hidden=count===start;
       }
-      root.querySelector('h2')!.textContent=!query?'Popular converters':count?'Matching converters':'No matches. Try a unit such as oz.';
-      root.querySelector('[role=status]')!.textContent=query?(count===1?'1 converter found':count+' converters found'):'';
+      root.querySelector('h2')!.textContent=!query?'Popular tools':count?'Matching tools':'No matches. Try a unit such as oz.';
+      root.querySelector('[role=status]')!.textContent=query?(count===1?'1 tool found':count+' tools found'):'';
     };
     clear.onclick=()=>{input.value='';input.dispatchEvent(new Event('input'));input.focus()};
   }

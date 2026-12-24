@@ -1,0 +1,184 @@
+import { it, expect } from 'vitest';
+import { forms } from '../src/lib/forms';
+import { initial, type Values } from '../src/lib/toolForm';
+import { calendarFile, half } from '../src/lib/birthday';
+import { instants, targetDate } from '../src/lib/until';
+import { days, today } from '../src/lib/calendar';
+import { powerAt } from '../src/lib/power';
+const now = Date.parse('2027-03-28T00:00Z');
+function run(id: keyof typeof forms, v: Values = {}, time = now) {
+  const f = forms[id];
+  return f.calculate({ ...initial(f), ...v }, time);
+}
+const cases = {
+  kilos: [
+    '8 st 0 lb|50.80',
+    '9 st 0 lb|57.15',
+    '10 st 0 lb|63.50',
+    '10 st 7 lb|66.68',
+    '11 st 0 lb|69.85',
+    '12 st 0 lb|76.20',
+    '14 st 0 lb|88.90',
+    '16 st 0 lb|101.60',
+    '20 st 0 lb|127.01',
+  ],
+  pints: [
+    '½|0.284130625|0.2365882365',
+    '1|0.56826125|0.473176473',
+    '2|1.1365225|0.946352946',
+    '4|2.273045|1.892705892',
+    '6|3.4095675|2.839058838',
+    '8|4.54609|3.785411784',
+  ],
+  birthday: [
+    '01/01/2026|01/07/2026',
+    '29/02/2024|29/08/2024',
+    '31/03/2026|30/09/2026',
+    '31/08/2026|28/02/2027',
+    '31/08/2027|29/02/2028',
+    '25/12/2026|25/06/2027',
+  ],
+  power: [
+    '1|230|184',
+    '3|690|552',
+    '5|1150|920',
+    '10|2300|1840',
+    '13|2990|2392',
+    '16|3680|2944',
+  ],
+  until: [
+    '02/01/2027|1',
+    '14/02/2027|44',
+    '01/05/2027|120',
+    '25/12/2027|358',
+    '31/12/2027|364',
+    '01/01/2028|365',
+  ],
+};
+for (const id of Object.keys(cases) as (keyof typeof cases)[]) {
+  it(id + ' reference rows', () =>
+    expect(forms[id].table.rows.map((r) => r.join('|'))).toEqual(cases[id]),
+  );
+  it(id + ' rejects missing input', () =>
+    expect(() => run(id, { amount: '' })).toThrow(),
+  );
+}
+it('stone comparison, zero, precision and carry', () => {
+  expect(run('kilos').detail).toBe('147 lb total · 10.5 st');
+  expect(run('kilos', { mode: 'decimal', amount: '10.7' }).main).toBe(
+    '67.95 kg',
+  );
+  expect(run('kilos', { amount: '0', lb: '0' }).main).toBe('0 kg');
+  expect(
+    run('kilos', { mode: 'kg', amount: String(13.99999 * 0.45359237) }).main,
+  ).toBe('1 st 0 lb');
+  expect(run('kilos', { places: '4' }).main).toBe('66.6781 kg');
+  expect(() => run('kilos', { amount: '10.5' })).toThrow(
+    'Use whole stones and less than 14 lb. For 10.5 st, choose Decimal stone.',
+  );
+  for (const v of [
+    { amount: '-1' },
+    { amount: '.5' },
+    { lb: '14' },
+    { lb: '-1' },
+    { lb: '' },
+  ] as Values[])
+    expect(() => run('kilos', v)).toThrow();
+});
+it('pint standards, fractions, milk bottles and exact swaps', () => {
+  for (const standard of ['UK', 'US']) {
+    const a = run('pints', { standard, amount: '2 1/2', places: '0' });
+    expect(run('pints', { standard, ...a.swap }).main).toBe(
+      '2.5 ' + standard + ' pints',
+    );
+  }
+  expect(run('pints', { amount: '½' }).detail).toContain('284.130625 ml');
+  expect(run('pints', { amount: '1/2', standard: 'US' }).detail).toContain(
+    '236.5882365 ml',
+  );
+  expect(run('pints', { amount: '4' }).detail).toContain('2273.045 ml');
+  expect(run('pints').main).toBe('0.568 L');
+  expect(run('pints', { amount: '2', places: '7' }).main).toBe('1.1365225 L');
+  expect(run('pints', { direction: 'reverse', places: '4' }).main).toBe(
+    '1.7598 UK pints',
+  );
+  for (const amount of ['-1', '1/0', ' '])
+    expect(() => run('pints', { amount })).toThrow();
+});
+it('leap dates, calendar clamping, newborn and same day', () => {
+  expect(half('2000-02-29')).toBe('2000-08-29');
+  expect(() => half('1900-02-29')).toThrow();
+  expect(days('2026-01-01', half('2026-01-01'))).toBe(181);
+  expect(run('birthday', { month: '2', amount: '29' }).main).toBe('29/08/2027');
+  expect(run('birthday', { month: '8', amount: '31' }).main).toBe('29/02/2028');
+  expect(run('birthday', { month: '9', amount: '28' }).detail).toContain(
+    'Sunday · 0 days left (today)',
+  );
+  const baby = run('birthday', { year: '2027', month: '3', amount: '28' });
+  expect(baby.detail).toContain('First half birthday 28/09/2027');
+  expect(calendarFile(baby.event!, now)).toContain(
+    'DTSTART;VALUE=DATE:20270928\r\nDTEND;VALUE=DATE:20270929',
+  );
+  for (const v of [
+    { month: '13' },
+    { month: '0' },
+    { amount: '31', month: '4' },
+    { year: '2028' },
+    { year: '23' },
+    { amount: '0' },
+  ] as Values[])
+    expect(() => run('birthday', v)).toThrow();
+});
+it('DC, single and balanced AC, VA and reverse', () => {
+  expect(run('power', { mode: 'dc', volts: '12' }).main).toBe('60 W');
+  expect(run('power', { amount: '13' }).main).toBe('2990 W');
+  const v = { mode: 'three', volts: '400', amount: '10', factor: '0.8' };
+  expect(run('power', v).main).toBe('5542.56 W');
+  expect(run('power', { ...v, ...run('power', v).swap }).main).toBe('10 A');
+  expect(powerAt(5, 230, 0.8)).toEqual({ va: 1150, watts: 920 });
+  expect(run('power', { factor: '' }).main).toBe('1150 VA');
+  expect(run('power', { factor: '0' }).swap).toBeUndefined();
+  expect(run('power', { amount: '0' }).main).toBe('0 W');
+  for (const v of [
+    { volts: '0' },
+    { volts: '-1' },
+    { factor: '-1' },
+    { factor: '1.1' },
+    { amount: '-1' },
+    { factor: '0', direction: 'reverse' },
+  ] as Values[])
+    expect(() => run('power', v)).toThrow();
+});
+it('keeps the London time lookup within four-digit years', () => {
+  expect(instants('9999-12-30', '23:59')).toHaveLength(1);
+  expect(() => instants('9999-12-31')).toThrow('Choose an earlier date.');
+  expect(() => instants('10000-01-01')).toThrow('Choose an earlier date.');
+});
+it('spring gap, autumn fold and elapsed time', () => {
+  expect(() => instants('2027-03-28', '01:30')).toThrow();
+  expect(instants('2027-10-31', '01:30')).toEqual(
+    ['00', '01'].map((h) => Date.parse('2027-10-31T' + h + ':30Z')),
+  );
+  expect(run('until', { amount: '2027-03-29' }).detail).toContain(
+    '0d 23h 0m 0s',
+  );
+  expect(
+    run('until', { amount: '2027-11-01' }, Date.parse('2027-10-30T23:00Z'))
+      .detail,
+  ).toContain('1d 1h');
+  expect(() => instants('2027-02-29')).toThrow();
+  expect(() => instants('2027-03-01', '24:00')).toThrow();
+});
+it('fixed London midnight, holidays, elapsed and today', () => {
+  const before = Date.parse('2027-06-01T22:59:59Z'),
+    v = { amount: '2027-06-02' };
+  expect(today(before)).toBe('2027-06-01');
+  expect(targetDate('midnight', before)).toBe(v.amount);
+  expect(run('until', v, before).detail).toContain('1s left');
+  expect(run('until', v, before + 1000).main).toBe('0 days · Today');
+  expect(run('until', v, before + 86401000).main).toBe('1 day ago');
+  expect(targetDate('christmas', Date.parse('2027-12-25'))).toBe('2027-12-25');
+  expect(targetDate('christmas', Date.parse('2027-12-26'))).toBe('2028-12-25');
+  expect(targetDate('newyear', now)).toBe('2028-01-01');
+  expect(targetDate('midnight', Date.parse('2027-12-31'))).toBe('2028-01-01');
+});

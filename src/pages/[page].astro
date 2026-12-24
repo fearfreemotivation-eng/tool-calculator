@@ -8,7 +8,7 @@ export function getStaticPaths(){
 const {name,description}=Astro.props;
 const list=ids.filter(id=>tools[id].category===Astro.params.page);
 ---
-<Layout title={name+(list.length?' converters':'')+' | '+SITE_NAME} description={description}>
+<Layout title={name+(list.length?(['date-time','electrical'].includes(Astro.params.page!)?' calculators':' converters'):'')+' | '+SITE_NAME} description={description}>
   <div class:list={['wrap',!list.length && 'prose pt-10']}>
     {!!list.length && <nav aria-label="Breadcrumb" id="breadcrumb"><ol><li><a class="link" href="/">Home</a></li><li aria-current="page">{name}</li></ol></nav>}
     <h1>{name}</h1>

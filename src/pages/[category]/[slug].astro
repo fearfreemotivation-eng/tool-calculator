@@ -1,4 +1,9 @@
 ---
+import LiveTool from '../../components/LiveTool.astro';
+import {initial} from '../../lib/toolForm';
+import {forms} from '../../lib/forms';
+import {newTools,type NewId} from '../../newTools';
+const isNew=(key:ToolId):key is NewId=>key in newTools;
 import Measure from '../../components/Measure.astro';
 import {measureGuides} from '../../lib/measureGuides';
 import {measureTools,type MeasureId} from '../../measureTools';
@@ -15,32 +20,33 @@ export function getStaticPaths(){
 }
 interface Props { id:ToolId }
 const {id}=Astro.props;
+const modified=isNew(id)?"2026-12-24":updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
 const related = [
   ...ids.filter(other => other !== id && tools[other].category === category),
   ...ids.filter(other => tools[other].category !== category),
 ].slice(0, 4);
-const {sections,formula,furtherReading,faq,sources}=isMeasure(id)?measureGuides[id]:guides[id];
-const grids=isMeasure(id)?[reference[id]]:tables(defaults(id));
-const key=isMeasure(id)?read[id](initialEntry(id)).key:String(tool.initial);
+const {sections,formula,furtherReading,faq,sources}=isNew(id)?forms[id].guide:isMeasure(id)?measureGuides[id]:guides[id];
+const grids=isNew(id)?[forms[id].table]:isMeasure(id)?[reference[id]]:tables(defaults(id));
+const key=isNew(id)?(id==='birthday'||id==='until'?undefined:forms[id].calculate(initial(forms[id]),0).key):isMeasure(id)?read[id](initialEntry(id)).key:String(tools[id].initial);
 const url=absolute(path(id));
 const crumbs=[['Home','/'],[categories[category][0],'/'+category+'/'],[name,path(id)]];
 const schema={'@context':'https://schema.org','@graph':[
-  {'@type':'WebPage',url,name:title,description,dateModified:updated,inLanguage:'en-GB',isPartOf:{'@type':'WebSite',name:SITE_NAME,url:absolute('/')},mainEntity:{'@id':url+'#calculator'},breadcrumb:{'@id':url+'#breadcrumb'}},
-  {'@type':'WebApplication','@id':url+'#calculator',name:h1,description,url,applicationCategory:'UtilitiesApplication',operatingSystem:'Any'},
+  {'@type':'WebPage',url,name:title,description,dateModified:modified,inLanguage:'en-GB',isPartOf:{'@type':'WebSite',name:SITE_NAME,url:absolute('/')},mainEntity:{'@id':url+'#calculator'},breadcrumb:{'@id':url+'#breadcrumb'}},
+  {'@type':'WebApplication','@id':url+'#calculator',name:h1,inLanguage:'en-GB',description,url,applicationCategory:'UtilitiesApplication',operatingSystem:'Any'},
   {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',name,position:i+1,item:absolute(href)}))}
 ]};
 ---
 <Layout {title} {description} {schema}>
-  <div class="wrap tool">
+  <div class="wrap tool" data-tool={id}>
     <nav aria-label="Breadcrumb" id="breadcrumb"><ol>
       {crumbs.slice(0,2).map(([label,href])=><li><a class="link" href={href}>{label}</a></li>)}
       <li aria-current="page">{name}</li>
     </ol></nav>
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
-    {isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
+    {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
     <a class="link text-meta mt-2" href="#caption-0">View reference table ↓</a>
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
@@ -72,9 +78,15 @@ const schema={'@context':'https://schema.org','@graph':[
       {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}
       <h2>Sources</h2>
       {sources.map(([label,href])=><div><a class="link" href={href}>{label} ↗</a></div>)}
-      <p class="mt-4 text-sm text-muted">Last updated <time datetime={updated}>{new Date(updated).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
+      <p class="mt-4 text-sm text-muted">Last updated <time datetime={modified}>{new Date(modified).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
     </article>
     <h2>Related tools</h2>
     <Tools list={related}/>
   </div>
 </Layout>
+<style>
+  [data-tool="birthday"] table tr > :first-child,
+  [data-tool="until"] table tr > :first-child {inline-size: 8rem}
+  [data-tool="pints"] table {min-inline-size: 20rem}
+  [data-tool="pints"] table tr > :first-child {inline-size: 4rem}
+</style>
