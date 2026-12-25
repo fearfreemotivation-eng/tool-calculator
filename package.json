@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run --pool=threads",
-    "verify": "node tests/preview.mjs"
+    "verify": "node tests/preview.mjs",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name=propersums"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
