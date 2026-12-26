@@ -2,15 +2,15 @@ export const newTools = {
   kilos: {
     category: 'weight-mass',
     slug: 'stones-to-kg',
-    title: 'Stones to Kilograms Conversion - Stone and lb to kg',
-    h1: 'Stone to KG Converter',
+    title: 'Stones to Kilograms Conversion – Calculator & Chart',
+    h1: 'Stone to kg Calculator',
     lead:
       'For a stones to kilograms conversion from a bathroom scale, look at the small marks between the stone numbers. Each full pound counts as one fourteenth of a stone.',
     description:
-      'For a stones to kilograms conversion, enter whole stone and pounds or choose decimal stone. Compare 10 st 7 lb with 10.7 st and check the weight table.',
+      'Convert stone to kg instantly with our free calculator. Enter your weight in stones and pounds or decimal stone to get your result in kilograms.',
     name: 'Stones to kg',
     keywords: 'stone kilograms lb st kilos pounds',
-    intro: 'Enter stone and pounds or a decimal weight in stone.',
+    intro: 'Enter your weight in stone and pounds or decimal stone to see your result in kilograms.',
   },
   pints: {
     category: 'kitchen-cooking',
