@@ -80,7 +80,8 @@ function update(refresh = false, editing = false) {
   if (id === 'ounce') field('food').disabled = !fluid;
   reveal('density', 'custom', custom, id === 'ounce' ? 'food' : undefined);
   reveal('remainder', 'extra', state.reverse);
-  get('amount-help').textContent = amountHelp(state);
+  const help = amountHelp(state);
+  if (help) get('amount-help').textContent = help;
   choices.forEach((b) =>
     b.setAttribute('aria-pressed', String(b.dataset.food === state.food)),
   );
@@ -91,7 +92,7 @@ function update(refresh = false, editing = false) {
     input.removeAttribute('aria-invalid');
     if (input.id === 'custom')
       input.setAttribute('aria-describedby', 'density-help');
-    else if (input.id === 'amount')
+    else if (input.id === 'amount' && help)
       input.setAttribute('aria-describedby', 'amount-help');
     else input.removeAttribute('aria-describedby');
   }

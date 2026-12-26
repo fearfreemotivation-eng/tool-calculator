@@ -4,7 +4,7 @@ export function amountHelp({ id, reverse }: State) {
     case 'stone':
       return reverse ? 'Tap Swap to start with pounds only.' : 'Tap Swap to start with stone and pounds.';
     case 'liquid':
-      return 'Choose the liquid and the volume unit.';
+      return undefined;
     case 'ounce':
       return 'You can type a fraction such as 2 1/2.';
     case 'jug':

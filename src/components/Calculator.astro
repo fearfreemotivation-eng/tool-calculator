@@ -7,6 +7,7 @@ import {suffix,swapLabel,amountHelp} from '../lib/display';
 interface Props {id:Id}
 const {id}=Astro.props;
 const s=defaults(id);
+const help=amountHelp(s);
 const result=calculate(s);
 const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom'];
 ---
@@ -31,7 +32,7 @@ const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom']
     <div class="amount-row">
       <div class="amounts">
         <label><span id="unit">{labels(s)}</span>
-          <span class="number"><input type="text" id="amount" aria-describedby="amount-help" inputmode="decimal" value={s.raw} autocomplete="off"/><span aria-hidden="true" id="suffix">{suffix(s)}</span></span>
+          <span class="number"><input type="text" id="amount" aria-describedby={help ? 'amount-help' : undefined} inputmode="decimal" value={s.raw} autocomplete="off"/><span aria-hidden="true" id="suffix">{suffix(s)}</span></span>
         </label>
         {id==='ounce' && <>
           <button class="action icon" data-insert=" " aria-label="Insert space for a mixed fraction" title="Insert space"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7v6h16V7"/></svg></button>
@@ -42,7 +43,7 @@ const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom']
       </div>
       <button class="action icon" id="swap" aria-label={swapLabel(s)} title={swapLabel(s)}><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>
     </div>
-    <p id="amount-help" class="text-meta text-muted">{amountHelp(s)}</p>
+    {help && <p id="amount-help" class="text-meta text-muted">{help}</p>}
     <p hidden id="error" role="alert"></p>
   </div>
   <Answer {result}/>

@@ -313,11 +313,13 @@ try {
       assert(related.length <= 4 && !related.includes(url), url);
       assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
       assert.doesNotMatch(copy, /what this converter does|how to use it/);
-      assert(await el('#amount-help').isVisible());
-      assert(
-        (await el('#amount').getAttribute('aria-describedby'))
-          ?.split(/\s+/)
+      if (id === 'liquid') assert.equal(await el('#amount-help').count(), 0);
+      else assert(await el('#amount-help').isVisible());
+      assert.equal(
+        (await el('#amount').getAttribute('aria-describedby') ?? '')
+          .split(/\s+/)
           .includes('amount-help'),
+        id !== 'liquid',
         url + ' amount-help',
       );
       if (id !== 'stone') {
