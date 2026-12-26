@@ -1,4 +1,5 @@
 import './tableOverflow';
+import { chartTitle, foodNotes, jugNumber } from './jug';
 import { parse, parsePounds, fmt, splitStone, lbPerStone } from './convert';
 import { amountHelp, quantities, spaced, suffix, swapLabel } from './display';
 import {
@@ -73,8 +74,20 @@ function update(refresh = false, editing = false) {
   if (get('density-help')) get('density-help').hidden = !custom;
   get('unit').textContent = labels(state);
   get('suffix').textContent = suffix(state);
-  get('warning').hidden =
-    state.food !== 'Wheat flour' || (id === 'ounce' && !fluid);
+  if (id === 'jug') {
+    field('food').value = state.food;
+    const note = foodNotes[state.food];
+    get('warning').hidden = !note;
+    get('warning').textContent = note ?? '';
+    if (refresh) {
+      const title = chartTitle(state.reverse);
+      get('caption-0').textContent = title;
+      get('chart-link').textContent = title + ' ↓';
+    }
+  } else {
+    get('warning').hidden =
+      state.food !== 'Wheat flour' || (id === 'ounce' && !fluid);
+  }
   reveal('fluid', 'region', fluid, 'mode');
   if (get('ingredients')) get('ingredients').hidden = !fluid && !custom;
   if (id === 'ounce') field('food').disabled = !fluid;
@@ -170,7 +183,7 @@ function update(refresh = false, editing = false) {
     const compatible =
       state.volume === 'L' &&
       state.mode === 'oz' &&
-      i === Number(state.reverse);
+      i === (id === 'jug' ? 0 : Number(state.reverse));
     for (const row of table.tBodies[0].rows) {
       if (compatible && n === Number(row.cells[0].textContent))
         row.setAttribute('aria-current', 'true');
@@ -276,7 +289,7 @@ function sync(editing = false) {
     if (!el) continue;
     const raw = state[key];
     el.value =
-      generated && (key === 'raw' || key === 'extra') ? fmt(parse(raw)) : raw;
+      generated && (key === 'raw' || key === 'extra') ? (id === 'jug' ? jugNumber(parse(raw)) : fmt(parse(raw))) : raw;
   }
   update(true, editing);
 }

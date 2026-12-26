@@ -21,10 +21,10 @@ export function getStaticPaths(){
 }
 interface Props { id:ToolId }
 const {id}=Astro.props;
-const modified=updated;
+const modified=id==='jug'?'2026-12-26':updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const related: ToolId[] = id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'?[]:[
+const related: ToolId[] = id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'?[]:[
   ...ids.filter(other => other !== id && tools[other].category === category),
   ...ids.filter(other => tools[other].category !== category && !['digital-storage','motoring','speed-pressure'].includes(category)),
 ].slice(0, 4);
@@ -49,16 +49,18 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
-    <a class="link text-meta mt-2" href="#caption-0">View reference table ↓</a>
+    <a class="link text-meta mt-2" id={id==='jug'?'chart-link':undefined} href="#caption-0">{id==='jug'?sections[1][0]:'View reference table'} ↓</a>
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section>
         <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:undefined}>{heading}</h2>
         {position===0 && <p class="mb-2">{tool.lead}</p>}
         {id==='liquid' && position===0 && <p class="mb-2">Simply multiply the number of litres by the weight of one litre.</p>}
+        {id==='jug' && position===0 && <p class="mb-2">To convert grams to millilitres, divide the weight by the ingredient’s density.</p>}
         {position===0 && formula && <p class="mb-2 font-semibold">{formula}</p>}
         <p>{body}</p>
         {id==='liquid' && position===0 && <p class="mt-2">A density in g/ml has the same number in kg/L. To find the volume from a weight in grams, convert <a class="link" href={path('jug')}>grams to ml</a>.</p>}
+        {id==='jug' && index===0 && <p class="mt-2">If your recipe uses cups, try our <a class="link" href={path('gramCups')}>grams to cups converter</a>.</p>}
         {id==="pounds" && index===0 && <div class="flex flex-wrap gap-x-4">
           <a class="link" href={path("weight")}>Kilograms to stone and pounds</a>
           <a class="link" href={path("kilos")}>Stone and pounds to kilograms</a>
@@ -77,6 +79,7 @@ const schema={'@context':'https://schema.org','@graph':[
       {furtherReading.map(({heading,paragraphs,topics})=><section>
         <h2>{heading}</h2>
         {paragraphs?.map(p=><p>{p}</p>)}
+        {id==='jug' && heading==='How to convert ml back to grams' && <p class="mt-2">For larger quantities of liquid, convert <a class="link" href={path('liquid')}>litres to kg</a>.</p>}
         {topics?.map(([title,body])=><section class="mt-4">
           <h3 class="mb-1">{title}</h3>
           <p>{id==='liquid' && title==='A four-pint UK bottle of milk'
@@ -89,10 +92,11 @@ const schema={'@context':'https://schema.org','@graph':[
       {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}
       <h2>Sources</h2>
       {id==='liquid' && <p class="mb-2">Densities vary with temperature and composition. Vegetable oil uses the FAO/INFOODS figure for soya oil (0.927 kg/L). Temperature not specified by source.</p>}
+      {id==='jug' && <p class="mb-2">These are estimates. We divide the weight per US cup by 236.5882365 ml for King Arthur ingredients and 350 g by 250 ml for golden syrup. Honey and sunflower oil were measured at 20 °C. The other sources give no temperature for the figures used here.</p>}
       {sources.map(([label,href])=><div><a class="link" href={href}>{label} ↗</a></div>)}
       <p class="mt-4 text-sm text-muted">Last updated <time datetime={modified}>{new Date(modified).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
     </article>
-    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
   </div>
 </Layout>
 <style>

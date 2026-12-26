@@ -28,7 +28,12 @@ it.each([
 
 it.each([['UK pint', 0.56826125], ['UK gallon', 4.54609]] as const)(
   'keeps full precision for %s through repeated swaps', (volume, factor) => {
-    let state = { ...initial, volume, food: 'Milk', raw: '2.34567' };
+    let state: typeof initial = {
+      ...initial,
+      volume,
+      food: 'Milk',
+      raw: '2.34567',
+    };
     const mass = 2.34567 * factor * 1.03;
     const result = calculate(state);
     expect(result.value).toBeCloseTo(mass, 12);

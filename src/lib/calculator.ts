@@ -1,3 +1,4 @@
+import { jugChart, jugDensities, jugNumber } from './jug';
 import { type Id, tools } from '../config';
 import {
   carryNote,
@@ -39,7 +40,7 @@ export function defaults(id: Id) {
 }
 export type State = ReturnType<typeof defaults>;
 export function density(s: State) {
-  const options: Record<string, number> = s.id === 'liquid' ? liquidDensities : densities;
+  const options: Record<string, number> = s.id === 'liquid' ? liquidDensities : s.id === 'jug' ? jugDensities : densities;
   const d =
     s.food === 'Custom'
       ? parse(s.custom)
@@ -132,6 +133,17 @@ export function calculate(s: State) {
     const detail = (s.food === 'Custom' ? 'Custom density ' : s.food + ' · Approx. density ') + d + ' kg/L';
     return { main: liquidResult(value, volume) + ' ' + suffix, secondary, detail, value };
   }
+  if (id === 'jug') {
+    const amount = jugNumber(value);
+    const rounded = jugNumber(Math.round(value));
+    const secondary = !r && value >= 10 && value <= 2000 && amount !== rounded
+      ? 'About ' + rounded + ' ml in a measuring jug' : '';
+    const shownDensity = d.toLocaleString('en-GB', {
+      maximumSignificantDigits: s.food === 'Custom' ? 17 : 5,
+    });
+    const detail = (s.food === 'Custom' ? 'Custom density ' : s.food + ' · Approx. density ') + shownDensity + ' g/ml';
+    return { main: amount + ' ' + suffix, secondary, detail, value };
+  }
   const detail = isMass
     ? '1 ' + unit + ' = ' + ounces[mode] + ' g'
     : 'Approximate density · ' + d + ' g/ml';
@@ -193,24 +205,25 @@ export function tables(s: State) {
         grid([g, u], [100, 250, 500], (n) => [fmt(grams(n, u, d, true))]),
       ];
     }
-    default: {
-      const liquid = s.id === 'liquid';
+    case 'jug':
+      return [jugChart(s.food, density(s), s.reverse)];
+    case 'liquid': {
       const foods = [
         s.food,
         ...Object.keys(densities).filter(
-          (f) => f !== s.food && !(liquid && f === 'Wheat flour'),
+          (f) => f !== s.food && f !== 'Wheat flour',
         ),
       ];
       const factors = foods.map((food) => density({ ...s, food }));
       return [
         grid(
           [
-            liquid ? s.volume : 'g',
-            ...foods.map((f) => f + (liquid ? ' (kg)' : ' (ml)')),
+            s.volume,
+            ...foods.map((f) => f + ' (kg)'),
           ],
-          liquid ? [0.5, 1, 2, 5, 10] : [50, 100, 200, 250],
+          [0.5, 1, 2, 5, 10],
           (n) =>
-            factors.map((d) => liquid ? liquidResult(kg(n, d, s.volume), s.volume) : fmt(ml(n, d))),
+            factors.map((d) => liquidResult(kg(n, d, s.volume), s.volume)),
         ),
       ];
     }

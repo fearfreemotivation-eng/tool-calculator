@@ -97,8 +97,8 @@ try {
       /2\.06 kg of milk.*2 L/i,
     ],
     jug: [
-      /ml = grams ÷ density in g\/ml/i,
-      /250 g of milk.*242\.72 ml/i,
+      /Millilitres = Grams ÷ Density \(g\/ml\)/,
+      /250 g of milk.*divide 250 by 1\.03.*about 243 ml/i,
       /150 ml.*154\.5 g/i,
       /100 g of milk.*97\.09 ml/i,
       /100 g of wheat flour.*191\.94 ml/i,
@@ -268,7 +268,7 @@ try {
         assert.match(guide, answer, url + ' ' + answer);
       assert.equal(
         await el('time').innerText(),
-        new Date(fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
+        new Date(id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
           dateStyle: 'long',
           timeZone: 'UTC',
         }),
@@ -309,17 +309,17 @@ try {
         assert(!copy.includes(excluded), url + ' ' + excluded);
       assert.equal(copy.match(/common mistakes/g)?.length ?? 0, 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
-      const peers = id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
+      const peers = id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
       assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
       assert.doesNotMatch(copy, /what this converter does|how to use it/);
-      if (id === 'liquid') assert.equal(await el('#amount-help').count(), 0);
+      if (id === 'liquid' || id === 'jug') assert.equal(await el('#amount-help').count(), 0);
       else assert(await el('#amount-help').isVisible());
       assert.equal(
         (await el('#amount').getAttribute('aria-describedby') ?? '')
           .split(/\s+/)
           .includes('amount-help'),
-        id !== 'liquid',
+        id !== 'liquid' && id !== 'jug',
         url + ' amount-help',
       );
       if (id !== 'stone') {
@@ -338,7 +338,7 @@ try {
           area: [7],
           liquid: [5],
           ounce: [8, 3],
-          jug: [4],
+          jug: [13],
           heat: [7],
         };
         assert.deepEqual(await el('tbody').evaluateAll(nodes => nodes.map(n => n.rows.length)), rows[id]);
@@ -718,16 +718,50 @@ try {
         assert.equal(await el('th').first().innerText(), 'UK gallon');
       }
       if (id === 'jug') {
-        await el('[data-food="Wheat flour"]').click();
+        assert.deepEqual(await el('[data-food]').allTextContents(), ['Water', 'Milk', 'Flour', 'Sugar', 'Butter']);
+        assert.equal(await el('#food option').count(), 21);
+        assert.equal(await el('#food option').last().textContent(), 'Custom density');
+        assert.equal(await el('#food optgroup').count(), 6);
+        assert(await el('#secondary').isHidden());
+        for (const food of ['Milk', 'Water', 'Butter', 'Granulated sugar', 'Wheat flour']) {
+          await el('[data-food="' + food + '"]').press('Space');
+          assert.equal(await el('#food').inputValue(), food);
+          assert.equal(await el('[data-food][aria-pressed=true]').getAttribute('data-food'), food);
+        }
+        assert.equal(await el('#secondary').innerText().then(t => t.replaceAll('\u00a0', ' ')), 'About 192 ml in a measuring jug');
         await result('191.94 ml');
         assert(await el('#warning').isVisible());
-        assert.equal((await row(1))[1], '191.94');
-        await el('[data-food=Custom]').click();
+        assert.equal((await row(6))[1], '191.94');
+        await select('food', 'Caster sugar');
+        assert.equal(await el('[data-food][aria-pressed=true]').count(), 0);
+        await select('food', 'Milk');
+        assert.equal(await el('[data-food][aria-pressed=true]').textContent(), 'Milk');
+        await fill('250');
+        await result('242.72 ml');
+        for (let i = 0; i < 3; i++) {
+          await click('swap');
+          await result('250 g');
+          assert(await el('#secondary').isHidden());
+          await click('swap');
+          assert.equal(await el('#amount').inputValue(), '250');
+        }
+        await fill('100');
+        await select('food', 'Custom');
         await el('#custom').fill('2');
         await result('50 ml');
         await visible('#result');
         await click('swap');
         await result('100 g');
+        assert.equal(await el('#chart-link').innerText(), 'Ml to grams conversion chart ↓');
+        assert.equal(await el('#caption-0').innerText(), 'Ml to grams conversion chart');
+        assert.equal(await el('tbody tr[aria-current] th').innerText(), '50');
+        assert.equal((await row(4))[1], '100');
+        await fill('50.001');
+        assert.equal(await el('tbody tr[aria-current]').count(), 0);
+        await click('reset');
+        assert.equal(await el('#chart-link').innerText(), 'Grams to ml conversion chart ↓');
+        assert.equal(await el('#food').inputValue(), 'Water');
+        assert(await el('#custom').isHidden());
       }
       if (id === 'ounce') {
         assert.equal((await row(4))[1], '141.75');

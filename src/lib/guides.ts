@@ -19,6 +19,8 @@ import {
   kelvinAtZeroC,
 } from './convert';
 
+import { chartTitle } from './jug';
+
 const weightText = (text: string) => text.replace(/(\d) (st|lb|kg|L|ml|g|oz|fl oz|K|°F|°C)\b/g, '$1\u00a0$2');
 const oilKg = kg(2, d['Olive oil']);
 
@@ -243,23 +245,26 @@ export const guides: Record<import('../config').Id, Guide> = {
     sections: [
       [
         'How to convert grams to ml',
-        'Density tells you how much each millilitre weighs. The lighter each millilitre is, the more room the same weight takes up in your jug.',
+        'If your recipe calls for 250 g of milk, divide 250 by 1.03. That gives you about 243 ml, just below the 250 ml mark on your measuring jug.',
       ],
       [
-        '100 g in ml by ingredient',
-        weightText('Your chosen ingredient comes first. Read across the 100 g row to compare the levels you’d see in a measuring jug.'),
+        chartTitle(false),
+        'Your chosen ingredient comes first. Read across each row to compare the same amount of different ingredients.',
         0,
       ],
     ],
-    formula: 'ml = grams ÷ density in g/ml',
+    formula: 'Millilitres = Grams ÷ Density (g/ml)',
     furtherReading: [
+      {
+        heading: "Grams vs ml – What's the difference?",
+        paragraphs: [
+          'Grams tell you how heavy an ingredient is. Millilitres tell you how much space it takes up. Imagine your recipe calls for 200 g of flour, but you only have a measuring jug. If you fill it to the 200 ml mark, you’ll have about 104 g of flour — roughly half of what you need.',
+          "A measuring jug works well for liquids like milk and oil. For flour, sugar and butter, kitchen scales are usually more reliable. If you're measuring flour with a jug, spoon it in loosely without pressing it down.",
+        ],
+      },
       {
         heading: 'Worked examples',
         topics: [
-          [
-            weightText('250 g of milk'),
-            weightText(`Divide 250 by ${milk} to get about ${fmt(ml(250, milk))} ml. That’s just below the 250 ml mark.`),
-          ],
           [
             weightText('50 g of olive oil'),
             weightText(`Divide 50 by ${oil} to get about ${fmt(ml(50, oil))} ml. That’s a little above the 50 ml mark.`),
@@ -268,13 +273,13 @@ export const guides: Record<import('../config').Id, Guide> = {
       },
       {
         heading: 'How to convert ml back to grams',
-        paragraphs: [weightText(`If your recipe gives milk in ml and you have scales, select Milk and tap Swap. For 150 ml, weigh out about ${fmt(ml(150, milk, true))} g.`)],
+        paragraphs: [weightText(`Multiply the volume in ml by the density in g/ml. For milk, select Milk and tap Swap. For 150 ml, weigh out about ${fmt(ml(150, milk, true))} g.`)],
       },
       {
         heading: 'Common mistakes',
         topics: [
-          ['Packing flour into the jug', 'Spoon the flour in loosely. Tapping the jug makes the flour settle, so the same weight sits lower.'],
-          ['Reading the wrong scale', 'If your jug has both ml and fl oz markings, use the ml side for these results.'],
+          ['Using the flour scale for sugar', 'A flour scale on a jug only works for flour. For sugar, choose the type in your recipe and use the ml markings.'],
+          ['Reading the wrong scale', 'Check whether the recipe gives ml or fl oz. A jug can show both scales side by side.'],
         ],
       },
     ],
@@ -300,7 +305,16 @@ export const guides: Record<import('../config').Id, Guide> = {
         `Yes, if you know its density. Multiply the volume in ml by the density in g/ml. For instance, 100 ml of olive oil weighs about ${fmt(ml(100, oil, true))} g at ${oil} g/ml.`,
       ],
     ],
-    sources: [fao],
+    sources: [
+      fao,
+      ['King Arthur Baking · Ingredient weight chart (old-fashioned or quick-cooking oats, 89 g per US cup)', 'https://www.kingarthurbaking.com/learn/ingredient-weight-chart'],
+      ['King Arthur Baking · Measuring dry and liquid ingredients', 'https://www.kingarthurbaking.com/blog/2025/07/28/dry-vs-liquid-measuring-cups'],
+      ['NIST · US measuring cup (PDF)', 'https://nvlpubs.nist.gov/nistpubs/hb/2012/NIST.HB.133-2013.pdf#page=167'],
+      ['Australian Women’s Weekly · Golden syrup weight', 'https://www.womensweeklyfood.com.au/foodie-facts/cup-grams-ingredient-weight-conversion-1315/'],
+      ['Australian Women’s Weekly · Cup sizes', 'https://www.womensweeklyfood.com.au/how-to/measurement-conversions-1313/'],
+      ['Anton Paar · Blended flower honey at 20 °C', 'https://wiki.anton-paar.com/ca-en/flower-honey-blended/'],
+      ['Neagu et al. · Deodorised sunflower oil at 20 °C (Table 2)', 'https://sciendo.com/2/v2/download/article/10.2478/auoc-2014-0013.pdf#page=2'],
+    ],
   },
   ounce: {
     sections: [

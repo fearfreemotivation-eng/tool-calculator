@@ -1,4 +1,5 @@
 ---
+import {foodGroups,quickFoods} from '../lib/jug';
 import type {Id} from '../config';
 import {defaults,calculate,labels,presets} from '../lib/calculator';
 import {densities,liquidDensities,volumes,fluid} from '../lib/convert';
@@ -19,8 +20,16 @@ const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom']
     </div>}
     {id==='jug' && <fieldset>
       <legend class="mb-1">Ingredient</legend>
-      <div class="preset-list">{foods.map(f=><button data-food={f} aria-pressed={f==='Water'}>{f}</button>)}</div>
+      <div class="preset-list">{Object.entries(quickFoods).map(([label,food])=><button data-food={food} aria-pressed={food==='Water'}>{label}</button>)}</div>
     </fieldset>}
+    {id==='jug' && <label>More ingredients
+      <select id="food">
+        {Object.entries(foodGroups).map(([label,items])=><optgroup label={label}>
+          {items.map(food=><option selected={food===s.food}>{food}</option>)}
+        </optgroup>)}
+        <option value="Custom">Custom density</option>
+      </select>
+    </label>}
     {id==='ounce' && <div class="control-pair">
       <label data-span="full">Ounce type<select id="mode"><option value="oz">Regular oz</option><option value="troy oz">Troy oz</option><option value="fluid">Fluid oz</option></select></label>
       <label hidden id="fluid">Measure<select disabled id="region">{Object.keys(fluid).map(u=><option>{u}</option>)}</select></label>
@@ -58,6 +67,11 @@ const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom']
   </div>
 </fieldset>
 <style>
+  [data-id="jug"] .preset-list > button { padding-inline: 0.375rem; flex-grow: 1; }
+  [data-id="jug"] :global(.answer) { overflow-wrap: anywhere; }
+  @container (width < 18rem) {
+    [data-id="jug"] .preset-list > button { flex-basis: 26%; }
+  }
   @container (15.875rem <= width < 20rem) {
     .liquid-selects { grid-template-columns: 43% 1fr; }
     .liquid-selects select {

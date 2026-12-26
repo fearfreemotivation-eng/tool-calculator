@@ -8,7 +8,7 @@ export function amountHelp({ id, reverse }: State) {
     case 'ounce':
       return 'You can type a fraction such as 2 1/2.';
     case 'jug':
-      return 'Choose the ingredient you’re measuring.';
+      return undefined;
     case 'heat':
       return reverse ? 'Enter a value of zero or more in K.' : 'Tap +/− for a negative reading.';
   }

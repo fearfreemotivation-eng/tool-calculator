@@ -78,13 +78,13 @@ const originalTools = {
     name: 'Grams to ml',
     keywords:
       'g gram millilitre millilitres milliliter milliliters flour milk water oil density',
-    title: 'Grams to ml Converter - g into ml by Ingredient',
+    title: 'Grams to ml Converter – Flour, Sugar, Milk & More',
     description:
-      'Convert g into ml for milk, water, olive oil or wheat flour. Compare equal weights in a measuring jug or enter a density to convert another ingredient.',
-    h1: 'Grams to ML Converter',
+      'Convert grams to ml in seconds. Choose your ingredient, enter the weight and get the right amount for your recipe.',
+    h1: 'Grams to ml Calculator',
     lead:
-      'Read the millilitre marks on your jug. If it also has a scale for flour, that scale only applies to flour.',
-    intro: 'Choose an ingredient to convert grams to millilitres.',
+      '100 g of water fills about 100 ml, while 100 g of flour takes up roughly 192 ml. The difference comes down to how dense each ingredient is.',
+    intro: 'See how many millilitres you need for your recipe.',
     initial: 100,
   },
   heat: {
