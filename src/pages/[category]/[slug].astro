@@ -24,7 +24,7 @@ const {id}=Astro.props;
 const modified=updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const related = id==='exam'?[]:[
+const related: ToolId[] = id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'?[]:[
   ...ids.filter(other => other !== id && tools[other].category === category),
   ...ids.filter(other => tools[other].category !== category && !['digital-storage','motoring','speed-pressure'].includes(category)),
 ].slice(0, 4);
@@ -87,7 +87,7 @@ const schema={'@context':'https://schema.org','@graph':[
       {sources.map(([label,href])=><div><a class="link" href={href}>{label} ↗</a></div>)}
       <p class="mt-4 text-sm text-muted">Last updated <time datetime={modified}>{new Date(modified).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
     </article>
-    {related.length>0&&<><h2>Related tools</h2><Tools list={related}/></>}
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
   </div>
 </Layout>
 <style>

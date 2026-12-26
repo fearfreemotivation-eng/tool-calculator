@@ -11,17 +11,10 @@ function run(id: keyof typeof forms, v: Values = {}, time = now) {
   return f.calculate({ ...initial(f), ...v }, time);
 }
 const cases = {
-  kilos: [
-    '8 st 0 lb|50.80',
-    '9 st 0 lb|57.15',
-    '10 st 0 lb|63.50',
-    '10 st 7 lb|66.68',
-    '11 st 0 lb|69.85',
-    '12 st 0 lb|76.20',
-    '14 st 0 lb|88.90',
-    '16 st 0 lb|101.60',
-    '20 st 0 lb|127.01',
-  ],
+  kilos: Array.from({ length: 25 }, (_, i) => i + 1).flatMap(st => {
+    const row = `${st} st 0 lb|${(st * 6.35029318).toFixed(2)}`;
+    return st === 10 ? [row, '10 st 7 lb|66.68'] : [row];
+  }),
   pints: [
     '½|0.284130625|0.2365882365',
     '1|0.56826125|0.473176473',
@@ -64,7 +57,15 @@ for (const id of Object.keys(cases) as (keyof typeof cases)[]) {
   );
 }
 it('stone comparison, zero, precision and carry', () => {
-  expect(run('kilos').detail).toBe('147 lb total · 10.5 st');
+  expect(run('kilos').detail).toBe('140 lb total · 10 st');
+  expect(run('kilos', { amount: '12', lb: ' ' }).main).toBe('76.2 kg');
+  expect(run('kilos', { lb: '14' })).toMatchObject({
+    main: '69.85 kg',
+    key: '11 st 0 lb',
+    detail: '10 st 14 lb = 11 st 0 lb · 154 lb total · 11 st',
+  });
+  expect(run('kilos', { lb: '27.999' }).detail).toContain('11 st 13.999 lb');
+  expect(run('kilos', { lb: '29.5' }).key).toBe('12 st 1.5 lb');
   expect(run('kilos', { mode: 'decimal', amount: '10.7' }).main).toBe(
     '67.95 kg',
   );
@@ -72,16 +73,15 @@ it('stone comparison, zero, precision and carry', () => {
   expect(
     run('kilos', { mode: 'kg', amount: String(13.99999 * 0.45359237) }).main,
   ).toBe('1 st 0 lb');
-  expect(run('kilos', { places: '4' }).main).toBe('66.6781 kg');
+  expect(run('kilos', { places: '4', lb: '7' }).main).toBe('66.6781 kg');
   expect(() => run('kilos', { amount: '10.5' })).toThrow(
-    'Use whole stones and less than 14 lb. For 10.5 st, choose Decimal stone.',
+    'Use whole stones. For 10.5 st, choose Decimal stone.',
   );
   for (const v of [
     { amount: '-1' },
     { amount: '.5' },
-    { lb: '14' },
     { lb: '-1' },
-    { lb: '' },
+    { lb: 'bad' },
   ] as Values[])
     expect(() => run('kilos', v)).toThrow();
 });

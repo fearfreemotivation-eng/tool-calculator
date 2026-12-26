@@ -29,7 +29,7 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
         {f.options?<select id={f.id} aria-describedby="error">{Object.entries(f.options).map(([key,text])=><option value={key} selected={key===f.value}>{text}</option>)}</select>
           :f.kind==='ingredient'?<><input type="search" id="ingredient" list="ingredient-list" autocomplete="off" value={f.value} aria-describedby="error"/><datalist id="ingredient-list">{Object.keys(ingredients).map(name=><option value={name}/>)}</datalist></>
           :f.kind==='date'||f.kind==='time'?<input id={f.id} type={f.kind} value={f.value} autocomplete="off" aria-describedby="amount-help error"/>
-          :<span class="number"><input id={f.id} value={f.value} autocomplete="off" inputmode={f.kind==='numeric'?'numeric':f.kind==='fraction'?'text':'decimal'} aria-describedby="amount-help error"/></span>}
+          :<span class="number"><input id={f.id} value={f.value} placeholder={f.placeholder} autocomplete="off" inputmode={f.kind==='numeric'?'numeric':f.kind==='fraction'?'text':'decimal'} aria-describedby="amount-help error"/></span>}
       </label>)}
       {id==='freezing'&&i===1&&<button id="negative" class="action icon" aria-label="Change freezer sign">+/−</button>}
       {id==='patio'&&i===2&&<button id="negative" hidden class="action icon" aria-label="Change fall sign">+/−</button>}

@@ -60,6 +60,12 @@ it('converts 1,000 lb to 71 st 6 lb', () => {
   );
 });
 
+it('allows blank pounds and carries extra stones in reverse', () => {
+  const stone = { ...defaults('stone'), reverse: true, raw: '10' };
+  expect(calculate({ ...stone, extra: '' }).main).toBe('140 lb');
+  expect(calculate({ ...stone, extra: '29' }).detail).toContain('10 st 29 lb = 12 st 1 lb');
+});
+
 it('validates commas in reverse pounds and custom density', () => {
   const stone = { ...defaults('stone'), reverse: true, raw: '0' };
   const liquid = { ...defaults('liquid'), food: 'Custom' };

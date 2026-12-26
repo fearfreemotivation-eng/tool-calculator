@@ -29,7 +29,7 @@ const expected = {
   mpg:'14.1602 km/L',exam:'00:22:30',knots:'57.539 mph',terabytes:'1 TB',hebrew:'19 Adar II 5787',
   gramCups:'1 cup',mlCups:'0.32 cups',birthYear:'2008 or 2009',patio:'50 mm',freezing:'72 min',
   bytes:'1 MB',megabytes:'1,000,000 B',fluidOz:'28.41 UK ml',pounds:'0.440925 lb',linear:'10 ft',
-  kilos:'66.68 kg', pints:'0.568 L',birthday:'01/07/2027',power:'1150 W',until:'1 day left',
+  kilos:'63.5 kg', pints:'0.568 L',birthday:'01/07/2027',power:'1150 W',until:'1 day left',
   weight: '11 st 0.32 lb',
   height: '5 ft 10.08 in',
   angle: 'π/18 rad',
@@ -228,14 +228,14 @@ try {
       await visible('#result');
       const dated=['birthday','until'].includes(id);
       const fresh=id in batch6||id in batch5||id in batch4||['kilos','pints','birthday','power','until'].includes(id);
+      assert.equal(title, tools[id].title);
+      assert.equal(desc, tools[id].description);
+      assert.equal(await el('h1').innerText(), tools[id].h1);
       if(fresh){
-        assert.equal(title,tools[id].title)
-        assert.equal(desc,tools[id].description)
-        assert.equal(await el('h1').innerText(),tools[id].h1)
         assert.deepEqual(await page.evaluate(html=>{
           const doc=new DOMParser().parseFromString(html,'text/html')
           return [doc.querySelectorAll('details p').length,doc.querySelectorAll('tbody tr').length]
-        },await res.text()),[toolFaqCount,batch6[id]??batch5[id]??batch4[id]??(id==='kilos'?9:6)])
+        },await res.text()),[toolFaqCount,batch6[id]??batch5[id]??batch4[id]??(id==='kilos'?26:6)])
 
       }
       await result(expected[id]);
@@ -263,6 +263,7 @@ try {
           .join(' ')
           .replace(/\s+/g, ' '),
       );
+      assert.doesNotMatch(guide, /0\.2 kg to lb|\bltr (?:to )?kg\b/i);
       for (const answer of guideChecks[id])
         assert.match(guide, answer, url + ' ' + answer);
       assert.equal(
@@ -308,7 +309,7 @@ try {
         assert(!copy.includes(excluded), url + ' ' + excluded);
       assert.equal(copy.match(/common mistakes/g)?.length ?? 0, 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
-      const peers = id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
+      const peers = id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
       assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
       assert.doesNotMatch(copy, /what this converter does|how to use it/);
@@ -328,7 +329,7 @@ try {
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
           ...Object.fromEntries(Object.entries({...batch4,...batch5,...batch6}).map(([id,n])=>[id,[n]])),
-          kilos:[9],pints:[6],birthday:[6],power:[6],until:[6],
+          kilos:[26],pints:[6],birthday:[6],power:[6],until:[6],
           weight: [7],
           height: [7],
           angle: [9],
@@ -485,9 +486,16 @@ try {
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
         }
         if(id==='kilos'){
+          assert.equal(await el('#lb').inputValue(),'')
+          assert.equal(await el('#lb').getAttribute('placeholder'),'0')
+          assert.equal(await el('#caption-0').innerText(),'Stone to kg chart')
+          await fill('12');await result('76.2 kg')
+          await fill('10');await el('#lb').fill('7')
           await click('swap');await result('10 st 7 lb')
-          await click('swap');await el('#lb').fill('14');assert(await el('#copy').isDisabled())
-          await result('Use whole stones and less than 14 lb. For 10.5 st, choose Decimal stone.')
+          await click('swap');await el('#lb').fill('14');await result('69.85 kg')
+          assert.match((await el('#detail').innerText()).replaceAll('\u00a0',' '),/10 st 14 lb = 11 st 0 lb/)
+          await fill('10.5')
+          await result('Use whole stones. For 10.5 st, choose Decimal stone.')
           await select('mode','decimal');await fill('10.7');await result('67.95 kg')
         }
         if(id==='pints'){
@@ -555,6 +563,11 @@ try {
           await fill('13.999');
           await result('1 st 0 lb');
           await select('mode', 'st');
+          await fill('10');
+          await el('#extra').fill('');
+          await result('63.5 kg');
+          await el('#extra').fill('14');
+          await result('69.85 kg');
           await fill('7');
           await el('#extra').fill('2');
           await result('45.36 kg');
@@ -608,6 +621,9 @@ try {
       await click('swap');
       if (id === 'stone') {
         assert.equal(await el('#extra').inputValue(), '2');
+        await el('#extra').fill('');
+        await el('#extra').blur();
+        await result('98 lb');
         await el('#extra').fill('3');
         await result('101 lb');
         assert.equal(await el('tbody tr[aria-current]').count(), 0);

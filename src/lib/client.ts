@@ -1,5 +1,5 @@
 import './tableOverflow';
-import { parse, fmt, splitStone, lbPerStone } from './convert';
+import { parse, parsePounds, fmt, splitStone, lbPerStone } from './convert';
 import { amountHelp, quantities, spaced, suffix, swapLabel } from './display';
 import {
   defaults,
@@ -224,7 +224,7 @@ function commit() {
   if (id === 'stone' && state.reverse) {
     const { st, rest } = splitStone(calculate(state).value);
     if (
-      parse(state.extra) >= lbPerStone ||
+      parsePounds(state.extra) >= lbPerStone ||
       !Number.isInteger(parse(state.raw)) ||
       Number(fmt(rest)) === lbPerStone
     ) {

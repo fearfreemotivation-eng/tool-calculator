@@ -13,6 +13,7 @@ export type Field = {
   id: string;
   label: string;
   value: string;
+  placeholder?: string;
   options?: Values;
   kind?: 'date' | 'numeric' | 'time' | 'fraction' | 'ingredient' | 'tabs';
   when?: Values;

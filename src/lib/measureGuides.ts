@@ -56,7 +56,7 @@ export const measureGuides: Record<MeasureId, Guide> = {
         topics: [
           [
             'Mixing stone and pounds in one box',
-            'Choose Stones and pounds and enter each number in its own field, with 0 in pounds for an exact stone.',
+            'Choose Stones and pounds and enter each number in its own field, leaving pounds blank for whole stones.',
           ],
         ],
       },
@@ -80,7 +80,7 @@ export const measureGuides: Record<MeasureId, Guide> = {
       ],
       [
         'How do I convert stone and pounds back to kg?',
-        `Select Stones and pounds and fill in both boxes. For ${mixedWeight(pounds(7, 2))}, enter 7 and 2 separately. Use whole stones and less than 14 lb, entering zero pounds for an exact stone reading.`,
+        `Select Stones and pounds. For ${mixedWeight(pounds(7, 2))}, enter 7 and 2 separately. Leave pounds blank for whole stones. Every 14 lb adds another stone.`,
       ],
     ],
     sources: [nist],

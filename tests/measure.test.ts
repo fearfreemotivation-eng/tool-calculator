@@ -31,6 +31,11 @@ it.each([
   expect(run('weight', raw, { mode: 'lb' }).main).toBe(expected);
 });
 it('separate stone and pounds, rounding and negatives', () => {
+  expect(run('weight', '10', { mode: 'st', extra: '' }).main).toBe('63.5 kg');
+  expect(run('weight', '10', { mode: 'st', extra: '14' })).toMatchObject({
+    main: '69.85 kg',
+    detail: '10 st 14 lb = 11 st 0 lb · 154 lb total · 11 st',
+  });
   expect(run('weight', '7', { mode: 'st', extra: '2' }).main).toBe('45.36 kg');
   expect(run('weight', '70', { places: 3 }).main).toBe('11 st 0.324 lb');
   expect(run('weight', '13.5', { mode: 'lb', places: 0 }).main).toBe(

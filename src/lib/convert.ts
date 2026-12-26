@@ -61,13 +61,20 @@ export function splitStone(lb: number) {
   const rest = lb % lbPerStone;
   return { st, rest };
 }
-export function mixed(lb: number) {
+export function mixed(lb: number, places = 2) {
   const { st, rest } = splitStone(lb);
-  const rounded = Number(fmt(rest));
+  const rounded = Number(fmt(rest, places));
   return rounded === lbPerStone
     ? st + 1 + ' st 0 lb'
     : st + ' st ' + rounded + ' lb';
 }
+export const parsePounds = (raw: string) => parse(raw.trim() || '0');
+
+export function carryNote(st: number, lb: number, total: number) {
+  if (lb < lbPerStone) return '';
+  return `${st} st ${lb} lb = ${mixed(total, 12)} · `;
+}
+
 export const pounds = (st: number, lb: number) =>
   check(check(st) * lbPerStone + check(lb));
 export function scale(n: number, factor: number, reverse = false) {

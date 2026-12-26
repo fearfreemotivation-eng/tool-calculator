@@ -1,4 +1,4 @@
-import { kgPerLb, kgPerStone, lbPerStone, parse, pounds } from './convert';
+import { carryNote, kgPerLb, kgPerStone, lbPerStone, parse, parsePounds, pounds } from './convert';
 import { decimal, parts } from './measure';
 import { mixedWeight } from './weight';
 import { places, weightsAct, type ToolForm } from './toolForm';
@@ -21,25 +21,17 @@ export const kilos: ToolForm = {
     ],
     [
       { id: 'amount', label: 'Stone (st)', value: '10' },
-      { id: 'lb', label: 'Pounds (lb)', value: '7', when: { mode: 'mixed' } },
+      { id: 'lb', label: 'Pounds (lb)', value: '', placeholder: '0', when: { mode: 'mixed' } },
     ],
   ],
-  helper: 'Use whole stones with less than 14 lb, or choose decimal stone.',
+  helper: 'Enter whole stones or choose Decimal stone. Leave pounds blank for 0 lb.',
   calculate({ mode, amount, lb, places }) {
     const n = parse(amount),
-      rest = mode === 'mixed' ? parse(lb) : 0,
+      rest = mode === 'mixed' ? parsePounds(lb) : 0,
       d = +places;
-    if (
-      n < 0 ||
-      rest < 0 ||
-      rest >= lbPerStone ||
-      (mode === 'mixed' && !Number.isInteger(n))
-    )
-      throw Error(
-        mode === 'mixed'
-          ? 'Use whole stones and less than 14 lb. For 10.5 st, choose Decimal stone.'
-          : 'Enter a non-negative weight with whole stones and 0 to under 14 lb in mixed mode.',
-      );
+    if (n < 0 || rest < 0) throw Error('Enter a weight of zero or more.');
+    if (mode === 'mixed' && !Number.isInteger(n))
+      throw Error('Use whole stones. For 10.5 st, choose Decimal stone.');
     const reverse = mode === 'kg';
     const total = reverse ? n / kgPerLb : pounds(n, rest);
     const [whole, left] = parts(total, lbPerStone, 12);
@@ -48,6 +40,7 @@ export const kilos: ToolForm = {
         ? mixedWeight(total, d)
         : decimal(total * kgPerLb, d) + ' kg',
       detail:
+        carryNote(n, rest, total) +
         decimal(total, d) +
         ' lb total · ' +
         decimal(total / lbPerStone, d) +
@@ -67,10 +60,10 @@ export const kilos: ToolForm = {
   },
   table: {
     headers: ['Stone and pounds', 'Kilograms (kg)'],
-    rows: [8, 9, 10, 10.5, 11, 12, 14, 16, 20].map((n) => [
-      mixedWeight(n * lbPerStone, 0),
-      kg(n),
-    ]),
+    rows: Array.from({ length: 25 }, (_, i) => i + 1).flatMap((n) => {
+      const row = [mixedWeight(n * lbPerStone, 0), kg(n)];
+      return n === 10 ? [row, ['10 st 7 lb', mixed]] : [row];
+    }),
   },
   guide: {
     formula: 'kg = (14 × st + lb) × ' + kgPerLb,
@@ -81,7 +74,7 @@ export const kilos: ToolForm = {
           decimal(kgPerStone, 8) +
           ' kg. Count the pounds in the whole stones first, then add the pounds on the dial.',
       ],
-      ['Common UK weights', 'Kilograms are rounded to two decimal places.', 0],
+      ['Stone to kg chart', 'Kilograms are rounded to two decimal places.', 0],
     ],
     furtherReading: [
       {
@@ -138,11 +131,11 @@ export const kilos: ToolForm = {
       ],
       [
         'What if I have 14 pounds or more?',
-        'Carry each complete group of 14 lb into the stones box. Mixed entries need whole stones and fewer than 14 extra pounds. To go back from kg, select Kilograms and read the two parts separately.',
+        'Enter the pounds as they are. The calculator adds one stone for every 14 lb and shows the remaining pounds. Leave the box blank for 0 lb.',
       ],
       [
-        'Is it better to weigh yourself in kg or stone?',
-        'Either is fine. Kilograms and stone measure the same thing. If you keep a record, using the same unit each time makes it easier to compare readings.',
+        'How many kg is 12 stone?',
+        `12 stone is about ${kg(12)} kg, rounded to two decimal places.`,
       ],
     ],
     sources: [weightsAct],

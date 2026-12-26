@@ -39,7 +39,7 @@ const originalTools = {
       'Use this lbs to stones converter to split pounds into stone and lb. See decimal stone and kilograms alongside the result or convert back to pounds.',
     h1: 'Pounds (lbs) to Stone Converter',
     lead:
-      'When converting lbs to stones, keep any leftover pounds separate. For example, 130 pounds in stone works out to 9 st 4 lb.',
+      'Read the two parts separately. For example, 130 lb is 9 st 4 lb, with 4 lb left over after counting the nine whole stones.',
     intro: 'Convert pounds to stone and pounds, decimal stone or kilograms.',
     initial: 100,
   },
@@ -54,8 +54,8 @@ const originalTools = {
       'Use the ltr to kg converter for water, milk or olive oil. Enter a custom density for another liquid or work backwards from kilograms to litres.',
     h1: 'Litres to KG Converter',
     lead:
-      'For an ltr to kg conversion, check the label for a density in kg/L. If it gives grams per millilitre, you can use the same number.',
-    intro: 'The weight of a litre depends on the liquid.',
+      'Check the label for the density in kg/L. If it gives grams per millilitre, enter the same number.',
+    intro: 'Choose a liquid and enter the volume in litres to estimate its weight in kg.',
     initial: 1,
   },
   ounce: {
@@ -68,8 +68,8 @@ const originalTools = {
       'Find out how many grams are in an oz, convert 5 or 28 ounces to grams and compare regular and troy ounces. For fluid ounces, choose an ingredient and UK or US units.',
     h1: 'Ounces to Grams Converter',
     lead:
-      'How many grams are in an oz of silver? A troy ounce weighs about 31.10 g, compared with 28.35 g for a regular ounce. To convert 5 ounces to grams for a recipe, choose Regular oz.',
-    intro: 'The weight in grams depends on the ounce type.',
+      'Choose regular ounces for recipes and troy ounces for precious metals such as silver. A regular ounce weighs about 28.35 g and a troy ounce about 31.10 g.',
+    intro: 'Convert regular or troy ounces to grams, or choose an ingredient for fluid ounces.',
     initial: 1,
   },
   jug: {
@@ -83,8 +83,8 @@ const originalTools = {
       'Convert g into ml for milk, water, olive oil or wheat flour. Compare equal weights in a measuring jug or enter a density to convert another ingredient.',
     h1: 'Grams to ML Converter',
     lead:
-      'When you turn g into ml, check whether the jug has separate scales for flour and liquids. Read the result against the millilitre marks.',
-    intro: 'The volume depends on the ingredient.',
+      'Read the millilitre marks on your jug. If it also has a scale for flour, that scale only applies to flour.',
+    intro: 'Choose an ingredient to convert grams to millilitres.',
     initial: 100,
   },
   heat: {
@@ -97,7 +97,7 @@ const originalTools = {
       'Convert Fahrenheit to kelvin and see the temperature in Celsius too. Check 0 °F, water’s freezing and boiling points and absolute zero in the table.',
     h1: 'Fahrenheit to Kelvin Converter',
     lead:
-      'Converting 1 °F to kelvin gives about 255.93 K. A rise of 1 °F is much smaller, just over half a kelvin. The starting point matters when you convert a temperature reading.',
+      'Enter the temperature shown on your thermometer. A reading of 1 °F is about 255.93 K, while a rise of 1 °F is a change of just over half a kelvin.',
     intro: 'Convert Fahrenheit to kelvin, with Celsius shown alongside.',
     initial: 0,
   },

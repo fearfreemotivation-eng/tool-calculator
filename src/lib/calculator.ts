@@ -1,6 +1,8 @@
 import { type Id, tools } from '../config';
 import {
+  carryNote,
   parse,
+  parsePounds,
   fmt,
   splitStone,
   mixed,
@@ -69,11 +71,12 @@ export function calculate(s: State) {
   const { id, reverse: r, mode, region, volume } = s;
   const n = parse(s.raw, id === 'ounce');
   if (id === 'stone') {
-    const lb = r ? pounds(n, parse(s.extra)) : n;
+    const extra = r ? parsePounds(s.extra) : 0;
+    const lb = r ? pounds(n, extra) : n;
     const { st, rest } = splitStone(lb);
     return {
       main: r ? fmt(lb) + ' lb' : mixed(lb),
-      detail: fmt(lb / lbPerStone, 4) + ' st · ' + fmt(lb * kgPerLb) + ' kg',
+      detail: carryNote(n, extra, lb) + fmt(lb / lbPerStone, 4) + ' st · ' + fmt(lb * kgPerLb) + ' kg',
       value: r ? lb : st,
       extra: r ? 0 : rest,
     };

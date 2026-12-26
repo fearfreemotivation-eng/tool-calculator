@@ -1,6 +1,6 @@
 ---
 import {tools,path, type ToolId} from '../config';
-interface Props { list: ToolId[] }
+interface Props { list: ToolId[], labels?: Partial<Record<ToolId,string>> }
 const icons = {
  mpg:'M4 28h19M7 28V4h13v24M7 14h13M20 17h3v6a3 3 0 0 0 6 0V11l-5-5M25 8v5h4',
  exam:'M9 6h14M16 6V2M16 12v7l5 3M26 6l-3 3M27 18a11 11 0 1 1-22 0 11 11 0 1 1 22 0',
@@ -36,7 +36,7 @@ const icons = {
 <ul class="cards">
   {Astro.props.list.map(id=><li data-search={[tools[id].name, tools[id].keywords,tools[id].category].join(' ').toLowerCase()} ><a class="tile" href={path(id)}>
     <svg  viewBox="0 0 32 32" stroke="currentColor" stroke-width="3.2" fill="none" aria-hidden="true"><path d={icons[id]}/></svg>
-    <span >{tools[id].name}</span>
+    <span >{Astro.props.labels?.[id] ?? tools[id].name}</span>
     <span aria-hidden="true" class="ml-auto">→</span>
   </a></li>)}
 </ul>

@@ -5,12 +5,12 @@ export const newTools = {
     title: 'Stones to Kilograms Conversion – Calculator & Chart',
     h1: 'Stone to kg Calculator',
     lead:
-      'For a stones to kilograms conversion from a bathroom scale, look at the small marks between the stone numbers. Each full pound counts as one fourteenth of a stone.',
+      'Read the whole stones first, then count the pounds above that mark on your scales. If the display shows a single number such as 10.5 st, choose Decimal stone.',
     description:
       'Convert stone to kg instantly with our free calculator. Enter your weight in stones and pounds or decimal stone to get your result in kilograms.',
     name: 'Stones to kg',
     keywords: 'stone kilograms lb st kilos pounds',
-    intro: 'Enter your weight in stone and pounds or decimal stone to see your result in kilograms.',
+    intro: 'Enter your weight in stone and pounds to see it in kilograms. You can also use decimal stone.',
   },
   pints: {
     category: 'kitchen-cooking',
@@ -18,7 +18,7 @@ export const newTools = {
     title: 'Pints to Litres Converter - UK and US Liquid Pints',
     h1: 'Pints to Litres Converter',
     lead:
-      'For a pints to litres conversion, check where the recipe was published. An American recipe may spell the result “liters”, but the size of a litre stays the same.',
+      'Check where the recipe was published. A UK pint holds about 568 ml, compared with about 473 ml for a US liquid pint.',
     description:
       'Convert pints to litres for a UK milk bottle or a US recipe. See litres and millilitres together, compare pint sizes and check the exact conversion factors.',
     name: 'Pints to litres',
@@ -31,7 +31,7 @@ export const newTools = {
     title: 'Calculate Half Birthdays - Half Birthday Calculator',
     h1: 'Half Birthday Calculator',
     lead:
-      'To calculate half birthdays for several people, use each person’s birthday as the starting point. Even two birthdays a day apart can share a half birthday when February is short.',
+      'Enter a date of birth to see which day falls six calendar months later. Two birthdays a day apart can share a half birthday when February is short.',
     description:
       'Calculate half birthdays by moving six calendar months from a date of birth. Find the next one in UK time and see what happens when a month ends early.',
     name: 'Half birthday calculator',
@@ -44,7 +44,7 @@ export const newTools = {
     title: 'Amperes to Watts Calculator - DC and AC Power',
     h1: 'Amps to Watts Calculator',
     lead:
-      'To express one ampere in watts, you need the voltage. On DC, one amp at 12 V gives 12 W, while the same current at 24 V gives 24 W.',
+      'Choose the type of supply and enter the voltage. On DC, one amp at 12 V gives 12 W, while the same current at 24 V gives 24 W.',
     description:
       'Convert amperes to watts with the voltage and current. Choose DC, single-phase AC or balanced three-phase AC and include the power factor where needed.',
     name: 'Amps to watts',
@@ -57,7 +57,7 @@ export const newTools = {
     title: 'How Many Days Until? UK Date and Countdown Calculator',
     h1: 'How Many Days Until Calculator',
     lead:
-      'To check how many days until Christmas, choose 25 December. For the days until New Year, choose 1 January at midnight.',
+      'Choose 25 December for Christmas Day or 1 January for New Year’s Day. Set the time to midnight to count down to the start of the day.',
     description:
       'How many days until Christmas or New Year? Choose a UK date and time to see calendar days and a live countdown that accounts for the clocks changing.',
     name: 'Days until',
@@ -70,7 +70,7 @@ export const newTools = {
     title: 'Bytes to MB Converter - Megabytes and Mebibytes',
     h1: 'Bytes to Megabytes Converter',
     lead:
-      'When you convert bytes to MB, use the file’s size in bytes. The “size on disk” figure can include empty space at the end of the last block.',
+      'Enter the file size in bytes. The “size on disk” figure can include empty space at the end of the last block.',
     description:
       'Convert bytes to MB and MiB to compare a file with an upload limit. See how many bytes make a megabyte and why the two readings can differ.',
     name: 'Bytes to MB',
@@ -83,7 +83,7 @@ export const newTools = {
     title: 'Megabytes to Bytes - MB and MiB File Size Converter',
     h1: 'Megabytes to Bytes Converter',
     lead:
-      'To convert megabytes to bytes for a file limit, keep the original label beside the number. One megabyte in bytes is exactly 1,000,000 B.',
+      'Match the unit to the file size shown on your device. One megabyte (MB) is exactly 1,000,000 bytes.',
     description:
       'Convert megabytes to bytes for an upload limit or file setting. Compare MB with MiB and copy the byte count as digits without thousands separators.',
     name: 'MB to bytes',
@@ -96,7 +96,7 @@ export const newTools = {
     title: 'Fluid Ounces to ml Converter - UK and US fl oz',
     h1: 'Ounces (oz) to ML Converter',
     lead:
-      'With the ounces to ml converter, look for “fl oz” on the container first. To convert 120 fl oz to ml, check whether the jug uses UK or US markings.',
+      'Look for “fl oz” on the container and check whether the markings are UK or US. A US fluid ounce holds slightly more than a UK fluid ounce.',
     description:
       'Use the fluid ounces to ml converter to compare UK and US measures. Check a 120 fl oz container in millilitres and see how volume differs from weight.',
     name: 'Ounces to ml',
@@ -109,10 +109,10 @@ export const newTools = {
     title: '0.2 kg to lb - Kilograms to Pounds Converter',
     h1: 'KG to Pounds (lbs) Converter',
     lead:
-      'To convert 0.2 kg to lb, enter 0.2 even if the packet gives the weight as 200 g.',
+      'Enter the weight in kilograms. If a packet lists grams, divide by 1,000 first. For a 200 g packet, enter 0.2.',
     description:
       'Convert 0.2 kg to lb or enter any weight in kilos. See the answer in pounds, ounces and stone, with a conversion formula and a table of common weights.',
-    name: 'Kg to lb',
+    name: 'kg to lb',
     keywords: 'kilograms kilos pound pounds lbs stone ounces 0.2 kg',
     intro: 'Convert kilograms to pounds, ounces and stone.',
   },
@@ -122,7 +122,7 @@ export const newTools = {
     title: 'How to Figure Out Linear Feet - Free Online Calculator',
     h1: 'Linear Feet Calculator',
     lead:
-      'Here’s how to figure out linear feet for a room with a doorway. Sketch each wall and mark the width of the gap before you measure the skirting.',
+      'Sketch each wall and mark any doorways. Subtract the width of each gap from the length of skirting you need.',
     description:
       'See how to figure out linear feet of skirting, trim or fencing. Add runs, deduct openings and allow for waste to estimate the number of boards to buy.',
     name: 'Linear feet calculator',
@@ -135,12 +135,12 @@ export const newTools = {
     title: 'Grams to Cups Calculator - US and Metric Recipe Cups',
     h1: 'Grams to Cups Converter',
     lead:
-      'The grams to cups calculator uses a separate cup weight for each ingredient. To convert g to cups for a mix, weigh the ingredients separately before combining them.',
+      'Weigh each ingredient separately and choose the cup size used in your recipe. For example, 100 g of plain flour takes up more space than 100 g of granulated sugar.',
     description:
       'Use the grams to cups calculator to measure a recipe ingredient in US or metric cups. Check the weight per cup or work backwards from cups to grams.',
     name: 'Grams to cups',
     keywords: 'g gram cup flour butter sugar ingredients recipe baking',
-    intro: 'Measure a recipe ingredient in cups or grams.',
+    intro: 'Convert grams to US or metric cups for your chosen ingredient.',
   },
   mlCups: {
     category: 'kitchen-cooking',
@@ -148,7 +148,7 @@ export const newTools = {
     title: 'Millilitres to Cups - US and Metric Cup Converter',
     h1: 'Millilitres (ml) to Cups Converter',
     lead:
-      'To change millilitres to cups, look for the capacity stamped on the handle. Converting 80 ml to cups gives 0.32 of a metric cup, just under a third.',
+      'Check the capacity stamped on your measuring cup. In a 250 ml metric cup, 80 ml fills just under a third of the cup.',
     description:
       'Convert millilitres to cups for a recipe or US nutrition label. Compare 80 ml in cups across three cup sizes and check how close it is to a third of a cup.',
     name: 'ml to cups',
@@ -161,7 +161,7 @@ export const newTools = {
     title: 'What Year Would You Be Born to Be 18? Birth Year Calculator',
     h1: 'What Year Was I Born Calculator',
     lead:
-      'What year would you be born to be 18 today? Someone who turned 18 yesterday and someone who turns 19 tomorrow can have different birth years.',
+      'Enter your age and check whether your birthday has passed this year. Two people aged 18 today can have different birth years.',
     description:
       'What year would you be born to be 18 today? Enter an age and check both possible birth years, or use your birthday to narrow the answer to one year.',
     name: 'What year was I born?',
@@ -174,7 +174,7 @@ export const newTools = {
     title: 'Patio Pitch Calculator - Slope, Fall and Edge Levels',
     h1: 'Patio Slope Calculator',
     lead:
-      'Before you use the patio pitch calculator, measure the horizontal distance in the direction water will travel. On a paved patio or a concrete slab, that may be the shorter side.',
+      'Measure the horizontal distance in the direction the water will flow. On a patio or concrete slab, this may be the shorter side.',
     description:
       'Use the patio pitch calculator to find the drop across a patio, the level at the low edge and the slope as a percentage or angle. Check a 1 in 60 fall.',
     name: 'Patio pitch calculator',
@@ -188,7 +188,7 @@ export const newTools = {
     title: 'How Long Does Water Take to Freeze? Ice Tray Calculator',
     h1: 'Water Freezing Time Calculator',
     lead:
-      'To estimate how long it takes water to freeze, the calculator works with one ice cube at a time. If 12 equal compartments hold 240 ml altogether, enter 20 ml per cavity.',
+      'Enter the amount of water in one compartment of the tray. If 12 equal compartments hold 240 ml altogether, enter 20 ml per cavity.',
     description:
       'How long does it take for water to freeze in an ice tray? Estimate the time from the water volume, starting temperature and freezer setting.',
     name: 'Water freezing time',
@@ -201,7 +201,7 @@ export const newTools = {
     title: 'MPG to KML Converter - UK and US Miles per Gallon',
     h1: 'MPG to KM/L Converter',
     lead:
-      'On a fuel log, “MPG to KML” means changing miles per gallon to kilometres per litre. Some listings write the same unit as kmpl or km/L.',
+      'Check whether the mileage figure uses UK or US gallons. A UK gallon holds more fuel, so the same car has a higher UK mpg figure.',
     description:
       'Use the MPG to KML converter to compare UK and US fuel economy in km/L. See litres per 100 km alongside the result and check which gallon to use.',
     name: 'MPG to km/L',
@@ -215,7 +215,7 @@ export const newTools = {
     title: 'Extra Time Calculator for Exams - UK Finish Time',
     h1: 'Extra Time Calculator for Exams',
     lead:
-      'For a 25% allowance, enter the original paper length in the extra time calculator. If the timetable already includes the allowance, check the standard duration first.',
+      'Enter the standard length of the paper and select your allowance. If the timetable already includes extra time, check the original duration first.',
     description:
       'Use this extra time calculator for exams to add an approved allowance such as 25%. Check extra minutes, total writing time and the UK finish time.',
     name: 'Exam extra time calculator',
@@ -229,12 +229,12 @@ export const newTools = {
     title: 'Knots to MPH Converter - Knots to Miles per Hour',
     h1: 'Knots to MPH Converter',
     lead:
-      'For a conversion from knots to miles per hour, look for kn or kts on the forecast. To convert 50 kts to mph, enter 50 in the knots field.',
+      'Look for kn or kts on the forecast. Both mean knots, so for a wind speed of 50 kts, enter 50.',
     description:
       'Check the conversion from knots to miles per hour for wind or travel speeds. Compare 50 kts to mph, km/h and metres per second in the results.',
     name: 'Knots to mph',
     keywords: 'knot kn kts miles per hour mph wind speed km/h',
-    intro: 'Check a wind or travel speed in miles per hour.',
+    intro: 'Convert a wind or travel speed from knots to miles per hour.',
   },
   terabytes: {
     category: 'digital-storage',
@@ -242,13 +242,13 @@ export const newTools = {
     title: 'Gigabytes in Terabytes - GB to TB Storage Converter',
     h1: 'Gigabytes to Terabytes Converter',
     lead:
-      'To check whether several backups fit on one drive, add the gigabytes first. Expressing the total gigabytes in terabytes avoids rounding each file separately.',
+      'Add up the sizes of your backups in gigabytes before converting the total. This avoids rounding each file separately.',
     description:
       'Check gigabytes in terabytes for a drive or backup. Convert GB to terabytes, compare GiB with TiB and see how to handle smaller amounts of storage.',
     name: 'GB to TB',
     keywords:
       'gigabytes terabytes gigabyte terabyte gib tib binary storage gig',
-    intro: '1 TB = 1,000 GB.',
+    intro: 'Convert gigabytes to terabytes to check how much storage you need.',
   },
   hebrew: {
     category: 'date-time',
@@ -256,7 +256,7 @@ export const newTools = {
     title: 'Convert Hebrew Calendar Dates - Jewish Calendar Converter',
     h1: 'Hebrew Calendar Converter',
     lead:
-      'To convert Hebrew calendar dates for an evening event, check which civil date the invitation gives. A Friday evening and the following Saturday morning can share a Hebrew date.',
+      'Check the civil date and whether the event starts after sunset. A Friday evening and the following Saturday morning can share a Hebrew date.',
     description:
       'Convert Hebrew calendar dates to Gregorian dates or look up a UK date in the Jewish calendar. Check the Hebrew year and choose before or after sunset.',
     name: 'Hebrew calendar converter',
