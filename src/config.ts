@@ -49,13 +49,13 @@ const originalTools = {
     name: 'Litres to kg',
     keywords:
       'l litre liter liters kilogram kilograms milk water oil pint pints gallon gallons uk density',
-    title: 'Ltr to kg Converter - Litres to Kilograms by Liquid',
+    title: 'Litres to Kilograms – Instant Calculator for Liquids',
     description:
-      'Use the ltr to kg converter for water, milk or olive oil. Enter a custom density for another liquid or work backwards from kilograms to litres.',
-    h1: 'Litres to KG Converter',
+      'Convert litres to kg instantly with our free calculator. Choose water, milk or olive oil, or enter a custom density to find out how much your liquid weighs.',
+    h1: 'Litres to Kilograms Converter',
     lead:
-      'Check the label for the density in kg/L. If it gives grams per millilitre, enter the same number.',
-    intro: 'Choose a liquid and enter the volume in litres to estimate its weight in kg.',
+      'A litre of water weighs about 1 kg, but a litre of milk weighs around 1.03 kg and a litre of olive oil weighs about 0.92 kg. The difference comes down to density.',
+    intro: 'Find out how much your liquid weighs in kilograms. Simply select a liquid and enter the volume.',
     initial: 1,
   },
   ounce: {

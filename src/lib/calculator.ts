@@ -14,6 +14,7 @@ import {
   grams,
   temperature,
   densities,
+  liquidDensities,
   volumes,
   fluid,
   ounces,
@@ -38,10 +39,11 @@ export function defaults(id: Id) {
 }
 export type State = ReturnType<typeof defaults>;
 export function density(s: State) {
+  const options: Record<string, number> = s.id === 'liquid' ? liquidDensities : densities;
   const d =
     s.food === 'Custom'
       ? parse(s.custom)
-      : densities[s.food as keyof typeof densities];
+      : options[s.food];
   if (!(d > 0)) throw Error('Enter a positive density.');
   return d;
 }
@@ -67,6 +69,17 @@ export function labels(s: State) {
   }[s.id];
   return s.reverse ? output : input;
 }
+function liquidResult(value: number, volume: State['volume']) {
+  return fmt(value, volume === 'L' ? 4 : 2);
+}
+
+function massUnit(n: number, places: number) {
+  if (!Number.isFinite(n)) throw Error('Try a smaller number.');
+  return n.toLocaleString('en-GB', n < 1
+    ? { maximumSignificantDigits: 4 }
+    : { maximumFractionDigits: places });
+}
+
 export function calculate(s: State) {
   const { id, reverse: r, mode, region, volume } = s;
   const n = parse(s.raw, id === 'ounce');
@@ -110,9 +123,18 @@ export function calculate(s: State) {
         : r
           ? unit
           : 'g';
+  if (id === 'liquid') {
+    const secondary = r ? '' : [
+      massUnit(value * 1000, 2) + ' g',
+      massUnit(value / kgPerLb, 3) + ' lb',
+      massUnit(value / 0.028349523125, 2) + ' oz',
+    ].join(' · ');
+    const detail = (s.food === 'Custom' ? 'Custom density ' : s.food + ' · Approx. density ') + d + ' kg/L';
+    return { main: liquidResult(value, volume) + ' ' + suffix, secondary, detail, value };
+  }
   const detail = isMass
     ? '1 ' + unit + ' = ' + ounces[mode] + ' g'
-    : 'Approximate density · ' + d + (id === 'liquid' ? ' kg/L' : ' g/ml');
+    : 'Approximate density · ' + d + ' g/ml';
   return { main: fmt(value) + ' ' + suffix, detail, value };
 }
 // Keep generated input values at round-trip precision. Only the visible
@@ -188,7 +210,7 @@ export function tables(s: State) {
           ],
           liquid ? [0.5, 1, 2, 5, 10] : [50, 100, 200, 250],
           (n) =>
-            factors.map((d) => fmt(liquid ? kg(n, d, s.volume) : ml(n, d))),
+            factors.map((d) => liquid ? liquidResult(kg(n, d, s.volume), s.volume) : fmt(ml(n, d))),
         ),
       ];
     }

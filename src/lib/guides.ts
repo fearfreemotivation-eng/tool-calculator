@@ -174,7 +174,7 @@ export const guides: Record<import('../config').Id, Guide> = {
     sections: [
       [
         'How to convert litres to kilograms',
-        weightText(`Density tells you how much one litre weighs. A litre of water weighs about ${kg(1, d.Water)} kg. For milk it’s about ${kg(1, milk)} kg and for olive oil about ${fmt(kg(1, oil), 3)} kg.`),
+        'If one litre of milk weighs 1.03 kg, then 5 litres weigh 5 × 1.03 = 5.15 kg.',
       ],
       [
         'Litres to kg by liquid',
@@ -182,7 +182,7 @@ export const guides: Record<import('../config').Id, Guide> = {
         0,
       ],
     ],
-    formula: 'kg = L × density in kg/L',
+    formula: 'Kilograms = Litres × Density (kg/L)',
     furtherReading: [
       {
         heading: 'Worked examples',
@@ -231,7 +231,13 @@ export const guides: Record<import('../config').Id, Guide> = {
         `Divide kilograms by density in kg/L. For example, 2.06 kg of milk takes up about 2 L at ${milk} kg/L. Choose Milk and press Swap to try another weight.`,
       ],
     ],
-    sources: [nist, fao],
+    sources: [
+      nist,
+      fao,
+      ['UK Government · Standard petrol and automotive diesel at 15 °C (Table 1)', 'https://assets.publishing.service.gov.uk/media/68aec69e9e1cebdd2c96a1cf/standard-temperature-accounting-guidance-2025.pdf#page=10'],
+      ['Anton Paar · Blended flower honey at 20 °C', 'https://wiki.anton-paar.com/ca-en/flower-honey-blended/'],
+      ['Neagu et al. · Deodorised sunflower oil at 20 °C (Table 2)', 'https://sciendo.com/2/v2/download/article/10.2478/auoc-2014-0013.pdf#page=2'],
+    ],
   },
   jug: {
     sections: [

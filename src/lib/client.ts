@@ -97,6 +97,8 @@ function update(refresh = false, editing = false) {
   }
   const result = get('result');
   result.replaceChildren();
+  const secondary = get('secondary');
+  if (secondary) secondary.hidden = true;
   let n = NaN;
   try {
     const out = calculate(state);
@@ -109,6 +111,10 @@ function update(refresh = false, editing = false) {
       if (i) result.append(' ');
       result.append(group);
     });
+    if (secondary) {
+      secondary.textContent = spaced(out.secondary ?? '');
+      secondary.hidden = !out.secondary;
+    }
     get('detail').textContent = spaced(out.detail);
     field('copy').disabled = false;
     timer = window.setTimeout(
@@ -116,6 +122,7 @@ function update(refresh = false, editing = false) {
         (get('announcement').textContent = [
           labels(state),
           out.main,
+          ...(out.secondary ? [out.secondary] : []),
           out.detail,
         ].join(', ')),
       300,

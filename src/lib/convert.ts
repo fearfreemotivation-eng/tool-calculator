@@ -4,6 +4,16 @@ export const densities = {
   'Olive oil': 0.918,
   'Wheat flour': 0.521,
 };
+export const liquidDensities = {
+  Water: densities.Water,
+  Milk: densities.Milk,
+  'Olive oil': densities['Olive oil'],
+  Petrol: 0.7301,
+  Diesel: 0.8359,
+  Honey: 1.4198,
+  'Vegetable oil': 0.927,
+  'Sunflower oil': 0.9184,
+};
 export const volumes = { L: 1, 'UK pint': 0.56826125, 'UK gallon': 4.54609 };
 export const ounces = { oz: 28.349523125, 'troy oz': 31.1034768 };
 export const fluid = { 'UK fl oz': 28.4130625, 'US fl oz': 29.5735295625 };

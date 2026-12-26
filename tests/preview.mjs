@@ -89,7 +89,7 @@ try {
     ],
     liquid: [
       /litre of water weighs about 1 kg/i,
-      /kg = L × density/i,
+      /Kilograms = Litres × Density \(kg\/L\)/,
       /four-pint UK bottle.*2\.34 kg/i,
       /1\.836 kg.*2 L/i,
       /litre of milk.*1\.03 kg/i,
@@ -309,7 +309,7 @@ try {
         assert(!copy.includes(excluded), url + ' ' + excluded);
       assert.equal(copy.match(/common mistakes/g)?.length ?? 0, 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
-      const peers = id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
+      const peers = id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
       assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
       assert.doesNotMatch(copy, /what this converter does|how to use it/);
@@ -661,6 +661,34 @@ try {
           .locator('th,td')
           .allTextContents();
       if (id === 'liquid') {
+        assert.deepEqual(await el('#food option').allTextContents(), [
+          'Water', 'Milk', 'Olive oil', 'Petrol', 'Diesel', 'Honey',
+          'Vegetable oil', 'Sunflower oil', 'Custom density',
+        ]);
+        await select('food', 'Milk');
+        await fill('5');
+        await result('5.15 kg');
+        const secondary = el('#secondary');
+        assert.equal((await secondary.innerText()).replace(/\s+/g, ' '), '5,150 g · 11.354 lb · 181.66 oz');
+        await click('copy');
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '5.15 kg');
+        for (let i = 0; i < 3; i++) {
+          await click('swap');
+          await result('5 L');
+          assert(await secondary.isHidden());
+          await click('swap');
+          await result('5.15 kg');
+          assert(await secondary.isVisible());
+        }
+        for (const food of ['Petrol', 'Diesel', 'Honey', 'Vegetable oil', 'Sunflower oil']) {
+          await select('food', food);
+          const headings = await el('thead th').allTextContents();
+          assert.deepEqual(headings, ['L', food + ' (kg)', 'Water (kg)', 'Milk (kg)', 'Olive oil (kg)']);
+          await result((await row(3))[1] + ' kg');
+        }
+        await click('reset');
+        assert.equal(await el('#food').inputValue(), 'Water');
+        await result('1 kg');
         await select('food', 'Milk');
         await fill('2');
         await result('2.06 kg');
@@ -675,7 +703,10 @@ try {
         assert.equal((await row(2))[1], '3');
         await el('#custom').fill('0');
         assert(await el('table').isHidden());
+        assert(await secondary.isHidden());
         await select('food', 'Milk');
+        await result('2.06 kg');
+        assert(await secondary.isVisible());
         await select('volume', 'UK pint');
         await fill('4');
         await result('2.34 kg');
