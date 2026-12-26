@@ -10,7 +10,7 @@ export const newTools = {
       'Convert stone to kg instantly with our free calculator. Enter your weight in stones and pounds or decimal stone to get your result in kilograms.',
     name: 'Stones to kg',
     keywords: 'stone kilograms lb st kilos pounds',
-    intro: 'Enter your weight in stone and pounds to see it in kilograms. You can also use decimal stone.',
+    intro: 'Get your weight in kilograms instantly by entering stone and pounds or decimal stone.',
   },
   pints: {
     category: 'kitchen-cooking',
