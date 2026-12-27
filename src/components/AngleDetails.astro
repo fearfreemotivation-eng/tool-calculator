@@ -1,0 +1,39 @@
+<div id="angle-details" class="mt-4">
+  <details>
+    <summary>Show angle</summary>
+    <figure id="angle-figure" hidden>
+      <svg viewBox="0 0 260 220" role="img" aria-labelledby="angle-description">
+        <circle cx="130" cy="110" r="92" class="orbit"/>
+        <path d="M130 110H242" class="start"/>
+        <path id="angle-arc" class="accent" stroke-width="5"/>
+        <path id="angle-arrow" class="solid"/>
+        <line id="end-ray" x1="130" y1="110" class="accent" stroke-width="3"/>
+        <circle id="angle-tip" r="5" class="solid"/>
+        <circle cx="130" cy="110" r="4" class="centre"/>
+        <text x="242" y="132" text-anchor="end">0°</text>
+      </svg>
+      <figcaption>
+        <strong id="angle-description"></strong>
+        <p class="text-meta text-muted">Start at 0°. The solid ray marks the end.</p>
+      </figcaption>
+    </figure>
+  </details>
+  <details>
+    <summary>Show calculation</summary>
+    <div id="angle-steps"></div>
+  </details>
+</div>
+<style>
+  details {border-bottom:1px solid var(--color-line);overflow-wrap:anywhere}
+  summary {color:var(--color-brand)}
+  figure,#angle-steps {padding-bottom:1rem}
+  figure {text-align:center}
+  svg {width:min(100%,18rem);height:auto;margin:auto;display:block;stroke:var(--color-ink);fill:none}
+  .orbit {stroke:var(--color-control);stroke-width:1}
+  .start {stroke-dasharray:5 4;stroke-width:2}
+  .accent {stroke:var(--color-brand)}
+  .solid {stroke:none;fill:var(--color-brand)}
+  text,.centre {fill:var(--color-ink);stroke:none}
+  text {font-size:14px}
+  #angle-steps :global(strong) {display:block;margin-top:.75rem}
+</style>

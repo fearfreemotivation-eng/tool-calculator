@@ -1,14 +1,14 @@
 import { measureTools, type MeasureId } from '../measureTools';
 import type { Entry } from './measure';
 import { weight, weightTable } from './weight';
-import { height, heightTable } from './height';
+import { height, heightChart } from './height';
 import { angle, angleTable } from './angle';
 import { area, areaTable } from './area';
 
 export const read = { weight, height, angle, area };
 export const reference = {
   weight: weightTable('kg', measureTools.weight.initial),
-  height: heightTable,
+  height: heightChart('cm', 170),
   angle: angleTable,
   area: areaTable,
 };
@@ -36,7 +36,7 @@ export function initialEntry(id: MeasureId): Entry {
   };
 }
 export function rowKey(id: MeasureId, row: string[]) {
-  return id === 'height' ? row[1] : row[0].replace('°', '');
+  return id === 'height' ? row[0] : row[0].replace('°', '');
 }
 export function fields(id: MeasureId, mode: string) {
   switch (mode) {
@@ -47,7 +47,7 @@ export function fields(id: MeasureId, mode: string) {
         'Enter the pounds left over after counting whole stones.',
       ];
     case 'pair':
-      return ['Feet (ft)', 'Inches (in)', 'Enter fewer than 12 inches.'];
+      return ['Feet (ft)', 'Inches (optional)', 'Leave inches blank for whole feet.'];
     case 'rectangle':
       return ['Length', 'Width', 'Select a unit for each side.'];
     case 'circle':

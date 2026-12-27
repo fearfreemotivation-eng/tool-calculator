@@ -70,8 +70,10 @@ it('height notation, rounding and unit choices', () => {
   expect(run('height', '178').main).toBe('5 ft 10.08 in');
   expect(run('height', '1.78', { mode: 'm' }).detail).toContain('70.08 in');
   expect(run('height', '71.999', { mode: 'in' }).main).toBe('6 ft 0 in');
-  for (const extra of ['12', '-1', '', 'bad'])
+  for (const extra of ['-1', 'bad','Infinity','1,2','1.2.3'])
     expect(() => run('height', '5', { mode: 'pair', extra })).toThrow();
+  for (const [extra,cm] of [['','152.4'],['12','182.88'],['13','185.42'],['24.5','214.63']])
+    expect(run('height','5',{mode:'pair',extra}).main).toBe(cm+' cm');
   expect(() => run('height', '0')).toThrow();
 });
 it.each([
@@ -117,7 +119,7 @@ it.each([
 it('tile, round top, triangle and quantities', () => {
   const tile = run('area', '600', { unit: 'mm', second: 'mm', extra: '300' });
   expect(tile.main).toBe('279 in²');
-  expect(tile.detail).toContain('1800 cm²');
+  expect(tile.detail).toContain('1,800 cm²');
   expect(run('area', '12', { mode: 'circle', extra: '' }).main).toBe(
     '113.1 in²',
   );
@@ -133,7 +135,7 @@ it('tile, round top, triangle and quantities', () => {
     run('area', '1', { unit: 'yd', extra: '30.48', second: 'cm' }).main,
   ).toBe('432 in²');
   expect(
-    run('area', '1', { unit: 'm', extra: '1', second: 'm' }).detail,
+    read.area({ ...initialEntry('area'), raw: '1', unit: 'm', extra: '1', second: 'm' }).more,
   ).toContain('1 m²');
   for (const bad of ['0', '-1', '', 'bad']) {
     for (const key of ['raw', 'extra', 'quantity'])

@@ -1,6 +1,7 @@
 import { today, stamp, isoDate, ukDate, dayMs } from './calendar';
 import type { ToolForm } from './toolForm';
-const yearText = (n: number) => String(n).padStart(4, '0');
+import {completed,ageText,yearText,yearOf,longDate,plural} from './civil';
+export {completed};
 function boundary(year: number, ref: string) {
   const date = yearText(year) + ref.slice(4);
   // 29 February in a non-leap birth year ends at the 28th.
@@ -8,16 +9,6 @@ function boundary(year: number, ref: string) {
     new Date(date + 'T00:00Z').getUTCMonth() !== 1
     ? yearText(year) + '-02-28'
     : date;
-}
-export function completed(birth: string, ref: string) {
-  stamp(birth);
-  stamp(ref);
-  if (birth > ref) throw Error('Enter a birth date up to today.');
-  return (
-    Number(ref.slice(0, 4)) -
-    Number(birth.slice(0, 4)) -
-    Number(birth.slice(5) > ref.slice(5))
-  );
 }
 export function range(age: number, ref: string) {
   stamp(ref);
@@ -36,49 +27,52 @@ export function range(age: number, ref: string) {
     due: start.slice(0, 4) === end.slice(0, 4) ? '' : yearText(passed - 1),
   };
 }
-export function yearTable(ref: string) {
-  return {
-    headers: ['Age', 'Birthday passed', 'Still due'],
-    rows: [16, 17, 18, 19, 20, 21].map((age) => {
-      const r = range(age, ref);
-      return [String(age), r.passed, r.due || 'None'];
-    }),
-  };
+export function yearTable(ref:string,start=10,turn=false){
+ const headers=turn?['Age turned','Birth year']:['Age','Birthday passed','Still due'];
+ const rows=Array.from({length:start===90?11:10},(_,i)=>{
+ const age=start+i;
+ const r=age<yearOf(ref)?range(age,ref):undefined;
+ return [String(age),r?.passed??'—',...(turn?[]:[r?.due||'None'])];
+ });
+ return {headers,rows};
 }
-const current = today(Date.now()),
-  fixture = '2026-12-21',
-  example = range(18, fixture);
+const current=today(Date.now());
 export const birthYear: ToolForm = {
   rows: [
     [
       {
         id: 'mode',
-        label: 'Age to check',
+        label: 'Calculate using',
         value: 'age',
         options: { age: 'Current age', turn: 'Turning this year' },
         when: { direction: 'forward' },
       },
       {
         id: 'had',
-        label: 'Birthday had?',
+        label: 'Had your birthday this year?',
         value: 'maybe',
         options: { maybe: 'Not sure', yes: 'Yes', no: 'No' },
         when: { mode: 'age', direction: 'forward' },
       },
     ],
-    [{ id: 'amount', label: 'Age in years', kind: 'numeric', value: '18' }],
+    [{ id: 'amount', label: 'Your age', kind: 'numeric', value: '18' }],
   ],
   helper: 'Count a birthday today as Yes. Dates use London time.',
-  calculate({ amount, mode, had, direction }, now) {
-    const ref = today(now);
+  presets:Object.fromEntries([16,17,18,19,21,25].map(a=>[a,String(a)])),
+  calculate({ amount, mode, had, direction,asOf }, now) {
+    const ref=asOf||today(now);
+    stamp(ref);
+    const reference='As of '+longDate(ref)+(asOf?'':' · London time');
     if (direction === 'reverse') {
       const match = /^(\d\d)\/?(\d\d)\/?(\d{4})$/.exec(amount);
       if (!match) throw Error('Enter a birth date as DD/MM/YYYY.');
       const birth = match[3] + '-' + match[2] + '-' + match[1];
       const age = completed(birth, ref);
       return {
-        main: age + (age === 1 ? ' year' : ' years'),
-        detail: 'Completed age on ' + ukDate(ref),
+        main:plural(age,'year')+' old',
+        detail:ageText(birth,ref),
+        key:String(age),reference,born:birth.slice(0,4),
+        copy:plural(age,'year')+' old · '+ageText(birth,ref)+' · '+reference,
         swap: {
           amount: String(age),
           mode: 'age',

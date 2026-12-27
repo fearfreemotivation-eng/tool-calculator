@@ -1,31 +1,24 @@
 import { stamp, days, today, isoDate, ukDate, dayMs } from './calendar';
 import type { ToolForm } from './toolForm';
-const pad = (n: number) => String(n).padStart(2, '0');
-function anniversary(year: number, month: number, day: number) {
-  const start = new Date(0);
-  start.setUTCFullYear(year, month + 5, 1);
-  const end = new Date(start);
-  end.setUTCMonth(end.getUTCMonth() + 1, 0);
-  start.setUTCDate(Math.min(day, end.getUTCDate()));
-  return isoDate(+start);
-}
+import {addMonths,annual,birthInput,longDate,weekday,plural,yearOf} from './civil';
+const anniversary=(y:number,m:number,d:number)=>addMonths(y,m,d,6);
 export function half(date: string) {
   stamp(date);
   const [y, m, d] = date.split('-').map(Number);
   return anniversary(y, m, d);
 }
-export function calendarFile(date: string, now: number) {
+export function calendarFile(date: string, now: number, kind:'Birthday'|'Half birthday'='Half birthday') {
   const compact = (s: string) => s.replace(/[-:]/g, '');
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//ProperSums//Half birthday//EN',
+    'PRODID:-//ProperSums//'+kind+'//EN',
     'BEGIN:VEVENT',
-    'UID:' + crypto.randomUUID() + '@propersums.co.uk',
+    'UID:' + kind.toLowerCase().replace(' ','-')+'-'+compact(date) + '@propersums.co.uk',
     'DTSTAMP:' + compact(new Date(now).toISOString().split('.')[0]) + 'Z',
     'DTSTART;VALUE=DATE:' + compact(date),
     'DTEND;VALUE=DATE:' + compact(isoDate(stamp(date) + dayMs)),
-    'SUMMARY:Half birthday',
+    'SUMMARY:'+kind,
     'END:VEVENT',
     'END:VCALENDAR',
     '',
@@ -48,41 +41,33 @@ export const birthday: ToolForm = {
     ],
   ],
   helper: 'Add your birth year to see your first half birthday.',
-  calculate({ amount, month, year }, now) {
-    const current = today(now);
-    if (
-      !/^\d{1,2}$/.test(amount) ||
-      !/^\d{1,2}$/.test(month) ||
-      (year && !/^\d{4}$/.test(year))
-    )
-      throw Error('Use DD/MM and, if given, a four-digit year.');
-    const birth = (year || '2000') + '-' + pad(+month) + '-' + pad(+amount);
-    stamp(birth);
-    if (year && birth > current) throw Error('Enter a birth date up to today.');
-    const first = year ? half(birth) : '';
-    // Keep the original day even when the previous occurrence was clamped.
-    let y = Number(current.slice(0, 4)) - 1;
-    let next = anniversary(y, +month, +amount);
-    while (next < current || next < first)
-      next = anniversary(++y, +month, +amount);
-    const remaining = days(current, next);
-    const weekday = new Date(stamp(next)).toLocaleDateString('en-GB', {
-      timeZone: 'UTC',
-      weekday: 'long',
+  calculate(values,now){
+    const current=today(now);
+    const {birth,suffix}=birthInput(values,current);
+    const first=birth?half(birth):'';
+    const occurrence=(y:number)=>anniversary(y,+values.month,+values.amount);
+    let cycle=yearOf(current);
+    if(annual(cycle,suffix)>current)cycle--;
+    const start=annual(cycle,suffix),middle=occurrence(cycle),end=annual(cycle+1,suffix);
+    const origin=middle<current?cycle+1:cycle;
+    const next=occurrence(origin),remaining=days(current,next);
+    const age=origin-yearOf(birth);
+    const ageLine=birth?(remaining?"You'll be ":"You're ")+(age?age+'½ years':'6 months')+' old.':'';
+    const upcoming=[origin,origin+1,origin+2].map(y=>{
+      const date=occurrence(y),whole=y-yearOf(birth);
+      return [longDate(date),weekday(date),...(birth?[whole?whole+'½':'6 months']:[])];
     });
+    const cycleRows=[['Birthday',start],[middle<current?'Half birthday (past)':'Half birthday',middle],['Next birthday',end]];
+    const same=cycleRows.find(row=>row[1]===current);
+    if(same)same[0]+=' · Today';
+    else cycleRows.push(['Today',current]);
+    cycleRows.sort((a,b)=>a[1].localeCompare(b[1]));
     return {
-      main: ukDate(next),
-      detail:
-        weekday +
-        ' · ' +
-        remaining +
-        (remaining === 1 ? ' day' : ' days') +
-        ' left' +
-        (!remaining ? ' (today)' : '') +
-        ' · London time' +
-        (first ? ' · First half birthday ' + ukDate(first) : ''),
-      event: next,
-      key: year ? ukDate(birth) : undefined,
+      main:longDate(next),detail:weekday(next),
+      countdown:remaining?plural(remaining,'day')+' to go':'🎉 Happy Half Birthday!\nYour half birthday is today.',
+      note:['London time',ageLine,first&&first!==next?'First half birthday · '+longDate(first):''].filter(Boolean).join('\n'),
+      upcoming,cycle:cycleRows,event:next,key:birth?ukDate(birth):undefined,
+      copy:weekday(next)+', '+longDate(next)
     };
   },
   table: {
@@ -90,12 +75,9 @@ export const birthday: ToolForm = {
     rows: samples.map((date) => [ukDate(date), ukDate(half(date))]),
   },
   guide: {
-    formula: 'Half birthday = birthday + 6 calendar months',
-    sections: [
-      [
-        'Finding the right day',
-        'Move ahead six months. Use the smaller of your birth day number and the last day of that month. A 29 February birthday always gives 29 August.',
-      ],
+    formula:'',
+    sections:[
+      ['When is my half birthday?', ''],
       [
         'Birthdays across the year',
         'Dates use day/month/year. The countdown uses the date in London.',
@@ -125,7 +107,7 @@ export const birthday: ToolForm = {
         topics: [
           [
             'Adding a fixed number of days',
-            'Half of 365 days is 182.5 days. Half of 366 is 183 days. The months you count through can be different lengths, so either shortcut can miss the date.',
+            'Count from the original birthday each year. For example, a 29 February birthday always gives 29 August.',
           ],
         ],
       },

@@ -8,6 +8,16 @@ export type Answer = {
   swap?: Values;
   event?: string;
   repeated?: boolean;
+  countdown?: string;
+  timer?: string;
+  range?: string;
+  upcoming?: string[][];
+  cycle?: string[][];
+  milestones?: string[][];
+  special?: string[];
+  note?: string;
+  reference?: string;
+  born?: string;
 };
 export type Field = {
   id: string;

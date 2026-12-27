@@ -7,6 +7,10 @@ import {forms} from '../../lib/forms';
 import {newTools,type NewId} from '../../newTools';
 const isNew=(key:ToolId):key is NewId=>key in newTools;
 import Measure from '../../components/Measure.astro';
+import AreaGuide from '../../components/AreaGuide.astro';
+import HeightGuide from '../../components/HeightGuide.astro';
+import HeightExample from '../../components/HeightExample.astro';
+import {heightRanges} from '../../lib/height';
 import {measureGuides} from '../../lib/measureGuides';
 import {measureTools,type MeasureId} from '../../measureTools';
 import {reference,read,initialEntry,rowKey} from '../../lib/readings';
@@ -24,11 +28,11 @@ export function getStaticPaths(){
 }
 interface Props { id:ToolId }
 const {id}=Astro.props;
-const modified=['stone','heat','ounce','weight','pounds'].includes(id)?'2026-12-27':id==='jug'?'2026-12-26':updated;
+const modified=['stone','heat','ounce','weight','pounds','area','height','angle'].includes(id)?'2026-12-27':id==='jug'?'2026-12-26':updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
 const massChart=id==='weight'||id==='pounds';
-const related: ToolId[] = id==='weight'?['pounds','kilos','stone']:
+const related: ToolId[] = id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
   id==='pounds'?['weight','stone','kilos','ounce']:
   id==='ounce'?['jug','gramCups','fluidOz','pounds']:
   id==='stone'?['weight','kilos','pounds']:id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
@@ -57,7 +61,7 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
-    <a class="link text-meta mt-2" id={massChart||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'?sections[1][0]:'View reference table'} ↓</a>
+    <a class="link text-meta mt-2" id={massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'?sections[1][0]:'View reference table'} ↓</a>
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section id={index===0?chartId:undefined} tabindex={massChart&&index===0?-1:undefined}>
@@ -81,6 +85,27 @@ const schema={'@context':'https://schema.org','@graph':[
           <p><strong>Your room temperature of 68°F is equal to 293.15 K.</strong></p>
           <p>The shorter formula in the FAQ gives the same result as these three steps.</p>
         </> : body && <p id={id==='stone' && index===0?'chart-help':undefined}>{body}</p>}
+        {id==='angle' && position===0 && <>
+          <p>Now measure that same distance along the curved edge of the circle. The angle formed at the centre is <strong>one radian</strong>, which is about <strong>57.3°</strong>.</p>
+          <p class="mt-2">Degrees and radians are simply two different ways of measuring the same angle.</p>
+          <h3 class="mt-4 mb-1" id="formula" tabindex="-1">How to convert degrees to radians</h3>
+          <p>Imagine turning halfway around. In degrees, you've turned <strong>180°</strong>. In radians, you've turned <strong>π radians</strong>.</p>
+          <p class="mt-2">Since both measurements describe the same turn, you can convert any angle in degrees by multiplying it by π and dividing by 180.</p>
+          <p class="mt-2">Formula</p>
+          <p><strong>Radians = Degrees × π ÷ 180</strong></p>
+          <h3 class="mt-4 mb-1">How many radians are in 10 degrees?</h3>
+          <p>To convert 10 degrees into radians, multiply 10 by π and divide by 180.</p>
+          <p class="mt-2"><strong>10 × π ÷ 180 = π/18</strong></p>
+          <p class="mt-2">As a decimal, that's approximately <strong>0.174533 radians</strong>.</p>
+        </>}
+        {id==='area' && position===0 && <AreaGuide/>}
+        {id==='height' && position===0 && <HeightGuide/>}
+        {id==='height' && index===0 && <label class="block mt-3 max-w-full w-64">
+          <span id="height-range-label">Centimetre range</span>
+          <select id="height-range" aria-controls="height-table" disabled>
+            {heightRanges('cm').map(({start,label,min,max})=><option value={start} selected={tools.height.initial>=min&&tools.height.initial<max}>{label}</option>)}
+          </select>
+        </label>}
         {id==='liquid' && position===0 && <p class="mt-2">A density in g/ml has the same number in kg/L. To find the volume from a weight in grams, convert <a class="link" href={path('jug')}>grams to ml</a>.</p>}
         {id==='jug' && index===0 && <p class="mt-2">If your recipe uses cups, try our <a class="link" href={path('gramCups')}>grams to cups converter</a>.</p>}
         {id==="pounds" && index===0 && <div class="flex flex-wrap gap-x-4">
@@ -96,13 +121,14 @@ const schema={'@context':'https://schema.org','@graph':[
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
           <p class="text-meta"></p>
-          <table id={id==='weight'?'weight-table':undefined} aria-labelledby={'caption-'+index} data-columns={grids[index].headers.length}>
-            <caption class="sr-only" aria-labelledby={'caption-'+index}></caption>
+          <table id={id==='angle'?'angle-table':id==='weight'?'weight-table':id==='area'?'area-table':id==='height'?'height-table':undefined} aria-labelledby={'caption-'+index} data-columns={grids[index].headers.length}>
+            {id==='angle'?<caption class="text-meta text-muted text-left p-3">Decimal radians rounded to six decimal places.</caption>:id==='area'?<caption class="text-meta text-muted text-left p-3">Area for one piece. All measurements are in inches.</caption>:<caption class="sr-only" aria-labelledby={'caption-'+index}></caption>}
             <thead><tr>{grids[index].headers.map(h=><th scope="col">{h}</th>)}</tr></thead>
             <tbody>{grids[index].rows.map(([n,...cells])=><tr aria-current={(isMeasure(id)?rowKey(id,[n,...cells]):id==='gramCups'?n+'|'+cells[0]:String(n))===key && index===0 ? "true":undefined}><th scope="row" data-value={id==='heat'?n:undefined}>{id==='heat'?temperatureText(String(n)):n}</th>{cells.map(c=><td>{id==='heat'?temperatureText(String(c)):c}</td>)}</tr>)}</tbody>
           </table>
         </div>}
       </section>)}
+      {id==='height' && <HeightExample/>}
       {id==='weight' && <section>
         <h2>How do you read stone and pounds?</h2>
         <p>Imagine your bathroom scales show 70 kg. When you convert that weight, you get approximately <strong>11 st 0.32 lb</strong>.</p>
@@ -147,6 +173,15 @@ const schema={'@context':'https://schema.org','@graph':[
       {sources.map(([label,href])=><div><a class="link" href={href}>{label} ↗</a></div>)}
       <p class="mt-4 text-sm text-muted">Last updated <time datetime={modified}>{new Date(modified).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
     </article>
+    {id==='angle' && <nav aria-label="Useful links" id="angle-links">
+      <h2>Useful links</h2>
+      <ul>
+        <li><a class="link" href="#formula">Degrees to radians formula</a></li>
+        <li><a class="link" href="#caption-0" id="angle-chart-link">{sections[1][0]}</a></li>
+        <li><a class="link" href={path('patio')}>Patio Slope Calculator</a></li>
+        <li><a class="link" href={'/'+category+'/'}>Maths &amp; Geometry hub</a></li>
+      </ul>
+    </nav>}
     {id==='heat' && <nav aria-label="Useful links">
       <h2>Useful links</h2>
       <ul>
@@ -156,11 +191,24 @@ const schema={'@context':'https://schema.org','@graph':[
         <li><a class="link" href="/temperature/">Temperature converters</a></li>
       </ul>
     </nav>}
-    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
     {id==='stone' && <a class="link mt-2" href="/weight-mass/">All weight and mass converters</a>}
+    {id==='area' && <a class="link mt-2" href={'/'+category+'/'}>Maths &amp; Geometry Hub</a>}
+    {id==='height' && <nav aria-label="More height links" class="flex flex-wrap gap-x-4 mt-2">
+      <a class="link" href="#caption-0">Height Conversion Chart</a>
+      <a class="link" href={'/'+category+'/'}>Length &amp; Height hub</a>
+    </nav>}
   </div>
 </Layout>
 <style>
+  #angle-table { min-inline-size: 0; }
+  #angle-table :is(th,td) { padding-inline: .375rem; }
+  #angle-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  [data-tool="height"] #height-table {min-inline-size:0}
+  [data-tool="height"] #height-table tr > :first-child {inline-size:33%}
+  [data-tool="height"] #height-table :is(th,td) {padding-inline:.25rem}
+  [data-tool="area"] #area-table {min-inline-size:0}
+  [data-tool="area"] #area-table tr > :first-child {inline-size:40%}
   [data-tool="stone"] .reference-frame table { min-inline-size: 0; }
   [data-tool="stone"] .reference-frame :is(th,td) { padding-inline: .375rem; }
   [data-tool="stone"] table[data-columns="3"] tr > :first-child { inline-size: 25%; }

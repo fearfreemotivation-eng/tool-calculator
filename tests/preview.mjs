@@ -252,7 +252,7 @@ try {
           )),
       );
       assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
-      const questions = await el('details summary').allTextContents();
+      const questions = await el(id==='area'||id==='height'||id==='angle'?'article details summary':'details summary').allTextContents();
       assert.equal(questions.length, toolFaqCount, id);
       assert.equal(new Set(questions).size, questions.length);
       const guide = await el(
@@ -268,7 +268,7 @@ try {
         assert.match(guide, answer, url + ' ' + answer);
       assert.equal(
         await el('time').innerText(),
-        new Date(['stone','heat','ounce','weight','pounds'].includes(id)?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
+        new Date(['stone','heat','ounce','weight','pounds','area','height','angle'].includes(id)?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
           dateStyle: 'long',
           timeZone: 'UTC',
         }),
@@ -309,7 +309,7 @@ try {
         assert(!copy.includes(excluded), url + ' ' + excluded);
       assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone' ? 0 : 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
-      const peers = id==='weight'?['pounds','kilos','stone'].map(path):
+      const peers = id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
         id==='pounds'?['weight','stone','kilos','ounce'].map(path):id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
         id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
@@ -339,8 +339,8 @@ try {
           ...Object.fromEntries(Object.entries({...batch4,...batch5,...batch6}).map(([id,n])=>[id,[n]])),
           kilos:[26],pints:[6],birthday:[6],power:[6],until:[6],
           weight: [10],
-          height: [7],
-          angle: [9],
+          height: [10, 2],
+          angle: [20],
           area: [7],
           liquid: [5],
           ounce: [8, 3],
@@ -569,7 +569,7 @@ try {
         continue
       }
       if (['weight', 'height', 'angle', 'area'].includes(id)) {
-        assert.equal(await el('tbody tr').count(), id === 'weight' ? 10 : id === 'angle' ? 9 : 7);
+        assert.equal(await el('tbody tr').count(), id === 'height' ? 12 : id === 'weight' ? 10 : id === 'angle' ? 20 : 7);
         if (id !== 'area') {
           await click('swap');
           await result(swapped[id]);
@@ -614,16 +614,137 @@ try {
           await result('45.36 kg');
         }
         if (id === 'height') {
+          assert.equal(await el('#height-range').inputValue(),'170');
+          assert.equal(await el('#height-table tr[aria-current] th').innerText(),'178');
+          assert.equal(await el('#secondary').innerText(),'Approximately 5′10″');
+          await select('height-range','140');
+          assert.equal(await el('#amount').inputValue(),'178');
+          assert.equal(await el('#height-table tr[aria-current]').count(),0);
+          await click('reset');
+          for(let i=0;i<3;i++){
+            await click('swap');
+            assert.equal(await el('#extra').inputValue(),'10.08');
+            await result('178 cm');
+            assert.equal(await el('#height-table tr[aria-current]').count(),0);
+            await click('swap');
+            assert.equal(await el('#amount').inputValue(),'178');
+          }
+          await click('swap');
+          await el('#extra').fill('10');
+          await result('177.8 cm');
+          await el('#extra').fill('');
+          await result('152.4 cm');
+          await click('reset');
           await fill('5′10″');
           await result('177.8 cm');
           await select('mode', 'pair');
           await fill('5');
           await el('#extra').fill('12');
-          assert(await el('#copy').isDisabled());
+          await result('182.88 cm');
+          await el('#extra').press('Enter');
+          assert.equal(await el('#amount').inputValue(),'6');
+          assert.equal(await el('#extra').inputValue(),'0');
+          await fill('5');
           await el('#extra').fill('10');
           await result('177.8 cm');
+          await click('reset');
+          await el('#compare-heights summary').press('Enter');
+          assert.match(await el('#height-difference').innerText(),/13\scm or about 5\.12\sin/);
+          await el('#person-1 input').first().fill('178');
+          assert.match(await el('#height-difference').innerText(),/same height/);
+          await el('#person-1 input').first().fill('190');
+          assert.match(await el('#height-difference').innerText(),/second person is taller/);
+          assert.equal(await el('#amount').inputValue(),'178');
+          await click('reset');
+          assert.equal(await el('#compare-heights[open]').count(),0);
         }
         if (id === 'angle') {
+          const angleText = async selector => (await el(selector).innerText()).replaceAll('\u00a0',' ');
+          const copied = async (id, expected) => {
+            await click(id);
+            await page.waitForSelector('#'+id+'.copied');
+            assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),expected);
+          };
+          assert.equal(title,'Deg to Rad Converter – Exact π Values & Formula');
+          assert.equal(desc,'Convert degrees to radians instantly with our free calculator. See the exact answer in terms of π, its decimal value and the conversion formula.');
+          assert.equal(await angleText('.intro'),'Enter an angle in degrees to get the answer in radians, both in terms of π and as a decimal.');
+          assert.deepEqual(related,[]);
+          assert.deepEqual(await el('#angle-links a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),
+            ['#formula','#caption-0',path('patio'),'/maths-geometry/']);
+          assert.deepEqual(await page.evaluate(html=>{
+            const doc=new DOMParser().parseFromString(html,'text/html');
+            return [doc.querySelectorAll('h1').length,doc.querySelectorAll('table').length,doc.querySelectorAll('tbody tr').length,doc.querySelector('#formula').textContent,doc.querySelector('article').textContent.includes('10 × π ÷ 180 = π/18')];
+          },await res.text()),[1,1,20,'How to convert degrees to radians',true]);
+          assert.equal(await el('#angle-details details[open]').count(),0);
+          assert.deepEqual(await el('#presets button').allTextContents(),['30°','45°','60°','90°','180°','270°','360°']);
+          await el('#presets [data-preset="45"]').click();
+          await copied('copy','π/4 rad');
+          await copied('copy-decimal','0.785398 rad');
+          await el('#angle-details summary').first().press('Enter');
+          await el('#angle-details summary').last().press('Space');
+          assert.match(await angleText('#angle-steps'),/45π\/180 = π\/4/);
+          assert.match(await angleText('#angle-steps'),/π\/4 ≈ 0.785398 rad/);
+          await select('places','0');
+          await result('π/4 rad');
+          assert.equal(await angleText('#detail'),'Decimal: 1 rad');
+          assert.match(await angleText('#angle-description'),/1\/8 turn counterclockwise/);
+          await fill('-450');
+          await result('−5π/2 rad');
+          assert.match(await angleText('#angle-description'),/1 full turn plus 90° clockwise/);
+          assert.equal(await el('tbody [aria-current]').count(),0);
+          assert.equal(await el('#end-ray').getAttribute('y2'),'202');
+          await fill('450');
+          assert.equal(await el('#end-ray').getAttribute('y2'),'18');
+          assert.equal(await el('tbody [aria-current]').count(),0);
+          await fill('720');
+          assert.match(await angleText('#angle-description'),/2 full turns/);
+          assert(await el('#angle-arc').evaluate(e=>e.getTotalLength()>400));
+          await fill('-0');
+          await result('0 rad');
+          assert.equal(await angleText('#detail'),'');
+          assert(await el('#copy-decimal').isHidden());
+          assert.equal(await el('#angle-arc').getAttribute('d'),'');
+          await click('swap');
+          assert.equal(await angleText('#chart-link'),'Radians to degrees conversion chart ↓');
+          assert.equal(await angleText('#angle-chart-link'),await angleText('#caption-0'));
+          assert.deepEqual(await el('thead th').allTextContents(),['Exact (rad)','Decimal (rad)','Degrees']);
+          assert.deepEqual(await el('#rad-presets button').allTextContents(),['π/6','π/4','π/3','π/2','π','2π']);
+          await el('[data-radians="π/2"]').click();
+          assert.equal(await angleText('tbody [aria-current] th'),'π/2');
+          assert.equal(await el('[data-radians="π/2"]').getAttribute('aria-pressed'),'true');
+          assert.match(await angleText('#angle-steps'),/Cancel π/);
+          await copied('copy','90 °');
+          await fill('π/');
+          assert.equal(await el('#status').textContent(),'');
+          assert.equal(await el('#angle-steps').textContent(),'');
+          assert(await el('#angle-figure').isHidden());
+          await fill('32');
+          await el('#amount').evaluate(n=>n.setSelectionRange(1,1));
+          await el('[data-symbol="π"]').click();
+          await el('[data-symbol="/"]').click();
+          assert.equal(await el('#amount').inputValue(),'3π/2');
+          await result('270 °');
+          await fill('1.570796');
+          assert.equal(await el('tbody [aria-current]').count(),0);
+          await click('swap');
+          await select('places','10');
+          await result('1.570796 rad');
+          assert.equal(await angleText('#copy'),'Copy decimal');
+          for(let i=0;i<5;i++) await click('swap');
+          assert.equal(await el('#amount').inputValue(),'1.570796');
+          await fill('π/7');
+          await click('swap');
+          await result('π/7 rad');
+          await click('swap');
+          await result('25.7142857143 °');
+          assert.equal(await page.title(),title);
+          await click('chart-link');
+          assert(await el('#caption-0').evaluate(n=>document.activeElement===n));
+          await click('reset');
+          assert.equal(await el('#angle-details details[open]').count(),0);
+          assert.equal(await angleText('#chart-link'),'Degrees to radians conversion chart ↓');
+          assert.deepEqual(await el('thead th').allTextContents(),['Degrees','Exact (rad)','Decimal (rad)']);
+          assert.equal(await angleText('tbody [aria-current] th'),'10°');
           await fill('100');
           await result('5π/9 rad');
           await select('places', '3');
@@ -635,6 +756,51 @@ try {
           assert(await el('#copy').isDisabled());
         }
         if (id === 'area') {
+          const areaText = async selector => (await el(selector).innerText()).replaceAll('\u00a0',' ');
+          assert.equal(await el('#square-grid rect').count(), 12);
+          assert.equal(await el('#calculator details').count(), 4);
+          assert.equal(await el('#calculator details[open]').count(), 0);
+          assert.equal(await areaText('#detail'), '2 ft² · 1,858.06 cm²');
+          assert(await el('#secondary').isHidden());
+          assert.equal(await areaText('tbody tr[aria-current] th'), '24 × 12');
+          for (const panel of ['diagram','calculation','area-units','cost'])
+            await el('#'+panel+' summary').press('Enter');
+          await el('#quantity').fill('3');
+          await result('864 in²');
+          assert.equal(await areaText('#secondary'), '288 in² per piece × 3');
+          assert.equal(await areaText('#detail'), '6 ft² · 5,574.18 cm²');
+          assert.equal(await el('#steps li').count(),3);
+          await el('#price').fill('5');
+          assert.equal(await areaText('#cost-result'),'6 ft² × £5 = £30.00');
+          await select('basis','m²');
+          assert.equal(await el('#price').inputValue(),'');
+          assert(await el('#estimate').isHidden());
+          await el('#price').fill('20');
+          assert.match(await areaText('#cost-result'), /£11\.15$/);
+          await el('#price').fill('-1');
+          assert(await el('#estimate').isHidden());
+          await result('864 in²');
+          await select('mode','circle');
+          await fill('4');
+          await result('37.7 in²');
+          assert.equal(await areaText('#chart-link'),'Circle area chart ↓');
+          assert.match(await areaText('#legend'), /Diameter 4 in · Radius 2 in/);
+          assert.equal(await areaText('tbody tr[aria-current] th'),'4');
+          await el('#chart-link').press('Enter');
+          assert(await el('#caption-0').evaluate(node=>node===document.activeElement));
+          await select('mode','triangle');
+          await el('#extra').fill('3');
+          assert.equal(await areaText('tbody tr[aria-current] th'),'4 × 3');
+          assert.equal(await areaText('#chart-link'),'Triangle area chart ↓');
+          await fill('invalid');
+          assert.equal(await el('tbody tr[aria-current]').count(),0);
+          assert(await el('#preview').isHidden());
+          assert.equal(await el('#steps li').count(),0);
+          await click('reset');
+          assert.equal(await el('#calculator details[open]').count(),0);
+          assert.equal(await el('#price').inputValue(),'');
+          assert.equal(await areaText('#chart-link'),'Rectangle area chart ↓');
+          assert.equal(await el('table').count(),1);
           await select('mode', 'circle');
           assert(await el('#extra').isHidden());
           await fill('12');

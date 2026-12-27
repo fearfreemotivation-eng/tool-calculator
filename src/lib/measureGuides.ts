@@ -3,7 +3,7 @@ import { nist, type Guide } from './guides';
 import { fmt, kgPerLb, lbPerStone, pounds } from './convert';
 import { decimal } from './measure';
 import { mixedWeight } from './weight';
-import { cmPerInch, feetInches, height } from './height';
+import { cmPerInch, feetInches, height, heightTitles } from './height';
 import { degrees, radians } from './angle';
 import { lengths, squareInches } from './area';
 import { initialEntry } from './readings';
@@ -86,17 +86,9 @@ export const measureGuides: Record<MeasureId, Guide> = {
     sources: [nist],
   },
   height: {
-    formula: 'Centimetres = (feet × 12 + inches) × ' + cmPerInch,
     sections: [
-      [
-        'Height in centimetres',
-        'Measure barefoot with your back against a wall.',
-      ],
-      [
-        'Height comparison',
-        'Read across to find the total inches and the equivalent in centimetres.',
-        0,
-      ],
+      ['How to convert your height from cm to feet and inches', ''],
+      [heightTitles.cm, '', 0],
     ],
     furtherReading: [
       {
@@ -110,38 +102,19 @@ export const measureGuides: Record<MeasureId, Guide> = {
               tall +
               ' cm.',
           ],
-          [
-            '178 cm in whole inches',
-            'If a form asks for whole inches, round ' +
-              decimal(178 / cmPerInch) +
-              ' in to ' +
-              decimal(178 / cmPerInch, 0) +
-              ' in for a height of 178 cm.',
-          ],
-        ],
-      },
-      {
-        heading: 'From centimetres to feet',
-        paragraphs: [
-          'Divide the centimetres by ' +
-            cmPerInch +
-            ' to get inches. Count each full set of 12 inches as a foot. Round only once, at the end.',
+          ['Whole feet without inches', 'For 5 ft exactly, leave inches blank. Multiply 5 by 12, then by 2.54, to get 152.4 cm.'],
         ],
       },
       {
         heading: 'Common mistakes',
         topics: [
           [
-            'Treating 5.10 ft as 5 ft 10 in',
-            '5.10 ft is ' +
-              decimal(5.1 * 12 * cmPerInch, 3) +
-              ' cm, while 5 ft 10 in is ' +
-              tall +
-              ' cm. Choose Feet and inches for separate fields.',
+            'Rounding too early',
+            'If a form asks for whole inches, round only after converting your full height.',
           ],
           [
-            'Entering 12 inches or more',
-            'In Feet and inches mode, inches must be under 12. Add 1 to feet and enter the remainder in inches.',
+            'Counting an extra foot twice',
+            'The converter carries every 12 inches into the feet field. For example, 5 ft 13 in becomes 6 ft 1 in automatically.',
           ],
         ],
       },
@@ -171,22 +144,22 @@ export const measureGuides: Record<MeasureId, Guide> = {
     sources: [nist],
   },
   angle: {
-    formula: 'rad = degrees × π ÷ 180',
+    formula: '',
     sections: [
       [
-        'Degrees to radians',
-        'Reduce the fraction before multiplying by π to keep the answer exact.',
+        'What is a radian?',
+        '',
       ],
       [
-        'Common angles',
-        'The last column rounds radians to six decimal places.',
+        'Degrees to radians conversion chart',
+        '',
         0,
       ],
     ],
     furtherReading: [
       {
         heading: 'Worked examples',
-        topics: [10, -45, 450].map((n) => {
+        topics: [-45, 450].map((n) => {
           const { exact, value } = radians(String(n));
           return [
             decimal(n) + '° in radians',
@@ -239,15 +212,14 @@ export const measureGuides: Record<MeasureId, Guide> = {
     sources: [nist],
   },
   area: {
-    formula: 'Area = length × width',
     sections: [
       [
-        'Area in square inches',
-        'Convert both sides to inches first. For a triangle, measure the height at right angles to the base.',
+        'How to calculate square inches',
+        'The frame is 12 inches long and 8 inches wide.',
       ],
       [
-        'Rectangle sizes',
-        'Both dimensions are in inches. The area is for one piece.',
+        'Rectangle area chart',
+        '',
         0,
       ],
     ],
@@ -255,12 +227,8 @@ export const measureGuides: Record<MeasureId, Guide> = {
       {
         heading: 'Worked examples',
         topics: [
-          [
-            'A 24 × 12 in panel',
-            'A 24 × 12 in panel covers ' +
-              decimal(squareInches('rectangle', 24, 12)) +
-              ' in².',
-          ],
+          ['A panel measured in feet and centimetres',
+            'A panel 1 ft long and 30.48 cm wide measures 12 in on each side. It covers 144 in², or 1 ft².'],
           [
             'A 600 × 300 mm tile',
             'A 600 × 300 mm tile covers about ' +
@@ -284,7 +252,7 @@ export const measureGuides: Record<MeasureId, Guide> = {
         topics: [
           [
             'Mixing units without changing the selector',
-            'Pick mm, cm, in, ft or yd beside each dimension so both sides convert to inches accurately.',
+            'Choose in, ft, yd, mm, cm or m beside each measurement. The calculator converts each one to inches first.',
           ],
           [
             'Using slant height for a triangle',

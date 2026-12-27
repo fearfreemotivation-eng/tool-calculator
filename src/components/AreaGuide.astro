@@ -1,0 +1,22 @@
+<h3 class="mt-4 mb-1">Step 1 — Measure the length</h3>
+<p>Measure the frame from one end to the other. In this example, the length is 12 inches.</p>
+<h3 class="mt-4 mb-1">Step 2 — Measure the width</h3>
+<p>Measure the other side of the frame. The width is 8 inches.</p>
+<h3 class="mt-4 mb-1">Step 3 — Multiply the two measurements</h3>
+<p><strong>12 × 8 = 96 square inches</strong></p>
+<p class="mt-2">Your photo frame covers 96 square inches of wall space.</p>
+<h2>What is a square inch?</h2>
+<p>Imagine a small square that measures 1 inch on each side. The space inside that square is one square inch.</p>
+<p class="mt-2">A rectangle measuring 4 inches by 3 inches can fit 12 of these little squares inside it. That's why its area is 12 square inches.</p>
+<svg id="square-grid" viewBox="0 0 300 222" role="img" aria-label="A rectangle 4 inches wide and 3 inches high, divided into 12 equal cells. Each cell covers 1 square inch.">
+  <path d="M48 30v-12m0 6h240m0-6v12M38 36H26m6 0v180m-6 0h12" />
+  {Array.from({length:12}, (_,i)=><rect x={48+i%4*60} y={36+Math.floor(i/4)*60} width="60" height="60" />)}
+  <text x="168" y="15">4 in</text>
+  <text transform="translate(19 126) rotate(-90)">3 in</text>
+  <text x="78" y="72">1 in²</text>
+</svg>
+<style>
+  #square-grid {display:block;width:100%;height:auto;max-width:21rem; margin-top:1rem;stroke:var(--color-brand);stroke-width:1.5}
+  rect:first-of-type {fill:var(--color-answer)}
+  text {fill:var(--color-ink);stroke:none;text-anchor:middle;font-size:16px;font-weight:600}
+</style>

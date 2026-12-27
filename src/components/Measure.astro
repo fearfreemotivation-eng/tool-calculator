@@ -1,7 +1,11 @@
 ---
 import type {MeasureId} from '../measureTools';
 import {fields,modes,initialEntry,read} from '../lib/readings';
-import {formulas,lengths} from '../lib/area';
+import {lengths} from '../lib/area';
+import AreaOptions from './AreaOptions.astro';
+import HeightComparison from './HeightComparison.astro';
+import {heightPresets} from '../lib/height';
+import AngleDetails from './AngleDetails.astro';
 import Answer from './Answer.astro';
 interface Props {id:MeasureId}
 const {id}=Astro.props;
@@ -35,38 +39,79 @@ const max=id==='weight'?3:id==='angle'?10:0;
     <p class="text-meta text-muted" id="amount-help">{help}</p>
     <p hidden id="error" role="alert"></p>
   </div>
-  <Answer {result} label={area?'Total area':'Result'}/>
+  <Answer {result} copyLabel={id==='angle'?'Copy exact':undefined} label={area?'Total area':'Result'}>
+    <Fragment slot="after-detail">
+      {id==='angle' && <button id="copy-decimal" class="action text-meta mt-2 font-semibold"><span>Copy decimal</span><span id="decimal-status" role="status"></span></button>}
+      {id==='height' && 'inches' in result && <details id="height-units" class="text-meta">
+        <summary class="text-brand"><span>More units</span><span>Hide units</span></summary>
+        <div id="height-more">{result.more}</div>
+      </details>}
+      {area && 'more' in result && <details id="area-units" class="text-meta">
+        <summary class="text-brand"><span>More units</span><span>Hide units</span></summary>
+        <div id="metres">{result.more}</div>
+      </details>}
+    </Fragment>
+  </Answer>
   <div class="actions">
-    {area && <div class="formula">
-      <svg viewBox="0 0 80 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-        <path data-shape="rectangle" d="M5 12H75V48H5Z"/>
-        <path data-shape="circle" data-hidden d="M14 30a26 26 0 1 0 52 0a26 26 0 1 0-52 0H66"/>
-        <path data-shape="triangle" data-hidden d="M4 54L52 5L76 54ZM52 5V54M44 54V46H52"/>
-      </svg>
-      <span id="formula">{formulas.rectangle}</span>
+    {id==='height' && <div id="height-presets" class="preset-list" role="group" aria-label="Common heights in centimetres">
+      {heightPresets.cm.map(n=><button type="button" aria-label={n+' cm'} aria-pressed="false">{n}</button>)}
     </div>}
     {id==='angle' && <>
-      <div class="preset-list" id="presets">{[30,45,90,180,360].map(n=><button data-preset={n} aria-pressed="false">{n}°</button>)}</div>
-      <div class="preset-list" id="symbols" hidden>{['π','/'].map(s=><button data-symbol={s}>{s}</button>)}</div>
+      <div class="preset-list" id="presets" role="group" aria-label="Degree presets">{[30,45,60,90,180,270,360].map(n=><button data-preset={n} aria-pressed="false">{n}°</button>)}</div>
+      <div class="preset-list" id="rad-presets" role="group" aria-label="Radian presets" hidden>
+        {['π/6','π/4','π/3','π/2','π','2π'].map((s,i)=><button data-preset={[30,45,60,90,180,360][i]} data-radians={s} aria-label={'Set radians to '+s} aria-pressed="false">{s}</button>)}
+      </div>
+      <div class="preset-list" id="symbols" role="group" aria-label="Insert at cursor" hidden>
+        {['π','/'].map(s=><button data-symbol={s} aria-label={'Insert '+(s==='π'?'π':'slash')+' at cursor'}>Insert {s}</button>)}
+      </div>
     </>}
     <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>
   </div>
+  {area && <AreaOptions/>}
 </fieldset>
+{id==='angle' && <AngleDetails/>}
+{id==='height' && <HeightComparison/>}
 <noscript><p class="text-meta mt-2">This is the default result. Enable JavaScript to convert another value.</p></noscript>
 <script>
   import '../lib/measureClient';
 </script>
 <style>
+[data-id="angle"] :global(.answer) {overflow-wrap:anywhere}
+[data-id="angle"] .actions {container-type:inline-size}
+[data-id="angle"] .preset-list:not([hidden]) {display:grid;width:100%;grid-template-columns:repeat(4,minmax(44px,1fr))}
+[data-id="angle"] .preset-list button {padding-inline:.125rem}
+#rad-presets:not([hidden]) {grid-template-columns:repeat(3,1fr)}
+#symbols:not([hidden]) {grid-template-columns:repeat(2,1fr);max-width:15rem}
+@container (min-width:19rem) {
+  #rad-presets:not([hidden]) {grid-template-columns:repeat(6,1fr)}
+}
+@container (min-width:23rem) {
+  #presets:not([hidden]) {grid-template-columns:repeat(7,1fr)}
+}
+#copy-decimal.copied span:first-child,#decimal-status:empty {display:none}
+#height-units summary {min-height:2.75rem;margin-top:.5rem}
+#height-more {padding-top:.5rem}
+#height-units[open] span:first-child, #height-units:not([open]) span:last-child {display:none}
+[data-id="height"] .actions {container-type:inline-size}
+#height-presets:not([hidden]) {display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+#height-presets button {padding-inline:.125rem;min-width:44px}
+@container (min-width:19rem) {
+  #height-presets:not([hidden]) {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+[data-id="height"] .amounts {flex-wrap:nowrap}
+[data-id="height"] .amounts .dimension:has(#extra:not([hidden])) {flex:1.35}
+[data-id="height"] .dimension .number {padding-inline:.5rem}
+[data-id="height"] :global(.answer) {overflow-wrap:anywhere}
 .settings.paired {display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;gap:.5rem}
 .dimension {flex:1;min-width:0}
 .dimensions .amounts {align-items:start}
 .dimension select {margin-top:.25rem}
-.formula {display:flex;gap:.75rem;align-items:center;color:var(--color-brand);font-weight:600}
-.formula svg {width:5rem;height:3.75rem;flex:none}
-.formula path[data-hidden] {display:none}
+#area-units summary {min-height:2.75rem;margin-top:.5rem}
+#area-units[open] span:first-child, #area-units:not([open]) span:last-child {display:none}
+[data-id="area"] :global(.answer) {overflow-wrap:anywhere}
 .measure :global(#detail){white-space:pre-line}
 @media(min-width:30rem) and (max-width:47.999rem), (min-width:64rem){
- .dimensions .dimension:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) 4.5rem;gap:.25rem;align-items:end}
+ [data-id="area"] .dimensions .dimension:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) 4.5rem;gap:.5rem;align-items:end}
 }
 @media(max-width:22rem){
  .settings.paired {grid-template-columns:minmax(0,1fr) 5rem}

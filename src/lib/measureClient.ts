@@ -1,9 +1,12 @@
 import './tableOverflow';
+import { renderAngle } from './angleClient';
 import type { MeasureId } from '../measureTools';
-import type { Entry, Reading } from './measure';
+import type { Entry } from './measure';
 import { read, fields, initialEntry, reference, rowKey } from './readings';
-import { heightPair } from './height';
-import { formulas } from './area';
+import { heightFields, heightPair } from './height';
+import { setupHeight } from './heightClient';
+import type { Exact } from './exact';
+import { renderArea, resetArea, updateCost } from './areaClient';
 import { quantities, spaced } from './display';
 import { weightRanges, weightTable } from './weight';
 import { lbPerStone } from './convert';
@@ -27,7 +30,13 @@ const controls = {
 };
 let entry = initialEntry(id);
 let previous: Entry | undefined;
-let reading: Reading | undefined = read[id](entry);
+let reading: ReturnType<typeof read[MeasureId]> | undefined = read[id](entry);
+let heightSource: Exact | undefined;
+const heightUI = id === 'height' ? setupHeight(input => {
+  heightSource = previous = undefined;
+  entry = {...entry,...input};
+  sync();
+}) : undefined;
 let announcement = 0,
   feedback = 0;
 
@@ -36,6 +45,10 @@ function clearCopy() {
   get('status').textContent = '';
   get('fallback').textContent = '';
   copy.classList.remove('copied');
+  if (id === 'angle') {
+    get('decimal-status').textContent = '';
+    get('copy-decimal').classList.remove('copied');
+  }
 }
 const range = document.querySelector<HTMLSelectElement>('#weight-range');
 function renderWeightChart(followInput: boolean) {
@@ -72,16 +85,6 @@ function render(followInput = true) {
   if (id === 'area') {
     get('unit').setAttribute('aria-label', first + ' unit');
     get('second').setAttribute('aria-label', second + ' unit');
-    get('formula').textContent = formulas[mode];
-    for (const path of root.querySelectorAll('[data-shape]'))
-      path.toggleAttribute(
-        'data-hidden',
-        path.getAttribute('data-shape') !== mode,
-      );
-  }
-  if (id === 'angle') {
-    get('symbols').hidden = mode !== 'rad';
-    get('presets').hidden = mode === 'rad';
   }
   const error = get('error');
   error.hidden = true;
@@ -89,13 +92,13 @@ function render(followInput = true) {
   for (const input of root.querySelectorAll('input'))
     input.removeAttribute('aria-invalid');
   try {
-    reading = read[id](entry);
+    reading = id === 'angle' ? read.angle(entry, previous) : id === 'height' ? read.height(entry, heightSource) : read[id](entry);
   } catch (e) {
     reading = undefined;
     error.textContent = (e as Error).message;
     error.hidden = false;
     const target =
-      document.activeElement instanceof HTMLInputElement
+      document.activeElement instanceof HTMLInputElement && root.contains(document.activeElement)
         ? document.activeElement
         : amount;
     target.setAttribute('aria-invalid', 'true');
@@ -112,15 +115,20 @@ function render(followInput = true) {
       result.append(i ? ' ' : '', span);
     });
   }
-  get('detail').textContent = spaced(reading?.detail ?? '');
+  const detail = id === 'angle' && mode === 'deg' && reading?.key === '0' ? '' : reading?.detail ?? '';
+  get('detail').textContent = spaced(detail);
   announcement = window.setTimeout(
     () =>
       (get('announcement').textContent = reading
-        ? reading.main + ' ' + reading.detail
+        ? reading.main + ' ' + ((id === 'area' || id === 'height') && 'secondary' in reading && reading.secondary
+            ? reading.secondary + ' ' : '') + detail
         : ''),
     300,
   );
-  if (id === 'weight') renderWeightChart(followInput);
+  if (id === 'angle') renderAngle(mode === 'rad', reading && 'steps' in reading ? reading : undefined);
+  if (heightUI) heightUI.render(mode, reading && 'inches' in reading ? reading : undefined);
+  else if (id === 'area') renderArea(mode, reading && 'piece' in reading ? reading : undefined);
+  else if (id === 'weight') renderWeightChart(followInput);
   else document.querySelectorAll('tbody tr').forEach((row, i) => {
     if (reading?.key === rowKey(id, reference[id].rows[i]))
       row.setAttribute('aria-current', 'true');
@@ -129,7 +137,7 @@ function render(followInput = true) {
   for (const button of root.querySelectorAll<HTMLElement>('[data-preset]'))
     button.setAttribute(
       'aria-pressed',
-      String(button.dataset.preset === reading?.key),
+      String(button.dataset.preset === reading?.key && (id !== 'angle' || !button.closest('[hidden]'))),
     );
 }
 function sync() {
@@ -140,10 +148,29 @@ function sync() {
   render();
 }
 root.oninput = (event) => {
+  if (id === 'angle' && event.target === field('places')) {
+    entry.places = Number(field('places').value);
+    if (previous) previous.places = entry.places;
+    render();
+    return;
+  }
+  if (id === 'area' && (event.target === field('price') || event.target === field('basis'))) {
+    updateCost(reading && 'piece' in reading ? reading : undefined, event.target === field('basis'));
+    return;
+  }
   previous = undefined;
+  if (id === 'height') {
+    heightSource = undefined;
+    if (event.target === field('mode') && reading && 'inches' in reading) {
+      heightSource = reading.inches;
+      entry = {...entry, ...heightFields(heightSource,field('mode').value)};
+      sync();
+      return;
+    }
+  }
   if (id === 'height' && event.target === amount) {
     const pair = heightPair(amount.value);
-    if (pair) {
+    if (pair && (event as InputEvent).inputType === 'insertFromPaste') {
       entry = { ...entry, mode: 'pair', raw: pair[1], extra: pair[2] };
       sync();
       return;
@@ -159,16 +186,23 @@ root.oninput = (event) => {
   render(event.target !== field('places'));
 };
 get('reset').onclick = () => {
+  if (heightUI) {
+    heightSource = undefined;
+    heightUI.reset();
+  }
+  if (id === 'area') resetArea();
+  if (id === 'angle') get('angle-details').querySelectorAll('details').forEach(d => d.open = false);
   previous = undefined;
   entry = initialEntry(id);
   sync();
 };
 if (get('swap'))
   get('swap').onclick = () => {
+    if (heightUI) heightSource = reading && 'inches' in reading ? reading.inches : undefined;
     if (previous) {
       entry = previous;
       previous = undefined;
-    } else if (reading?.swap) {
+    } else if (reading && 'swap' in reading && reading.swap) {
       previous = entry;
       entry = { ...entry, ...reading.swap };
     } else {
@@ -190,14 +224,18 @@ if (get('swap'))
   };
 if (get('sign'))
   get('sign').onclick = () => {
-    const raw = entry.raw.trim();
-    entry.raw = /^[-−]/.test(raw) ? raw.slice(1) : '-' + raw.replace(/^\+/, '');
-    previous = undefined;
+    const toggleSign = (value:string) => {
+      const raw = value.trim();
+      return /^[-−]/.test(raw) ? raw.slice(1) : '-' + raw.replace(/^\+/, '');
+    };
+    entry.raw = toggleSign(entry.raw);
+    if (id === 'angle' && previous) previous.raw = toggleSign(previous.raw);
+    else previous = undefined;
     sync();
   };
 for (const b of root.querySelectorAll<HTMLButtonElement>('[data-preset]'))
   b.onclick = () => {
-    entry.raw = b.dataset.preset!;
+    entry.raw = b.dataset.radians ?? b.dataset.preset!;
     previous = undefined;
     sync();
   };
@@ -214,21 +252,47 @@ for (const b of root.querySelectorAll<HTMLButtonElement>('[data-symbol]')) {
     amount.dispatchEvent(new Event('input', { bubbles: true }));
   };
 }
-copy.onclick = async () => {
+async function copyResult(button:HTMLElement, decimal = false) {
   const current = reading;
   if (!current) return;
   clearCopy();
   try {
-    await navigator.clipboard.writeText(current.main);
+    await navigator.clipboard.writeText(decimal ? current.detail.replace('Decimal: ', '') : current.main);
     if (reading !== current) return;
-    copy.classList.add('copied');
-    get('status').textContent = 'Copied';
+    button.classList.add('copied');
+    get(decimal ? 'decimal-status' : 'status').textContent = 'Copied';
     feedback = window.setTimeout(clearCopy, 2000);
   } catch {
     if (reading === current)
       get('fallback').textContent = 'Select the result to copy it manually.';
   }
-};
+}
+copy.onclick = () => copyResult(copy);
+if (id === 'angle') {
+  const button = get('copy-decimal');
+  button.onclick = () => copyResult(button,true);
+  render();
+}
+if (heightUI) {
+  function carry() {
+    if (!reading || !('inches' in reading)) return;
+    if (heightPair(entry.raw)) {
+      entry = {...entry,...heightFields(reading.inches,'pair',true)};
+      sync();
+      return;
+    }
+    if (entry.mode !== 'pair' || Number(entry.extra.replaceAll(',','')) < 12) return;
+    entry = {...entry,...heightFields(reading.inches,'pair',true)};
+    amount.value = entry.raw;
+    extra.value = entry.extra;
+  }
+  for (const input of [amount,extra]) {
+    input.onkeydown = e => { if (e.key === 'Enter') carry(); };
+    input.onblur = carry;
+  }
+  if (reading && 'inches' in reading) heightUI.render(entry.mode,reading);
+}
+if (id === 'area' && reading && 'piece' in reading) renderArea(entry.mode, reading);
 if (range) {
   renderWeightChart(true);
   range.disabled = false;

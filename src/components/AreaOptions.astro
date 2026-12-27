@@ -1,0 +1,51 @@
+<div class="col-span-full" id="area-options">
+  <details class="border-t" id="diagram">
+    <summary>Show diagram</summary>
+    <figure id="preview" class="pb-4">
+      <svg viewBox="0 0 320 210" aria-hidden="true" class="text-brand">
+        <path id="outline" fill="var(--color-answer)" />
+        <path id="dimensions" />
+        <path id="altitude" stroke-dasharray="5 4" />
+        <circle id="centre" cx="160" cy="105" r="3" fill="currentColor" />
+        <text id="horizontal" text-anchor="middle" x="160" y="202"></text>
+        <text id="vertical" text-anchor="middle" transform="translate(18 100) rotate(-90)"></text>
+      </svg>
+      <figcaption class="text-center text-meta" id="legend"></figcaption>
+    </figure>
+  </details>
+  <details class="border-t" id="calculation">
+    <summary>Show calculation</summary>
+    <div class="pb-4" id="working">
+      <p class="font-semibold text-brand" id="formula"></p>
+      <ol class="list-decimal pl-5" id="steps"></ol>
+      <p class="text-meta text-muted mt-2">One square foot contains 12 × 12 = 144 in².</p>
+    </div>
+  </details>
+  <details class="border-t" id="cost">
+    <summary>Calculate material cost</summary>
+    <div class="grid grid-cols-2 gap-2">
+      <label>Price per
+        <select id="basis"><option>in²</option><option selected>ft²</option><option>m²</option></select>
+      </label>
+      <label><span id="price-label">Price (£ per ft²)</span>
+        <input id="price" type="text" inputmode="decimal" autocomplete="off" aria-describedby="price-help" />
+      </label>
+    </div>
+    <p class="text-meta mt-2" id="price-help" role="status">Enter your price per ft².</p>
+    <div class="mt-2 rounded-panel bg-answer p-3" id="estimate" hidden>
+      <p class="text-meta font-semibold">Estimated material cost</p>
+      <output class="font-semibold text-brand" for="amount extra quantity basis price" id="cost-result"></output>
+    </div>
+  </details>
+</div>
+<style>
+  #area-options {overflow-wrap:anywhere}
+  summary {color:var(--color-brand)}
+  #preview svg {display:block;width:100%;max-width:24rem;height:auto;margin:auto}
+  #preview text {font-size:16px;font-weight:600;stroke:none;fill:var(--color-ink)}
+  #steps {white-space:pre-line}
+  #steps :global(li) {margin-top:.75rem}
+  #steps :global(strong) {display:block;font-weight:600}
+  #price-help:empty {display:none}
+  #cost:has([aria-invalid]) #price-help {color:var(--color-error)}
+</style>

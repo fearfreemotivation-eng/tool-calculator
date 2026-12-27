@@ -18,42 +18,42 @@ export const measureTools = {
     slug: 'height-converter',
     name: 'Height converter',
     keywords: 'cm ft in feet inches centimetres metres m',
-    title: 'Height in cm - Convert Centimetres to Feet and Inches',
+    title: 'Height Converter – CM to Feet and Inches',
     description:
-      'Enter your height in cm to see feet and inches or convert back to centimetres. Check total inches and see how to read a height such as 5 ft 10 in.',
-    h1: 'Height Converter (cm to Feet and Inches)',
+      'How tall are you in feet and inches? Enter your height in cm to find out. You can also type a height like 5′10″ to see it in centimetres.',
+    h1: 'Height Converter',
     lead:
-      'Enter your height in centimetres as a single number. If you know your height in feet and inches, enter the two parts separately.',
+      "Imagine you've measured your height and the tape measure reads 178 cm. How would you tell someone your height in feet and inches?",
     initial: 178,
-    intro: 'Check your height in feet, inches and centimetres.',
+    intro: 'Enter your height in centimetres or feet and inches to convert it instantly.',
   },
   angle: {
     category: 'maths-geometry',
     slug: 'degrees-to-radians',
     name: 'Degrees to radians',
     keywords: 'deg rad pi π degrees ° angles',
-    title: 'Deg to Rad Converter - Degrees to Radians with π',
+    title: 'Deg to Rad Converter – Exact π Values & Formula',
     description:
-      'Use the deg to rad converter to see a fraction of π and a decimal answer. Follow the degrees to radians formula for 10° or convert radians back to degrees.',
+      'Convert degrees to radians instantly with our free calculator. See the exact answer in terms of π, its decimal value and the conversion formula.',
     h1: 'Degrees to Radians Converter',
     lead:
-      'Enter 10 degrees to see π/18 radians. Multiply that result by 18 to check that 180 degrees is a half turn, or π radians.',
+      'Imagine drawing a circle and marking its centre. The distance from the centre to the edge is called the radius.',
     initial: 10,
-    intro: 'See the exact angle in radians and its decimal value.',
+    intro: 'Enter an angle in degrees to get the answer in radians, both in terms of π and as a decimal.',
   },
   area: {
     category: 'maths-geometry',
     slug: 'square-inches-calculator',
     name: 'Square inches calculator',
     keywords: 'area sq in in² rectangle circle triangle mm cm ft',
-    title: 'Square Inches Calculator - How to Figure Out Area',
+    title: 'Square Inches Calculator – Area, Formula & Examples',
     description:
-      'Figure out square inches for a rectangle, circle or triangle. Enter the measurements for one piece, then use the quantity to calculate the area of a batch.',
+      'Need to figure out square inches? Choose a rectangle, circle or triangle and enter its measurements to calculate the area of one piece or several.',
     h1: 'Square Inches Calculator',
     lead:
-      'Measure one label and enter the number of identical labels on a sheet as the quantity. The total gives the area covered by the labels.',
+      'Imagine you want to find out how much space a photo frame takes up on your wall.',
     initial: 24,
-    intro: 'Find the area of one piece or a whole batch.',
+    intro: 'Choose a shape and enter its measurements to find the area in square inches.',
   },
 } as const;
 export type MeasureId = keyof typeof measureTools;

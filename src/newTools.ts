@@ -26,17 +26,14 @@ export const newTools = {
     intro: 'Compare UK and US pints in litres and millilitres.',
   },
   birthday: {
-    category: 'date-time',
-    slug: 'half-birthday-calculator',
-    title: 'Calculate Half Birthdays - Half Birthday Calculator',
-    h1: 'Half Birthday Calculator',
-    lead:
-      'Enter a date of birth to see which day falls six calendar months later. Two birthdays a day apart can share a half birthday when February is short.',
-    description:
-      'Calculate half birthdays by moving six calendar months from a date of birth. Find the next one in UK time and see what happens when a month ends early.',
-    name: 'Half birthday calculator',
-    keywords: 'birthdays dates six months',
-    intro: 'Find your next half birthday in London time.',
+    "category": "date-time",
+    "slug": "half-birthday-calculator",
+    "title": "Half Birthday Calculator – When Is Yours?",
+    "h1": "Half Birthday Calculator",
+    "lead": "Your half birthday falls six months after your birthday.",
+    "description": "When is your half birthday? Enter your birthday to find the exact date, see how many days are left and add it to your calendar for free.",
+    "name": "Half birthday calculator",
+    "keywords": "birthdays dates six months"
   },
   power: {
     category: 'electrical',
@@ -52,17 +49,14 @@ export const newTools = {
     intro: 'Calculate power from current and voltage.',
   },
   until: {
-    category: 'date-time',
-    slug: 'days-until',
-    title: 'How Many Days Until? UK Date and Countdown Calculator',
-    h1: 'How Many Days Until Calculator',
-    lead:
-      'Choose 25 December for Christmas Day or 1 January for New Year’s Day. Set the time to midnight to count down to the start of the day.',
-    description:
-      'How many days until Christmas or New Year? Choose a UK date and time to see calendar days and a live countdown that accounts for the clocks changing.',
-    name: 'Days until',
-    keywords: 'countdown midnight Christmas New Year date time 12am',
-    intro: 'Count down to a date and time in the UK.',
+    "category": "date-time",
+    "slug": "days-until",
+    "title": "How Many Days Until? Live UK Countdown Calculator",
+    "h1": "How Many Days Until Calculator",
+    "lead": "12am is midnight, when a new day begins. If it’s 11:30pm, you have just 30 minutes left until midnight.",
+    "description": "How many days until Christmas, New Year or your birthday? Pick a date and watch the days, hours, minutes and seconds count down in UK time.",
+    "name": "Days until",
+    "keywords": "countdown midnight Christmas New Year date time 12am Halloween how many days until"
   },
   bytes: {
     category: 'digital-storage',
@@ -156,17 +150,14 @@ export const newTools = {
     intro: 'Check how much of a cup your liquid fills.',
   },
   birthYear: {
-    category: 'date-time',
-    slug: 'what-year-was-i-born',
-    title: 'What Year Would You Be Born to Be 18? Birth Year Calculator',
-    h1: 'What Year Was I Born Calculator',
-    lead:
-      'Enter your age and check whether your birthday has passed this year. Two people aged 18 today can have different birth years.',
-    description:
-      'What year would you be born to be 18 today? Enter an age and check both possible birth years, or use your birthday to narrow the answer to one year.',
-    name: 'What year was I born?',
-    keywords: 'birthday age date birth year turning 16 18 19 calculator',
-    intro: 'Check your birth year or your age today.',
+    "category": "date-time",
+    "slug": "what-year-was-i-born",
+    "title": "What Year Was I Born? – Birth Year Calculator",
+    "h1": "What Year Was I Born Calculator",
+    "lead": "For your current age, the answer depends on whether your birthday has passed. If you know the age you turn during a year, subtract it from that year.",
+    "description": "If I’m 18, what year was I born? Simply enter your age to see your possible birth years instantly. No date of birth needed.",
+    "name": "What year was I born?",
+    "keywords": "birthday age date birth year turning 16 18 19 calculator"
   },
   patio: {
     category: 'maths-geometry',
@@ -262,6 +253,16 @@ export const newTools = {
     name: 'Hebrew calendar converter',
     keywords: 'Jewish dates year Gregorian sunset Adar Hebrew calendar date',
     intro: 'Convert a UK date or check a Hebrew year.',
+  },
+  birthDate: {
+    "category": "date-time",
+    "slug": "birthday-calculator",
+    "title": "Birthday Calculator – How Many Days Until Yours?",
+    "h1": "Birthday Calculator",
+    "lead": "Start with your birthday this year. If it’s today, it counts. If it’s already passed, look ahead to next year.",
+    "description": "What day is your birthday this year? Enter your date of birth to see your exact age, how many days are left and what day of the week you were born.",
+    "name": "Birthday calculator",
+    "keywords": "dob date of birth next birthday weekday golden milestones"
   },
 } as const;
 export type NewId = keyof typeof newTools;
