@@ -6,11 +6,13 @@ import FallDiagram from './FallDiagram.astro';
 import {ingredients} from '../lib/gramCups';
 import RunOptions from './RunOptions.astro';
 import Answer from './Answer.astro';
+import {spaced} from '../lib/display';
 interface Props {id:NewId}
 const {id}=Astro.props;
 const form=forms[id],values={direction:'forward',...initial(form)} as Record<string,string>;
 const dated=id==='birthday'||id==='until';
 const result=dated?{main:'',detail:''}:form.calculate(values,Date.now());
+const [support,...extra]=result.detail.split('\n');
 const tabs=form.rows[0][0].kind==='tabs'?form.rows[0][0]:undefined;
 const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='until'?'Calendar days':id==='linear'?'Net length':id==='freezing'?'Total time':id==='birthYear'?'Answer':'Result';
 ---
@@ -39,7 +41,14 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
     <p class="text-meta text-muted" id="amount-help">{form.helper}</p>
     <p hidden id="error" role="alert"></p>
   </div>
-  <Answer plain={id==='birthYear'||id==='exam'||id==='hebrew'} {result} {label}/>
+  <Answer plain={id==='birthYear'||id==='exam'||id==='hebrew'} result={id==='pounds'?{...result,detail:support}:result} {label}>
+    <Fragment slot="after-detail">
+      {id==='pounds' && <div id="units">
+        <button type="button" id="more-units" class="link text-meta" aria-expanded="false" aria-controls="breakdown">More units</button>
+        <div id="breakdown" class="text-meta" hidden>{spaced(extra.join('\n'))}</div>
+      </div>}
+    </Fragment>
+  </Answer>
   <div class="actions">
     {id==='patio'&&<FallDiagram/>}
     {id==='bytes'&&<div class="file-options">
@@ -58,6 +67,11 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
   import '../lib/liveClient';
 </script>
 <style>
+#more-units {min-height:2.75rem;margin-block:.5rem}
+#more-units::after {content:' ↓'}
+#more-units[aria-expanded=true]::after {content:' ↑'}
+#breakdown {white-space:pre-line}
+#calculator[data-id=pounds] :global(.answer) {overflow-wrap:anywhere}
 .entry-panel {display:contents}
 .entry-panel[role=tabpanel] {display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}
 .choices {display:flex;flex-wrap:nowrap;gap:.5rem}

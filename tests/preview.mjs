@@ -66,7 +66,7 @@ try {
     gramCups:[/0.8333 cup/,/0.5051 cup/],mlCups:[/83.33 ml/,/3.33 ml/],
     birthYear:[/22\/12\/2007/,/21\/12\/2008/],patio:[/1.667%/,/1,140 mm/],freezing:[/361 minutes/,/326 minutes/],
     bytes:[/242,880 B over/,/1.048576 MB/],megabytes:[/1,214,400 B/,/1.5 B/],
-    fluidOz:[/3,409.5675 ml/,/236.5882365 ml/],pounds:[/200 g is about 0.440925 lb/,/11 st 0.32 lb/],
+    fluidOz:[/3,409.5675 ml/,/236.5882365 ml/],pounds:[/200 g is 0\.2 kg, or about 0\.440925 lb/,/approximately 0\.44 lb, or 7\.05 oz/,/11 st 0.32 lb/],
     linear:[/13.2 m/,/14.52 m/,/7 boards/],
     kilos:[/67.95 kg/,/66.68 kg/],pints:[/2.273045/,/284.13/],
     birthday:[/182.5/,/29 August/],power:[/5542.56 W/,/2990 W/],until:[/23 hours/],
@@ -268,7 +268,7 @@ try {
         assert.match(guide, answer, url + ' ' + answer);
       assert.equal(
         await el('time').innerText(),
-        new Date(id==='stone'||id==='heat'||id==='ounce'?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
+        new Date(['stone','heat','ounce','weight','pounds'].includes(id)?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
           dateStyle: 'long',
           timeZone: 'UTC',
         }),
@@ -309,7 +309,8 @@ try {
         assert(!copy.includes(excluded), url + ' ' + excluded);
       assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone' ? 0 : 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
-      const peers = id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
+      const peers = id==='weight'?['pounds','kilos','stone'].map(path):
+        id==='pounds'?['weight','stone','kilos','ounce'].map(path):id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
         id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
       assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
@@ -337,7 +338,7 @@ try {
         const rows = {
           ...Object.fromEntries(Object.entries({...batch4,...batch5,...batch6}).map(([id,n])=>[id,[n]])),
           kilos:[26],pints:[6],birthday:[6],power:[6],until:[6],
-          weight: [7],
+          weight: [10],
           height: [7],
           angle: [9],
           area: [7],
@@ -478,8 +479,29 @@ try {
           await el('#density').fill('1');await result('28.35 ml')
         }
         if(id==='pounds'){
+          assert.equal(await el('#detail').innerText().then(t=>t.replaceAll('\u00a0',' ')), '200 g · 7.05 oz')
+          assert(await el('#breakdown').isHidden())
+          await el('#more-units').press('Enter')
+          assert(await el('#breakdown').isVisible())
+          for(let i=0;i<3;i++){
+            await click('swap')
+            assert.equal(await el('#amount').inputValue(),'0.440925')
+            await result('0.2 kg')
+            assert.equal(await el('#caption-0').innerText(),'Pounds to KG Conversion Chart')
+            await select('places','2')
+            assert.equal(await el('#amount').inputValue(),'0.44')
+            await click('swap')
+            assert.equal(await el('#amount').inputValue(),'0.2')
+            await select('places','6')
+          }
           await click('swap');await fill('1');await result('0.453592 kg')
+          assert.equal(await el('tbody [aria-current] th').innerText(),'1')
+          await click('swap');await result('1 lb')
+          await fill('invalid');assert.equal(await el('#breakdown').textContent(),'')
           await click('reset');await el('[data-preset="70"]').click();await result('154.323584 lb')
+          assert(await el('#breakdown').isHidden())
+          await click('more-units')
+          assert.match(await el('#breakdown').innerText(),/11\sst 0\.32\slb/)
         }
         if(id==='linear'){
           await click('add-run');await el('#run1').fill('5');await el('#run1Qty').fill('2');await result('20 ft')
@@ -547,7 +569,7 @@ try {
         continue
       }
       if (['weight', 'height', 'angle', 'area'].includes(id)) {
-        assert.equal(await el('tbody tr').count(), id === 'angle' ? 9 : 7);
+        assert.equal(await el('tbody tr').count(), id === 'weight' ? 10 : id === 'angle' ? 9 : 7);
         if (id !== 'area') {
           await click('swap');
           await result(swapped[id]);
@@ -564,9 +586,20 @@ try {
         assert(await el('#copy').isDisabled());
         await click('reset');
         if (id === 'weight') {
+          assert.equal(await el('#weight-range').inputValue(),'70')
+          await select('weight-range','190')
+          assert.equal(await el('#amount').inputValue(),'70')
+          assert.equal(await el('tbody tr:last-child th').innerText(),'200')
+          assert.equal(await el('tbody [aria-current]').count(),0)
+          await fill('95.5')
+          assert.equal(await el('#weight-range').inputValue(),'90')
+          assert.equal(await el('tbody [aria-current]').count(),0)
+          await fill('95')
+          assert.equal(await el('tbody [aria-current] th').innerText(),'95')
           await select('mode', 'lb');
           await fill('280');
           await result('20 st 0 lb');
+          assert.equal(await el('tbody [aria-current] th').innerText(),'280')
           await fill('13.999');
           await result('1 st 0 lb');
           await select('mode', 'st');
@@ -575,6 +608,7 @@ try {
           await result('63.5 kg');
           await el('#extra').fill('14');
           await result('69.85 kg');
+          assert.equal(await el('tbody [aria-current] th').innerText(),'11 st 0 lb')
           await fill('7');
           await el('#extra').fill('2');
           await result('45.36 kg');

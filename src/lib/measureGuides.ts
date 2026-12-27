@@ -17,11 +17,11 @@ export const measureGuides: Record<MeasureId, Guide> = {
     sections: [
       [
         'From kilos to stones and pounds',
-        'Count one stone for each full group of 14 lb. The pounds left over go after the stone figure.',
+        'Divide the total pounds by 14 and keep the remainder in pounds.',
       ],
       [
-        'Body weights in stones and pounds',
-        'The second column shows the remaining pounds to two decimal places.',
+        'KG to Stones and Pounds conversion chart',
+        '',
         0,
       ],
     ],

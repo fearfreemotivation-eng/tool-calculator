@@ -106,12 +106,12 @@ export const newTools = {
   pounds: {
     category: 'weight-mass',
     slug: 'kg-to-lb',
-    title: '0.2 kg to lb - Kilograms to Pounds Converter',
+    title: 'KG to Lbs Calculator – Instant Weight Conversion',
     h1: 'KG to Pounds (lbs) Converter',
     lead:
-      'Enter the weight in kilograms. If a packet lists grams, divide by 1,000 first. For a 200 g packet, enter 0.2.',
+      'If a packet lists grams, divide by 1,000 first to get kilograms.',
     description:
-      'Convert kilograms to pounds. At six decimal places, 0.2 kg is 0.440925 lb. Change the precision or swap to convert pounds to kilograms.',
+      'Convert kg to lbs instantly with our free calculator. Enter any weight in kilograms to see it in pounds, ounces and stone. 0.2 kg is about 0.44 lb.',
     name: 'kg to lb',
     keywords: 'kilograms kilos pound pounds lbs stone ounces 0.2 kg',
     intro: 'Enter a weight in kg to see it in pounds.',

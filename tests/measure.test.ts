@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { initialEntry, read } from '../src/lib/readings';
-import { weightTable } from '../src/lib/weight';
+import { weightTable, weightRanges } from '../src/lib/weight';
 import { heightTable } from '../src/lib/height';
 import { angleTable } from '../src/lib/angle';
 import { areaTable } from '../src/lib/area';
@@ -25,7 +25,8 @@ it.each([
   ['90', '14 st 2.42 lb'],
   ['100', '15 st 10.46 lb'],
 ])('weight %s kg', (raw, expected) => {
-  expect(weightTable.rows).toContainEqual([raw, expected]);
+  const range = weightRanges('kg').find(r => +raw >= r.first && +raw <= r.last)!;
+  expect(weightTable('kg', range.first).rows).toContainEqual([raw, expected]);
   expect(run('weight', raw).main).toBe(expected.replace('3.30 ', '3.3 '));
 });
 it.each([

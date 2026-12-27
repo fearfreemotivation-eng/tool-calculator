@@ -5,6 +5,9 @@ import { read, fields, initialEntry, reference, rowKey } from './readings';
 import { heightPair } from './height';
 import { formulas } from './area';
 import { quantities, spaced } from './display';
+import { weightRanges, weightTable } from './weight';
+import { lbPerStone } from './convert';
+import { updateMassChart } from './massChart';
 
 const get = (name: string) => document.getElementById(name)!;
 const field = (name: string) => get(name) as HTMLInputElement;
@@ -34,7 +37,30 @@ function clearCopy() {
   get('fallback').textContent = '';
   copy.classList.remove('copied');
 }
-function render() {
+const range = document.querySelector<HTMLSelectElement>('#weight-range');
+function renderWeightChart(followInput: boolean) {
+  if (!range) return;
+  const { mode, places } = entry;
+  const stone = mode === 'st';
+  const ranges = weightRanges(mode);
+  const key = Number(reading?.key);
+  const position = Math.floor(stone ? key / lbPerStone : key);
+  if (range.dataset.mode !== mode) {
+    range.dataset.mode = mode;
+    get('range-label').textContent = stone ? 'Whole stones' : mode === 'lb' ? 'Pound range' : 'Kilogram range';
+    range.replaceChildren(...ranges.map(r => new Option(r.label, String(r.first))));
+  }
+  const active = ranges.find(r => position >= r.first && position <= r.last);
+  if (followInput && active) range.value = String(active.first);
+  const first = Number(range.value);
+  const title = stone ? 'Stones and Pounds to KG'
+    : (mode === 'kg' ? 'KG' : 'Pounds') + ' to Stones and Pounds';
+  updateMassChart(title + ' conversion chart', weightTable(mode, first, places),
+    key - (stone ? first * lbPerStone : first), first + ':' + places);
+}
+if (range) range.onchange = () => renderWeightChart(false);
+
+function render(followInput = true) {
   clearCopy();
   clearTimeout(announcement);
   const { mode } = entry;
@@ -94,7 +120,8 @@ function render() {
         : ''),
     300,
   );
-  document.querySelectorAll('tbody tr').forEach((row, i) => {
+  if (id === 'weight') renderWeightChart(followInput);
+  else document.querySelectorAll('tbody tr').forEach((row, i) => {
     if (reading?.key === rowKey(id, reference[id].rows[i]))
       row.setAttribute('aria-current', 'true');
     else row.removeAttribute('aria-current');
@@ -129,7 +156,7 @@ root.oninput = (event) => {
         [key]: key === 'places' ? Number(control.value) : control.value,
       });
   }
-  render();
+  render(event.target !== field('places'));
 };
 get('reset').onclick = () => {
   previous = undefined;
@@ -202,4 +229,8 @@ copy.onclick = async () => {
       get('fallback').textContent = 'Select the result to copy it manually.';
   }
 };
+if (range) {
+  renderWeightChart(true);
+  range.disabled = false;
+}
 root.disabled = false;

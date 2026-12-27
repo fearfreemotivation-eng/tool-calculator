@@ -7,7 +7,7 @@ import { area, areaTable } from './area';
 
 export const read = { weight, height, angle, area };
 export const reference = {
-  weight: weightTable,
+  weight: weightTable('kg', measureTools.weight.initial),
   height: heightTable,
   angle: angleTable,
   area: areaTable,

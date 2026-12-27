@@ -9,6 +9,8 @@ import { calendarFile } from './birthday';
 import { targetDate } from './until';
 import { today } from './calendar';
 import { quantities, spaced } from './display';
+import { poundsReading, poundsTable } from './pounds';
+import { updateMassChart } from './massChart';
 const get = (id: string) => document.getElementById(id)!;
 const input = (name: string) => get(name) as HTMLInputElement;
 const root = get('calculator') as HTMLFieldSetElement;
@@ -23,6 +25,13 @@ let feedback = 0,
   announce = 0,
   lastDay = '';
 const buttons = root.querySelectorAll<HTMLButtonElement>('[data-preset]');
+const more = get('more-units');
+function showUnits(open: boolean) {
+  more.setAttribute('aria-expanded', String(open));
+  more.textContent = open ? 'Hide units' : 'More units';
+  get('breakdown').hidden = !open;
+}
+if (more) more.onclick = () => showUnits(more.getAttribute('aria-expanded') !== 'true');
 function clear() {
   clearTimeout(feedback);
   copy.classList.remove('copied');
@@ -50,7 +59,11 @@ function render(tick = false) {
       throw Error('Complete the start time or clear it.');
     if (id === 'until' && input('time').validity.badInput)
       throw Error('Complete the time or clear it.');
-    answer = form.calculate(values, now);
+    if (id === 'pounds' && previous) {
+      const reading = poundsReading(values, previous.amount);
+      values.amount = input('amount').value = reading.generated;
+      answer = reading;
+    } else answer = form.calculate(values, now);
   } catch (e) {
     message = (e as Error).message;
     answer = undefined;
@@ -147,7 +160,7 @@ function render(tick = false) {
         const key = button.dataset.preset!;
         button.setAttribute(
           'aria-pressed',
-          String(!!answer && !reverse && Number(values.amount) === Number(key)),
+          String(!!answer && !reverse && (id === 'pounds' ? answer.key === key : Number(values.amount) === Number(key))),
         );
         button.setAttribute(
           'aria-label',
@@ -205,16 +218,24 @@ function render(tick = false) {
         result.append(i ? ' ' : '', span);
       });
   }
-  get('detail').textContent = spaced(answer?.detail ?? '');
+  if (id === 'pounds') {
+    const [support, ...extra] = (answer?.detail ?? '').split('\n');
+    get('detail').textContent = spaced(support);
+    get('breakdown').textContent = spaced(extra.join('\n'));
+    get('units').hidden = !extra.length;
+    const grid = reverse ? poundsTable(true) : form.table;
+    updateMassChart(reverse ? 'Pounds to KG Conversion Chart' : 'KG to Pounds Conversion Chart',
+      grid, grid.rows.findIndex(([key]) => key === answer?.key));
+  } else get('detail').textContent = spaced(answer?.detail ?? '');
   clearTimeout(announce);
   announce = window.setTimeout(
     () =>
       (get('announcement').textContent = answer
-        ? answer.main + ' ' + answer.detail
+        ? answer.main + ' ' + (more && get('breakdown').hidden ? answer.detail.split('\n')[0] : answer.detail)
         : ''),
     300,
   );
-  document.querySelectorAll('tbody tr').forEach((row, i) => {
+  if (id !== 'pounds') document.querySelectorAll('tbody tr').forEach((row, i) => {
     if (
       !(reverse && (id === 'bytes' || id === 'megabytes')) &&
       answer?.key ===
@@ -243,6 +264,7 @@ function sync() {
 }
 function reset() {
   previous = undefined;
+  if (more) showUnits(false);
   values = initial(form);
   if (id === 'bytes') input('limit').value = input('file').value = '';
   if (id === 'linear') {

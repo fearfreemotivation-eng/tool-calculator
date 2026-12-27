@@ -2,7 +2,7 @@ import { kgPerLb, lbPerStone } from './convert';
 import { mixedWeight } from './weight';
 import { nist } from './guides';
 import { exact, picks, type Exact } from './exact';
-import { places, weightsAct, type ToolForm } from './toolForm';
+import { places, weightsAct, type ToolForm, type Values } from './toolForm';
 const lb = (kg: number) => exact(kg).over(kgPerLb);
 export function splitWeight(
   n: Exact,
@@ -19,59 +19,69 @@ export function splitWeight(
   }
   return whole.toLocaleString('en-GB') + ' ' + major + ' ' + rest + ' ' + minor;
 }
-const mixed = (n: Exact, d: number) =>
-  splitWeight(n, lbPerStone, d, 'st', 'lb');
 const example = lb(0.2);
+
+export function poundsTable(reverse: boolean) {
+  const headers = ['Kilograms (kg)', 'Pounds (lb)'];
+  const sizes = reverse ? [0.5, 1, 2, 5, 10, 14, 100, 150] : [0.1, 0.2, 0.5, 1, 2, 5, 10, 70];
+  return {
+    headers: reverse ? headers.reverse() : headers,
+    rows: sizes.map(n => [String(n), (reverse ? exact(n).times(kgPerLb) : lb(n)).show(6)]),
+  };
+}
+
+// The generated text is for editing only. Until an edit, use the original ratio.
+export function poundsReading({ amount, direction, places }: Values, original?: string) {
+  const reverse = direction === 'reverse';
+  const d = Number(places);
+  const source = exact(original ?? amount);
+  const fromKg = original === undefined ? !reverse : reverse;
+  const weight = fromKg ? source.over(kgPerLb) : source;
+  const kg = fromKg ? source : source.times(kgPerLb);
+  const oz = weight.times(16);
+  const result = reverse ? kg : weight;
+  const input = reverse ? weight : kg;
+  const grams = kg.times(1000).show(2) + ' g';
+  const ounces = oz.show(2) + ' oz';
+  const support = reverse ? grams : grams + ' · ' + ounces;
+  const extra = [];
+  if (reverse) extra.push(ounces);
+  if (weight.floor()) {
+    const pair = splitWeight(exact(oz.show(2, false)), 16, 2, 'lb', 'oz');
+    if (!pair.endsWith(' 0 oz')) extra.push(pair);
+  }
+  if (weight.floor() >= BigInt(lbPerStone)) {
+    const pair = splitWeight(exact(weight.show(2, false)), lbPerStone, 2, 'st', 'lb');
+    extra.push(pair.replace(/ 0 lb$/, ''));
+  } else if (weight.n) extra.push(weight.over(lbPerStone).show(2) + ' st');
+  return {
+    main: result.show(d) + (reverse ? ' kg' : ' lb'),
+    detail: [support, ...extra].join('\n'),
+    key: input.full(false),
+    generated: input.show(d, false),
+    swap: { amount: result.show(d, false), direction: reverse ? 'forward' : 'reverse' },
+  };
+}
+
 export const pounds: ToolForm = {
   rows: [
     [places(10, 6)],
     [{ id: 'amount', label: 'Kilograms (kg)', value: '0.2' }],
   ],
-  helper: 'Choose how many decimal places to show for each weight.',
+  helper: 'Choose how many decimal places to show in the result.',
   presets: { ...picks([0.2, 1, 5, 70]), '0.5': '0.5' },
-  calculate({ amount, direction, places }) {
-    const n = exact(amount),
-      reverse = direction === 'reverse',
-      d = +places;
-    const weight = reverse ? n : n.over(kgPerLb),
-      oz = weight.times(16);
-    const result = reverse ? n.times(kgPerLb) : weight;
-    return {
-      main: result.show(d) + (reverse ? ' kg' : ' lb'),
-      detail:
-        (reverse ? result : n).times(1000).show(d) +
-        ' g · ' +
-        oz.show(d) +
-        ' oz\n' +
-        splitWeight(oz, 16, d, 'lb', 'oz') +
-        ' · ' +
-        mixed(weight, d),
-      key: reverse ? undefined : n.full(),
-      swap: {
-        amount: result.show(20, false),
-        direction: reverse ? 'forward' : 'reverse',
-      },
-    };
-  },
-  table: {
-    headers: ['Kilograms (kg)', 'Pounds (lb)'],
-    rows: [0.1, 0.2, 0.5, 1, 2, 5, 10, 70].map((n) => [
-      String(n),
-      lb(n).show(6),
-    ]),
-  },
+  calculate: values => poundsReading(values),
+  table: poundsTable(false),
   guide: {
     formula: 'lb = kg ÷ ' + kgPerLb,
     sections: [
       [
         'From kilograms to pounds',
-        '200 g is about ' +
-          example.show(6) +
-          ' lb. Divide the weight in kilograms by the number of kilograms in one pound.',
+        'Divide the weight in kilograms by the number of kilograms in one pound.',
       ],
       [
-        'Everyday weights in pounds',
-        'The second column shows pounds to six decimal places.',
+        'KG to Pounds Conversion Chart',
+        'The second column shows the result to six decimal places.',
         0,
       ],
     ],
@@ -79,10 +89,6 @@ export const pounds: ToolForm = {
       {
         heading: 'Worked examples',
         topics: [
-          [
-            'A 200 g packet',
-            '0.2 kg weighs about ' + example.times(16).show(4) + ' oz.',
-          ],
           ['A 5 kg bag', '5 kg weighs about ' + lb(5).show(6) + ' lb.'],
           [
             'A scale reading of 70 kg',

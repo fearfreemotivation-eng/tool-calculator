@@ -12,6 +12,7 @@ const {result,label='Result'}=Astro.props;
     <output id="result" for="amount" aria-live="off">{Astro.props.plain?result.main:result.main && quantities(result.main).map(({digits,unit},i)=><>{i?' ':''}<span>{digits}<small>{'\u00a0'+unit}</small></span></>)}</output>
     {result.secondary !== undefined && <div hidden={!result.secondary} id="secondary" class="text-meta font-semibold">{spaced(result.secondary)}</div>}
     <div id="detail" class="text-meta text-muted">{spaced(result.detail)}</div>
+    <slot name="after-detail" />
     <p id="fallback" role="status" class="text-meta"></p>
     <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
   </div>

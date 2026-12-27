@@ -24,16 +24,39 @@ export function weight({ mode, raw, extra, places }: Entry): Reading {
   return {
     main: reverse ? kilos : stone,
     detail: carryNote(n, remaining, lb) + totals + (mode === 'lb' ? ' · ' + kilos : ''),
-    key: mode === 'kg' ? String(n) : undefined,
+    key: String(reverse ? lb : n),
     swap: reverse
       ? { mode: 'kg', raw: String(lb * kgPerLb) }
       : { mode: 'st', raw: st, extra: rest },
   };
 }
-export const weightTable = {
-  headers: ['Kilograms (kg)', 'Stones and pounds (st lb)'],
-  rows: [60, 65, 70, 75, 80, 90, 100].map((n) => [
-    String(n),
-    mixedWeight(n / kgPerLb, 2, true),
-  ]),
-};
+export function weightRanges(mode: string) {
+  const stone = mode === 'st';
+  const limit = stone ? 32 : mode === 'kg' ? 200 : 449;
+  const ranges = [];
+  for (let start = 0; start <= limit; start += stone ? 1 : 10) {
+    const first = stone ? start : Math.max(1, start);
+    // Include 200 kg in the last band instead of offering a one-row chart.
+    const last = stone ? start : start + 10 === limit ? limit : start + 9;
+    const label = stone ? first + ' st' : first + '–' + last + ' ' + mode;
+    ranges.push({ first, last, label });
+    if (last === limit) break;
+  }
+  return ranges;
+}
+
+export function weightTable(mode: string, first: number, places = 2) {
+  const range = weightRanges(mode).find(r => r.first === first)!;
+  const stone = mode === 'st';
+  const mixed = 'Stones and pounds (st lb)';
+  const kilos = 'Kilograms (kg)';
+  const count = stone ? lbPerStone : range.last - first + 1;
+  return {
+    headers: stone ? [mixed, kilos] : [mode === 'kg' ? kilos : 'Pounds (lb)', mixed],
+    rows: Array.from({ length: count }, (_, i) => {
+      if (stone) return [first + ' st ' + i + ' lb', decimal(pounds(first, i) * kgPerLb, places)];
+      const n = first + i;
+      return [String(n), mixedWeight(mode === 'kg' ? n / kgPerLb : n, places, true)];
+    }),
+  };
+}
