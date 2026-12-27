@@ -16,16 +16,18 @@ import Calculator from '../../components/Calculator.astro';
 import Tools from '../../components/Tools.astro';
 import {absolute,categories,ids,path,tools,updated,SITE_NAME,ADS_ENABLED,type ToolId} from '../../config';
 import {guides} from '../../lib/guides';
+import {ounceChart} from '../../lib/display';
 import {defaults,tables} from '../../lib/calculator';
 export function getStaticPaths(){
   return ids.map(id=>({params:{category:tools[id].category,slug:tools[id].slug},props:{id}}));
 }
 interface Props { id:ToolId }
 const {id}=Astro.props;
-const modified=id==='stone'||id==='heat'?'2026-12-27':id==='jug'?'2026-12-26':updated;
+const modified=id==='stone'||id==='heat'||id==='ounce'?'2026-12-27':id==='jug'?'2026-12-26':updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const related: ToolId[] = id==='stone'?['weight','kilos','pounds']:id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
+const related: ToolId[] = id==='ounce'?['jug','gramCups','fluidOz','pounds']:
+  id==='stone'?['weight','kilos','pounds']:id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
   ...ids.filter(other => other !== id && tools[other].category === category),
   ...ids.filter(other => tools[other].category !== category && !['digital-storage','motoring','speed-pressure'].includes(category)),
 ].slice(0, 4);
@@ -50,7 +52,7 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
-    <a class="link text-meta mt-2" id={id==='stone'||id==='heat'||id==='jug'?'chart-link':undefined} href="#caption-0">{id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'?sections[1][0]:'View reference table'} ↓</a>
+    <a class="link text-meta mt-2" id={id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href="#caption-0">{id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'?sections[1][0]:'View reference table'} ↓</a>
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section>
@@ -130,7 +132,7 @@ const schema={'@context':'https://schema.org','@graph':[
         <li><a class="link" href="/temperature/">Temperature converters</a></li>
       </ul>
     </nav>}
-    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
     {id==='stone' && <a class="link mt-2" href="/weight-mass/">All weight and mass converters</a>}
   </div>
 </Layout>

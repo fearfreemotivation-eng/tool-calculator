@@ -6,7 +6,7 @@ export const measureTools = {
     keywords: 'kilos kilograms kilo lb lbs st stone',
     title: 'Kg to Stones and Pounds Calculator - UK Weight Chart',
     description:
-      'Use the kg to stones and pounds calculator to convert kilos to UK weight units or go back to kg. Check the examples for 100, 260 and 280 lb.',
+      'Convert kilograms to stone and pounds. For example, 70 kg is about 11 st 0.32 lb. Adjust the decimal places or swap to convert back to kg.',
     h1: 'KG to Stone and Pounds Calculator',
     lead:
       'Read the result in two parts. For example, 70 kg is about 11 st 0.32 lb. The 0.32 is a fraction of a pound.',

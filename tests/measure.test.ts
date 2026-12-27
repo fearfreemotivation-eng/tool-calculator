@@ -10,6 +10,13 @@ function run(id: keyof typeof read, raw: string, changes: Partial<Entry> = {}) {
   return read[id]({ ...initialEntry(id), raw, ...changes });
 }
 it.each([
+  ['63.5029318', '10 st 0 lb'],
+  ['66.67807839', '10 st 7 lb'],
+  ['63.5029', '10 st 0 lb'],
+])('carries rounded pounds at two decimal places for %s kg', (raw, expected) => {
+  expect(run('weight', raw, { places: 2 }).main).toBe(expected);
+});
+it.each([
   ['60', '9 st 6.28 lb'],
   ['65', '10 st 3.30 lb'],
   ['70', '11 st 0.32 lb'],

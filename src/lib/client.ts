@@ -3,7 +3,7 @@ import { direction, heatFormula, heatSteps, heatTitle, kelvinPresets, temperatur
 import './tableOverflow';
 import { chartTitle, foodNotes, jugNumber } from './jug';
 import { parse, fmt } from './convert';
-import { amountHelp, quantities, spaced, suffix, swapLabel } from './display';
+import { amountHelp, ounceChart, ounceHelp, quantities, spaced, suffix, swapLabel } from './display';
 import {
   defaults, presets,
   calculate,
@@ -151,6 +151,12 @@ function update(refresh = false, editing = false) {
       get('chart-link').textContent = title + ' ↓';
     }
   } else if (id === 'ounce') {
+    if (refresh) {
+      get('mode-help').textContent = ounceHelp[state.mode];
+      const link = get('chart-link');
+      link.textContent = ounceChart(state) + ' ↓';
+      link.setAttribute('href', state.reverse ? '#caption-1' : '#caption-0');
+    }
     get('warning').hidden =
       state.food !== 'Wheat flour' || !fluid;
   }

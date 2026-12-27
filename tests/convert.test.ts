@@ -81,6 +81,12 @@ it('validates commas in reverse pounds and custom density', () => {
   );
 });
 
+it('uses the avoirdupois pound for regular ounces', () => {
+  expect(grams(1)).toBe(28.349523125);
+  expect(grams(16)).toBe(453.59237);
+  expect(calculate({ ...defaults('ounce'), raw: '0.5' }).main).toBe('14.17 g');
+});
+
 it.each([
   ['½', '14.17 g'],
   ['2½', '70.87 g'],

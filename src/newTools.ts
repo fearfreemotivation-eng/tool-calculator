@@ -111,10 +111,10 @@ export const newTools = {
     lead:
       'Enter the weight in kilograms. If a packet lists grams, divide by 1,000 first. For a 200 g packet, enter 0.2.',
     description:
-      'Convert 0.2 kg to lb or enter any weight in kilos. See the answer in pounds, ounces and stone, with a conversion formula and a table of common weights.',
+      'Convert kilograms to pounds. At six decimal places, 0.2 kg is 0.440925 lb. Change the precision or swap to convert pounds to kilograms.',
     name: 'kg to lb',
     keywords: 'kilograms kilos pound pounds lbs stone ounces 0.2 kg',
-    intro: 'Convert kilograms to pounds, ounces and stone.',
+    intro: 'Enter a weight in kg to see it in pounds.',
   },
   linear: {
     category: 'length-height',

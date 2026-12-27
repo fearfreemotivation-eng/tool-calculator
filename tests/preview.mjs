@@ -268,7 +268,7 @@ try {
         assert.match(guide, answer, url + ' ' + answer);
       assert.equal(
         await el('time').innerText(),
-        new Date(id==='stone'||id==='heat'?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
+        new Date(id==='stone'||id==='heat'||id==='ounce'?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
           dateStyle: 'long',
           timeZone: 'UTC',
         }),
@@ -309,7 +309,8 @@ try {
         assert(!copy.includes(excluded), url + ' ' + excluded);
       assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone' ? 0 : 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
-      const peers = id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
+      const peers = id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
+        id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
       assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
       assert.doesNotMatch(copy, /what this converter does|how to use it/);
@@ -768,6 +769,20 @@ try {
         assert(await el('#custom').isHidden());
       }
       if (id === 'ounce') {
+        const chips = await el('[data-preset]').evaluateAll(buttons =>
+          buttons.map(b => ({ value: b.textContent, top: b.getBoundingClientRect().top })),
+        );
+        if (width < 640) assert.deepEqual(chips.map(b => b.value), ['5', '28', '½', '2½', '8', '16']);
+        const rows = Object.values(Object.groupBy(chips, b => b.top));
+        assert.deepEqual(rows.map(row => row.length), width <= 360 ? [3, 3] : [6]);
+        assert.equal(await el('#amount-help').innerText(), 'For 2½ oz, type 2 1/2.');
+        assert.equal(await el('#chart-link').innerText(), 'Ounces to grams conversion chart ↓');
+        await click('swap');
+        assert.equal(await el('#amount-help').innerText(), 'For 2½ g, type 2 1/2.');
+        assert.equal(await el('#chart-link').innerText(), 'Grams to ounces conversion chart ↓');
+        assert.equal(await el('#chart-link').getAttribute('href'), '#caption-1');
+        await click('swap');
+        assert.equal(await el('#chart-link').getAttribute('href'), '#caption-0');
         assert.equal((await row(4))[1], '141.75');
         assert.equal((await row(7))[1], '793.79');
         assert.equal(
@@ -780,10 +795,12 @@ try {
         await result('14.17 g');
         await fill('1');
         await select('mode', 'troy oz');
+        assert.equal(await el('#chart-link').innerText(), 'Troy ounces to grams conversion chart ↓');
         await result('31.1 g');
         await select('mode', 'fluid');
         await result('28.41 g');
         await select('region', 'US fl oz');
+        assert.equal(await el('#chart-link').innerText(), 'US fluid ounces to grams conversion chart ↓');
         await result('29.57 g');
         await select('food', 'Milk');
         await result('30.46 g');

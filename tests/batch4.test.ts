@@ -141,6 +141,9 @@ it('fluid volumes, density and reverse', () => {
 });
 it('converts kilos both ways and carries displayed remainders', () => {
   expect(run('pounds').main).toBe('0.440925 lb');
+  expect(run('pounds', { amount: '1' }).main).toBe('2.204623 lb');
+  expect(run('pounds', { amount: '0.45359237' }).main).toBe('1 lb');
+  expect(run('pounds', { amount: '1', direction: 'reverse', places: '8' }).main).toBe('0.45359237 kg');
   expect(exact(0.2).over(0.45359237).times(16).show(4)).toBe('7.0548');
   expect(run('pounds', { amount: '5' }).main).toBe('11.023113 lb');
   expect(run('pounds', { amount: '70', places: '2' }).detail).toContain(

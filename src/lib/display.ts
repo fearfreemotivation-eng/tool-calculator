@@ -1,12 +1,26 @@
 import type { State } from './calculator';
-export function amountHelp({ id, reverse }: State) {
+export const ounceHelp = {
+  oz: 'Use regular ounces for food, recipes and everyday weights.',
+  'troy oz': 'Use troy ounces for precious metals such as gold and silver.',
+  fluid: 'Choose UK or US fluid ounces and select your ingredient.',
+};
+
+export function ounceChart({ mode, region, reverse }: State) {
+  const unit = mode === 'fluid' ? region.slice(0, 2) + ' fluid ounces'
+    : mode === 'troy oz' ? 'troy ounces' : 'ounces';
+  const direction = reverse ? 'Grams to ' + unit : unit[0].toUpperCase() + unit.slice(1) + ' to grams';
+  return direction + ' conversion chart';
+}
+
+export function amountHelp(state: State) {
+  const { id, reverse } = state;
   switch (id) {
     case 'stone':
       return undefined;
     case 'liquid':
       return undefined;
     case 'ounce':
-      return 'You can type a fraction such as 2 1/2.';
+      return `For 2½ ${suffix(state)}, type 2 1/2.`;
     case 'jug':
       return undefined;
     case 'heat':

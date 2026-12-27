@@ -63,13 +63,13 @@ const originalTools = {
     slug: 'ounces-to-grams',
     name: 'Ounces to grams',
     keywords: 'oz g ounce gram troy fluid fl uk us fraction fractions',
-    title: 'How Many Grams in an Oz? Ounces to Grams Converter',
+    title: 'Ounces to Grams Converter – Fractions & Decimals',
     description:
-      'Find out how many grams are in an oz, convert 5 or 28 ounces to grams and compare regular and troy ounces. For fluid ounces, choose an ingredient and UK or US units.',
+      'Convert ounces to grams instantly with our free calculator. Enter fractions or decimals and choose from regular, troy or fluid ounces.',
     h1: 'Ounces to Grams Converter',
     lead:
-      'Choose regular ounces for recipes and troy ounces for precious metals such as silver. A regular ounce weighs about 28.35 g and a troy ounce about 31.10 g.',
-    intro: 'Convert regular or troy ounces to grams, or choose an ingredient for fluid ounces.',
+      'A regular ounce weighs about 28.35 g and a troy ounce about 31.10 g.',
+    intro: 'Enter ounces as a number or fraction, such as 2½.',
     initial: 1,
   },
   jug: {

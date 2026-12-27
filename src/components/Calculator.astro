@@ -4,7 +4,7 @@ import type {Id} from '../config';
 import {defaults,calculate,labels,presets} from '../lib/calculator';
 import {densities,liquidDensities,volumes,fluid} from '../lib/convert';
 import Answer from './Answer.astro';
-import {suffix,swapLabel,amountHelp} from '../lib/display';
+import {suffix,swapLabel,amountHelp,ounceHelp} from '../lib/display';
 interface Props {id:Id}
 const {id}=Astro.props;
 const s=defaults(id);
@@ -31,9 +31,10 @@ const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom']
       </select>
     </label>}
     {id==='ounce' && <div class="control-pair">
-      <label data-span="full">Ounce type<select id="mode"><option value="oz">Regular oz</option><option value="troy oz">Troy oz</option><option value="fluid">Fluid oz</option></select></label>
+      <label data-span="full">Ounce type<select id="mode" aria-describedby="mode-help"><option value="oz">Regular oz</option><option value="troy oz">Troy oz</option><option value="fluid">Fluid oz</option></select></label>
       <label hidden id="fluid">Measure<select disabled id="region">{Object.keys(fluid).map(u=><option>{u}</option>)}</select></label>
     </div>}
+    {id==='ounce' && <p id="mode-help" class="text-meta text-muted">{ounceHelp[s.mode]}</p>}
     {['ounce','liquid','jug'].includes(id) && <div class="control-pair" id="ingredients" hidden>
       {id==='ounce' && <label data-span="full">Ingredient<select disabled id="food">{foods.map(f=><option>{f}</option>)}</select></label>}
       <label hidden id="density">Density ({id==='liquid'?'kg/L':'g/ml'})<input disabled type="text" id="custom" aria-describedby="density-help" inputmode="decimal"/></label>
@@ -72,7 +73,7 @@ const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom']
     {id==='stone' ? <div class="preset-list" id="presets" role="group" aria-label="Common weights">
       {presets.stone!.map(n=><button data-preset={n} aria-pressed={n===Number(s.raw)}>{n} lb</button>)}
     </div> : presets[id] && <div class="preset-list" id="presets">
-      <span class="text-meta" id="quick">{suffix(s)}</span>
+      <span class={id==='ounce'?'sr-only':'text-meta'} id="quick">{suffix(s)}</span>
       {presets[id]?.map(n=><button data-preset={n} aria-label={(n===0.5?'½':n===2.5?'2½':n===-40?'−40':n)+' '+suffix(s)} aria-pressed={n===Number(s.raw)}>{n===0.5?'½':n===2.5?'2½':n===-40?'−40':n}</button>)}
     </div>}
     {id!=='stone' && <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>}
@@ -122,6 +123,27 @@ const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom']
     [data-id="stone"] { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; }
     [data-id="stone"] .actions { grid-column:1/-1; }
     [data-id="stone"] #show-steps { flex:none; }
+  }
+  [data-id="ounce"] .actions { container-type:inline-size; }
+  @media (20rem <= width < 22.5rem) {
+    [data-id="ounce"]:has(#fluid:not([hidden])) .converter-fields { display:contents; }
+    [data-id="ounce"] .control-pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    [data-id="ounce"] .control-pair [data-span="full"] { grid-column:1/-1; }
+    [data-id="ounce"] select {
+      padding-inline:.375rem 1.375rem;
+      background-position:right .125rem center;
+    }
+    [data-id="ounce"] #mode-help { order:1; }
+    [data-id="ounce"] .actions { order:2; }
+  }
+  [data-id="ounce"] #presets:not([hidden]) {
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  /* Six 44px buttons and five 8px gaps. */
+  @container (min-width:19rem) {
+    [data-id="ounce"] #presets:not([hidden]) { grid-template-columns:repeat(6,minmax(0,1fr)); }
   }
   [data-id="heat"] .converter-fields { container-type: normal; }
   [data-id="heat"] :is(.amounts, .preset-list) > button { min-width: 44px; min-height: 44px; }

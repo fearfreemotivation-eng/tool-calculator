@@ -315,7 +315,7 @@ export const guides: Record<import('../config').Id, Guide> = {
     sections: [
       [
         'How to convert ounces to grams',
-        'Regular and troy ounces measure weight. A troy ounce is heavier. Fluid ounces measure volume, so select UK or US and choose the ingredient.',
+        'For fluid ounces, convert the volume to millilitres and multiply by the ingredient’s density in grams per millilitre.',
       ],
       [
         'Ounces to grams chart',
@@ -354,7 +354,7 @@ export const guides: Record<import('../config').Id, Guide> = {
       {
         heading: 'Common mistakes',
         topics: [
-          ['Assuming a liquid means fl oz', 'Check the label on the bottle. Choose Regular oz for a weight marked oz and Fluid oz for a volume marked fl oz.'],
+          ['Does your recipe say oz or fl oz?', 'If your recipe calls for 5 oz of butter, weigh out about 142 g. If it says fl oz, choose UK or US and select the ingredient. A fluid ounce measures volume.'],
           ['Mixing up UK and US measures', weightText(`A UK fluid ounce holds about ${fmt(fluid['UK fl oz'])} ml. A US fluid ounce holds about ${fmt(fluid['US fl oz'])} ml.`)],
         ],
       },
