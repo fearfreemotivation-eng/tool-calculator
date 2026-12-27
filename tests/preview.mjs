@@ -82,7 +82,7 @@ try {
     stone: [
       /151 lb is 10 st 11 lb/i,
       /divide .*pounds by 14/i,
-      /Pasting units into a numbers-only box/i,
+      /Which number should I copy into a form/i,
       /7\.2 st is 7 st 2\.8 lb/i,
       /150 lb is 10 st 10 lb/i,
       /7 × 14 \+ 2 = 100 lb/i,
@@ -268,7 +268,7 @@ try {
         assert.match(guide, answer, url + ' ' + answer);
       assert.equal(
         await el('time').innerText(),
-        new Date(id==='heat'?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
+        new Date(id==='stone'||id==='heat'?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
           dateStyle: 'long',
           timeZone: 'UTC',
         }),
@@ -307,19 +307,19 @@ try {
         );
       for (const excluded of ['suggested next step', 'cite or embed'])
         assert(!copy.includes(excluded), url + ' ' + excluded);
-      assert.equal(copy.match(/common mistakes/g)?.length ?? 0, 1, url);
+      assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone' ? 0 : 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
-      const peers = id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
+      const peers = id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
       assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
       assert.doesNotMatch(copy, /what this converter does|how to use it/);
-      if (id === 'liquid' || id === 'jug') assert.equal(await el('#amount-help').count(), 0);
+      if (id === 'stone' || id === 'liquid' || id === 'jug') assert.equal(await el('#amount-help').count(), 0);
       else assert(await el('#amount-help').isVisible());
       assert.equal(
         (await el('#amount').getAttribute('aria-describedby') ?? '')
           .split(/\s+/)
           .includes('amount-help'),
-        id !== 'liquid' && id !== 'jug',
+        id !== 'stone' && id !== 'liquid' && id !== 'jug',
         url + ' amount-help',
       );
       if (id !== 'stone') {
@@ -349,19 +349,19 @@ try {
       }
       if (id === 'stone') {
         assert.deepEqual(await el('article h2').allTextContents(), [
-          'How to convert lbs to stones', 'Pounds in stone chart',
+          'How to convert lbs to stones', 'Pounds to stone conversion chart', 'Common pounds to stone conversions',
           'Decimal stone vs stone and pounds', 'Worked examples',
-          'How to convert stone back to pounds', 'Stone, pounds and kilograms',
-          'Where you’ll see stone in the UK', 'Why results may differ',
-          'Common mistakes', 'Frequently asked questions', 'Sources',
+          'How to convert stone back to pounds', 'How to read stone and pounds in the UK',
+          'Why does 100 lb show as 7.1429 st?', 'How to enter your weight on a form', 'Frequently asked questions', 'Sources',
         ]);
-        assert.doesNotMatch(guide, /100 lb is 7 st 2 lb|100 ÷ 14|\b72 kg\b|Counting the stones twice/i);
+        assert.match(guide, /100 lb is 7 st 2 lb/);
+        assert.doesNotMatch(guide, /\b72 kg\b|Counting the stones twice/i);
         assert.equal(await el('table').count(), 1);
         assert(await el('table').isVisible());
         assert.deepEqual(await page.evaluate(html => {
           const doc = new DOMParser().parseFromString(html, 'text/html');
           return [...doc.querySelectorAll('tbody')].map(body => body.rows.length);
-        }, await res.text()), [7]);
+        }, await res.text()), [25]);
         assert.equal(await el('details table').count(), 0);
         assert.equal(await el('details[open]').count(), 0);
         assert.equal(await el('tbody tr[aria-current] th').textContent(), '100');
@@ -644,10 +644,10 @@ try {
       await fill('');
       assert(await el('#error').isHidden());
       await el('#amount').blur();
-      await result('Enter a valid number.');
+      await result(id === 'stone' ? 'Enter a valid weight in pounds.' : 'Enter a valid number.');
       await fill('invalid');
       await el('#amount').blur();
-      await result('Enter a valid number.');
+      await result(id === 'stone' ? 'Enter a valid weight in pounds.' : 'Enter a valid number.');
       await fill('-460');
       assert(await el('#copy').isDisabled());
       await click('reset');
@@ -802,12 +802,12 @@ try {
         await result('0 st 0 lb');
         await fill('-1');
         await el('#amount').blur();
-        await result('Enter a non-negative amount.');
+        await result('Weight cannot be negative.');
         assert(await el('#copy').isDisabled());
         await fill('153.996');
-        await result('11 st 0 lb');
+        await result('10 st 13.996 lb');
         await fill('13.999999');
-        await result('1 st 0 lb');
+        await result('0 st 13.999999 lb');
       }
       await click('reset');
       await result(expected[id]);

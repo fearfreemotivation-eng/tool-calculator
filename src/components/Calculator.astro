@@ -48,29 +48,81 @@ const foods = [...Object.keys(id==='liquid'?liquidDensities:densities),'Custom']
           <button class="action icon" data-insert="/" aria-label="Insert fraction slash" title="Insert fraction slash">/</button>
         </>}
         {id==='heat'  && <button class="action icon" id="sign" aria-label="Change sign">+/−</button>}
-        {id==='stone' && <label id="remainder" hidden>Pounds (lb)<span class="number"><input type="text" disabled id="extra" inputmode="decimal" value="0"/><span aria-hidden="true">lb</span></span></label>}
+        {id==='stone' && <label id="remainder" hidden>Extra lb<span class="number"><input type="text" disabled id="extra" inputmode="decimal" value="0"/><span aria-hidden="true">lb</span></span></label>}
       </div>
-      <button class="action icon" id="swap" aria-label={swapLabel(s)} title={swapLabel(s)}><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>
+      <button class:list={['action',{icon:id!=='stone'}]} id="swap" aria-label={swapLabel(s)} title={swapLabel(s)}><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg>{id==='stone' && 'Swap'}</button>
     </div>
     {help && <p id="amount-help" class="text-meta text-muted">{help}</p>}
     <p hidden id="error" role="alert"></p>
   </div>
-  <Answer {result}/>
+  <Answer {result}>
+    {id==='stone' && <div class="contents" id="copy-options">
+      <button class="action icon" id="copy-toggle" aria-label="Copy a number" aria-expanded="false" aria-controls="copy-list">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg>
+      </button>
+      <div id="copy-list" hidden class="w-full rounded-action border border-control bg-surface">
+        <button data-part="st">Whole stones</button>
+        <button data-part="rest">Extra pounds</button>
+        <button data-part="decimal">Decimal stone</button>
+      </div>
+    </div>}
+  </Answer>
   <div class="actions">
     {['ounce','liquid','jug'].includes(id) && <p hidden id="density-help" class="text-meta text-muted">Use the mass of one {id==='liquid'?'litre in kg':'millilitre in grams'}. For milk, enter 1.03.</p>}
-    {presets[id] && <div class="preset-list" id="presets">
+    {id==='stone' ? <div class="preset-list" id="presets" role="group" aria-label="Common weights">
+      {presets.stone!.map(n=><button data-preset={n} aria-pressed={n===Number(s.raw)}>{n} lb</button>)}
+    </div> : presets[id] && <div class="preset-list" id="presets">
       <span class="text-meta" id="quick">{suffix(s)}</span>
       {presets[id]?.map(n=><button data-preset={n} aria-label={(n===0.5?'½':n===2.5?'2½':n===-40?'−40':n)+' '+suffix(s)} aria-pressed={n===Number(s.raw)}>{n===0.5?'½':n===2.5?'2½':n===-40?'−40':n}</button>)}
     </div>}
-    <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>
-    <p hidden id="warning">Packed flour takes up less space. For accuracy, weigh it on scales.</p>
+    {id!=='stone' && <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>}
+    {['jug','ounce'].includes(id) && <p hidden id="warning">Packed flour takes up less space. For accuracy, weigh it on scales.</p>}
   </div>
-  {id==='heat' && <div class="col-span-full border-t pt-2" id="working">
+  {(id==='heat'||id==='stone') && <div class="col-span-full border-t pt-2" id="working">
+    {id==='stone' && <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>}
     <button class="action" id="show-steps" aria-expanded="false" aria-controls="steps">Show calculation</button>
     <div id="steps" hidden class="mt-3"></div>
   </div>}
 </fieldset>
 <style>
+  [data-id="stone"] { grid-template-areas: none; grid-template-columns: minmax(0,1fr); }
+  [data-id="stone"] :is(.converter-fields,.actions), [data-id="stone"] :global(.answer) { grid-area: auto; overflow-wrap: anywhere; }
+  [data-id="stone"] .converter-fields { container-type: normal; }
+  [data-id="stone"] .amount-row { grid-template-columns: minmax(0,1fr) auto; }
+  [data-id="stone"] .amounts { display:flex; flex-wrap:nowrap; }
+  [data-id="stone"] input[data-long] { font-size:1.125rem; }
+  [data-id="stone"] input[data-long] + span { display:none; }
+  @media (max-width: 56rem) {
+    [data-id="stone"] .amount-row:has(input[data-wide]),
+    [data-id="stone"] .amount-row:has(#remainder:not([hidden])):has(input[data-long]) { grid-template-columns:minmax(0,1fr); }
+    [data-id="stone"] .amount-row:has(input[data-long]) #swap { margin:0; }
+  }
+  [data-id="stone"] #swap { padding-inline:.625rem; }
+  [data-id="stone"] #presets { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  [data-id="stone"] #presets button { padding-inline:.25rem; }
+  [data-id="stone"] :global(#detail) { font-size:1rem; }
+  [data-id="stone"] :global(#fallback input) { width:100%; min-width:0; padding:.5rem; }
+  [data-id="stone"] :global(#result) { overflow-wrap:anywhere; }
+  [data-id="stone"] #working { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; overflow-wrap:anywhere; }
+  [data-id="stone"] #steps { flex-basis:100%; margin-top:0; }
+  [data-id="stone"] #show-steps { flex:1; }
+  #copy-list:not([hidden]) { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #copy-list button { min-height:44px; padding:.25rem; text-wrap:balance; }
+  #copy-list button + button { border-inline-start:1px solid var(--color-line); }
+  #copy-list button:hover, #copy-list button:focus-visible { background:var(--color-answer); }
+  @media (max-width: 29.99rem) {
+    [data-id="stone"] .amount-row:has(#remainder:not([hidden])) { grid-template-columns:minmax(0,1fr); }
+    [data-id="stone"] .amount-row:has(#remainder:not([hidden])) #swap { margin:0; }
+    [data-id="stone"] #working button { padding-inline:.5rem; }
+  }
+  @media (min-width: 36rem) {
+    [data-id="stone"] #presets { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  }
+  @media (min-width: 48rem) {
+    [data-id="stone"] { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; }
+    [data-id="stone"] .actions { grid-column:1/-1; }
+    [data-id="stone"] #show-steps { flex:none; }
+  }
   [data-id="heat"] .converter-fields { container-type: normal; }
   [data-id="heat"] :is(.amounts, .preset-list) > button { min-width: 44px; min-height: 44px; }
   [data-id="heat"] #steps, [data-id="heat"] :global(.answer) { overflow-wrap: anywhere; }

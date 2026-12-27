@@ -2,7 +2,7 @@ import type { State } from './calculator';
 export function amountHelp({ id, reverse }: State) {
   switch (id) {
     case 'stone':
-      return reverse ? 'Tap Swap to start with pounds only.' : 'Tap Swap to start with stone and pounds.';
+      return undefined;
     case 'liquid':
       return undefined;
     case 'ounce':

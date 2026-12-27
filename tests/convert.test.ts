@@ -4,7 +4,6 @@ import {
   defaults,
   tables,
   swapped,
-  stoneFields,
 } from '../src/lib/calculator';
 import {
   mixed,
@@ -47,9 +46,14 @@ it.each(['stone', 'liquid', 'ounce', 'jug', 'heat'] as const)(
     for (const reverse of [false, true]) {
       const state = { ...defaults(id), reverse };
       const convert = (raw: string) => calculate({ ...state, raw });
+      if (id === 'stone' && reverse) {
+        expect(convert('1,000')).toEqual(convert('1000'));
+        for (const raw of ['1,000.5','1000.5','1,5']) expect(() => convert(raw)).toThrow('Enter a whole number of stones.');
+        continue;
+      }
       expect(convert('1,000')).toEqual(convert('1000'));
       expect(convert('1,000.5')).toEqual(convert('1000.5'));
-      expect(() => convert('1,5')).toThrow(/decimal point/);
+      expect(() => convert('1,5')).toThrow(id === 'stone' ? /valid weight/ : /decimal point/);
     }
   },
 );
@@ -60,18 +64,18 @@ it('converts 1,000 lb to 71 st 6 lb', () => {
   );
 });
 
-it('allows blank pounds and carries extra stones in reverse', () => {
+it('allows blank pounds and rejects out-of-range remainders in reverse', () => {
   const stone = { ...defaults('stone'), reverse: true, raw: '10' };
   expect(calculate({ ...stone, extra: '' }).main).toBe('140 lb');
-  expect(calculate({ ...stone, extra: '29' }).detail).toContain('10 st 29 lb = 12 st 1 lb');
+  expect(() => calculate({ ...stone, extra: '29' })).toThrow('Enter extra pounds from 0 to less than 14.');
 });
 
 it('validates commas in reverse pounds and custom density', () => {
   const stone = { ...defaults('stone'), reverse: true, raw: '0' };
   const liquid = { ...defaults('liquid'), food: 'Custom' };
-  expect(calculate({ ...stone, extra: '1,000' }).main).toBe('1000 lb');
+  expect(() => calculate({ ...stone, extra: '1,000' })).toThrow(/extra pounds/);
   expect(calculate({ ...liquid, custom: '1,000' }).main).toBe('1000 kg');
-  expect(() => calculate({ ...stone, extra: '1,5' })).toThrow(/decimal point/);
+  expect(() => calculate({ ...stone, extra: '1,5' })).toThrow(/extra pounds/);
   expect(() => calculate({ ...liquid, custom: '1,5' })).toThrow(
     /decimal point/,
   );
@@ -110,13 +114,13 @@ it('rejects invalid swaps without mutating the entry or direction', () => {
   expect(() => swapped(s)).toThrow(/decimal point/);
   expect(s).toEqual({ ...defaults('ounce'), raw: '1,5' });
 });
-it('carries a rounded stone remainder on swap and normalises whole stones', () => {
+it('preserves the exact weight on swap even if the display carries a stone', () => {
   expect(swapped({ ...defaults('stone'), raw: '13.999999' })).toMatchObject({
-    raw: '1',
-    extra: '0',
+    raw: '0',
+    extra: '13.999999',
     reverse: true,
   });
-  expect(stoneFields(8, 0)).toEqual({ raw: '8', extra: '0' });
+  expect(swapped({ ...defaults('stone'), raw: '112' })).toMatchObject({ raw: '8', extra: '0' });
   expect(swapped({ ...defaults('stone'), raw: '13.994' })).toMatchObject({
     raw: '0',
     extra: '13.994',
@@ -136,7 +140,7 @@ it('converts half a stone to seven extra pounds', () => {
 it('renders the default stone result and secondary values', () => {
   expect(calculate(defaults('stone'))).toMatchObject({
     main: '7 st 2 lb',
-    detail: '7.1429 st · 45.36 kg',
+    detail: '7.1429 st',
   });
 });
 it.each([
@@ -182,17 +186,42 @@ it.each([
   () => parse('1+2', true),
   () => parse('Infinity'),
 ])('rejects invalid input %s', (fn) => expect(fn).toThrow());
-it('builds only the seven-row stone reference chart', () => {
-  const charts = tables(defaults('stone'));
-  expect(charts).toHaveLength(1);
-  expect(charts[0].rows.map((row) => row[0])).toEqual(['14', '98', '100', '112', '140', '150', '180']);
-  expect(charts[0].rows.map((row) => row[1])).toEqual([
-    '1 st 0 lb',
-    '7 st 0 lb',
-    '7 st 2 lb',
-    '8 st 0 lb',
-    '10 st 0 lb',
-    '10 st 10 lb',
-    '12 st 12 lb',
-  ]);
+it('builds both stone charts from the converter', () => {
+  for (const reverse of [false,true]) {
+    const state = { ...defaults('stone'), reverse };
+    const charts = tables(state);
+    expect(charts).toHaveLength(1);
+    const inputs = reverse ? [5,6,7,8,9,10,11,12,13,14,15,16,18,20]
+      : [14,28,70,80,90,98,100,110,112,120,130,140,150,154,160,170,180,190,200,220,240,250,260,280,300];
+    expect(charts[0].rows).toEqual(inputs.map(n => reverse ? [String(n), String(n*14)]
+      : [String(n), Math.floor(n/14)+' st '+n%14+' lb', String(Number((n/14).toFixed(4)))]));
+  }
+});
+it.each([
+  [0,0,0],[14,1,0],[98,7,0],[100,7,2],[130,9,4],[140,10,0],[146.5,10,6.5],
+  [150,10,10],[154,11,0],[157.5,11,3.5],[200,14,4],[260,18,8],[280,20,0],[300,21,6],
+])('converts %s pounds both ways', (lb, st, rest) => {
+  const state = { ...defaults('stone'), raw: String(lb) };
+  expect(calculate(state).main).toBe(st + ' st ' + rest + ' lb');
+  expect(calculate(swapped(state)).main).toBe(lb + ' lb');
+});
+
+it.each([
+  ['0.000001', '0 st 0.000001 lb', '0 st'],
+  ['0.0007', '0 st 0.0007 lb', '0.0001 st'],
+  ['13.999999', '0 st 13.999999 lb', '1 st'],
+  ['14.000001', '1 st 0.000001 lb', '1 st'],
+  ['146.1', '10 st 6.1 lb', '10.4357 st'],
+  ['1000000000', '71428571 st 6 lb', '71428571.4286 st'],
+])('retains the precise weight at %s lb', (raw, main, detail) => {
+  const state = { ...defaults('stone'), raw };
+  expect(calculate(state)).toMatchObject({ main, detail });
+  expect(swapped(swapped(state)).raw).toBe(raw);
+});
+it('validates both fields and the reference input limits', () => {
+  const state = defaults('stone');
+  expect(() => calculate({ ...state, raw: '0.1234567' })).toThrow('Use up to six decimal places.');
+  expect(() => calculate({ ...state, raw: '1000000000.000001' })).toThrow(/1,000,000,000 lb/);
+  for (const extra of ['-1', '14', 'abc', '13.0000001'])
+    expect(() => calculate({ ...state, reverse: true, extra })).toThrow('Enter extra pounds from 0 to less than 14.');
 });

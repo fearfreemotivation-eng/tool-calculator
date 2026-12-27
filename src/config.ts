@@ -34,13 +34,13 @@ const originalTools = {
     slug: 'pounds-to-stone',
     name: 'Pounds to stone',
     keywords: 'lb lbs st kg stones pound kilogram kilograms',
-    title: 'Lbs to Stones Converter - UK Stone and Pounds',
+    title: 'Lbs to Stones – Instant Weight Converter',
     description:
-      'Use this lbs to stones converter to split pounds into stone and lb. See decimal stone and kilograms alongside the result or convert back to pounds.',
+      'Convert pounds to stones instantly with our easy-to-use weight converter. Enter a value in pounds to get your result in stones.',
     h1: 'Pounds (lbs) to Stone Converter',
     lead:
-      'Read the two parts separately. For example, 130 lb is 9 st 4 lb, with 4 lb left over after counting the nine whole stones.',
-    intro: 'Convert pounds to stone and pounds, decimal stone or kilograms.',
+      'There are exactly 14 pounds in one stone. Divide the pounds by 14. The whole number gives you the stones and the remainder gives you the extra pounds.',
+    intro: 'Enter your weight in pounds to convert it to stone.',
     initial: 100,
   },
   liquid: {

@@ -1,16 +1,11 @@
+import { poundPresets, stoneReading, stoneChart } from './stone';
 import { temperatureText } from './heat';
 import { jugChart, jugDensities, jugNumber } from './jug';
 import { type Id, tools } from '../config';
 import {
-  carryNote,
   parse,
-  parsePounds,
-  fmt,
-  splitStone,
-  mixed,
-  pounds,
   kgPerLb,
-  lbPerStone,
+  fmt,
   kg,
   ml,
   grams,
@@ -24,6 +19,7 @@ import {
 
 export const presets: Partial<Record<Id, number[]>> = {
   ounce: [5, 28, 0.5, 2.5, 8, 16],
+  stone: poundPresets,
   heat: [-40, 0, 32, 68, 212],
 };
 export function defaults(id: Id) {
@@ -84,18 +80,8 @@ function massUnit(n: number, places: number) {
 
 export function calculate(s: State) {
   const { id, reverse: r, mode, region, volume } = s;
+  if (id === 'stone') return stoneReading(s);
   const n = parse(s.raw, id === 'ounce');
-  if (id === 'stone') {
-    const extra = r ? parsePounds(s.extra) : 0;
-    const lb = r ? pounds(n, extra) : n;
-    const { st, rest } = splitStone(lb);
-    return {
-      main: r ? fmt(lb) + ' lb' : mixed(lb),
-      detail: carryNote(n, extra, lb) + fmt(lb / lbPerStone, 4) + ' st · ' + fmt(lb * kgPerLb) + ' kg',
-      value: r ? lb : st,
-      extra: r ? 0 : rest,
-    };
-  }
   if (id === 'heat') {
     const { f, k, c } = temperature(n, r);
     return {
@@ -158,18 +144,12 @@ function rawNumber(value: number) {
     maximumSignificantDigits: 17,
   });
 }
-export function stoneFields(st: number, rest: number) {
-  return Number(fmt(rest)) === lbPerStone
-    ? { raw: String(st + 1), extra: '0' }
-    : { raw: String(st), extra: rawNumber(rest) };
-}
 export function swapped(s: State) {
-  const out = calculate(s);
-  const values =
-    s.id === 'stone' && !s.reverse
-      ? stoneFields(out.value, out.extra!)
-      : { raw: rawNumber(out.value), extra: '0' };
-  return { ...s, ...values, reverse: !s.reverse };
+  if (s.id === 'stone') {
+    const { total, st, rest } = stoneReading(s);
+    return { ...s, raw: s.reverse ? total : st, extra: s.reverse ? '0' : rest, reverse: !s.reverse };
+  }
+  return { ...s, raw: rawNumber(calculate(s).value), extra: '0', reverse: !s.reverse };
 }
 export function tables(s: State) {
   function grid(
@@ -181,13 +161,7 @@ export function tables(s: State) {
   }
   switch (s.id) {
     case 'stone':
-      return [
-        grid(
-          ['lb', 'Stone and pounds', 'Decimal st'],
-          [14, 98, 100, 112, 140, 150, 180],
-          (n) => [mixed(n), fmt(n / lbPerStone, 4)],
-        ),
-      ];
+      return [stoneChart(s.reverse)];
     case 'heat':
       return [
         grid(

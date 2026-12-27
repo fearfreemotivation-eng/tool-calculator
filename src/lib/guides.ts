@@ -1,3 +1,4 @@
+import { stoneTitle, stoneChartHelp } from './stone';
 import { heatFormula, heatTitle } from './heat';
 import {
   kg,
@@ -7,8 +8,6 @@ import {
   fmt,
   mixed,
   pounds,
-  kgPerLb,
-  kgPerStone,
   splitStone,
   lbPerStone,
   volumes,
@@ -27,7 +26,6 @@ const oilKg = kg(2, d['Olive oil']);
 
 const monthStart = pounds(12, 4);
 const monthEnd = pounds(12, 9);
-const formLb = pounds(11, 8);
 const boundaryLb = pounds(11, 0);
 const changeLb = 3;
 const halfStoneLb = pounds(0.5, 0);
@@ -35,8 +33,6 @@ const decimalExample = pounds(10.5, 0);
 const decimalWeight = 11.5;
 const decimalLb = pounds(decimalWeight, 0);
 const separateLb = pounds(11, 5);
-const raceLb = pounds(9, 7);
-const race = splitStone(raceLb);
 
 const nextStone = 9;
 const shortBy = 1;
@@ -75,19 +71,31 @@ export const guides: Record<import('../config').Id, Guide> = {
     sections: [
       [
         'How to convert lbs to stones',
-        `Divide the weight in pounds by ${lbPerStone}. Count the whole stones, then write the remainder in pounds.`,
+        'Start with the nearest multiple of 14 below your weight. For 150 lb, ten stone accounts for 140 lb. That leaves 10 lb, so the answer is 10 st 10 lb.',
       ],
       [
-        'Pounds in stone chart',
-        'If a form asks for stone and pounds separately, use the middle column. For a single box that accepts decimals, use the last column.',
+        stoneTitle(false),
+        stoneChartHelp(false),
         0,
       ],
-      [
-        'Decimal stone vs stone and pounds',
-        weightText(`${fmt(decimalExample / lbPerStone)} st is ${mixed(decimalExample)}. The 0.5 means half a stone. To find the extra pounds, multiply the decimal part by ${lbPerStone} (0.5 × ${lbPerStone} = ${halfStoneLb} lb).`),
-      ],
     ],
+    formula: 'Decimal stone = Pounds ÷ 14',
     furtherReading: [
+      {
+        heading: 'Common pounds to stone conversions',
+        topics: [
+          ['What is 100 lb in stone?', '100 lb is 7 st 2 lb. Seven stone is 98 lb, leaving 2 lb.'],
+          ['What is 130 pounds in stone?', '130 lb is 9 st 4 lb. Nine stone accounts for 126 lb, leaving 4 lb.'],
+          ['What is 260 pounds in stone?', '260 lb is 18 st 8 lb, or about 18.57 stone.'],
+          ['What is 280 lbs in stone?', '280 lb is exactly 20 stone. Dividing 280 by 14 leaves no extra pounds.'],
+        ],
+      },
+      {
+        heading: 'Decimal stone vs stone and pounds',
+        paragraphs: [
+          weightText(`${fmt(decimalExample / lbPerStone)} st is ${mixed(decimalExample)}. The 0.5 means half a stone. To find the extra pounds, multiply the decimal part by ${lbPerStone} (0.5 × ${lbPerStone} = ${halfStoneLb} lb).`),
+        ],
+      },
       {
         heading: 'Worked examples',
         topics: [
@@ -99,14 +107,15 @@ export const guides: Record<import('../config').Id, Guide> = {
             'Comparing two readings a month apart',
             weightText(`If your scales showed ${monthStart} lb (${mixed(monthStart)}) last month and ${monthEnd} lb (${mixed(monthEnd)}) today, the difference is ${monthEnd - monthStart} lb.`),
           ],
-          [
-            'Filling in a form that asks for kilograms',
-            weightText(`If your scales show ${formLb} lb, enter ${fmt(formLb * kgPerLb)} kg. That’s ${formLb} × ${kgPerLb}, rounded to two decimal places.`),
-          ],
         ],
       },
       {
         heading: 'How to convert stone back to pounds',
+        paragraphs: [
+          'Multiply the number of stones by 14, then add any extra pounds.',
+          'Pounds = (Stone × 14) + Extra pounds',
+          'For example, 11 st 3 lb is (11 × 14) + 3 = 157 lb.',
+        ],
         topics: [
           [
             weightText(`${mixed(halfPoundExample)} is ${halfPoundExample} lb`),
@@ -119,30 +128,15 @@ export const guides: Record<import('../config').Id, Guide> = {
         ],
       },
       {
-        heading: 'Stone, pounds and kilograms',
+        heading: 'How to read stone and pounds in the UK',
         paragraphs: [
-          weightText(`One pound is exactly ${kgPerLb} kg. One stone weighs ${lbPerStone} times as much, or ${fmt(kgPerStone, 8)} kg.`),
+          'If your bathroom scales show 11 st 4 lb, you’d say “eleven stone four”. That’s 11 × 14 + 4 = 158 lb. You may also see this shorthand in British horse racing, where 9-7 means 9 st 7 lb.',
         ],
       },
       {
-        heading: 'Where you’ll see stone in the UK',
+        heading: 'Why does 100 lb show as 7.1429 st?',
         paragraphs: [
-          weightText(`In British horse racing, ${race.st}-${race.rest} means ${mixed(raceLb)}. It’s the weight of the jockey and their equipment together.`),
-        ],
-      },
-      {
-        heading: 'Why results may differ',
-        paragraphs: [
-          weightText(`For 160 lb, the converter shows ${fmt(160 * kgPerLb)} kg. Your bathroom scales may show ${fmt(160 * kgPerLb, 1)} kg for the same weight if they round to one decimal place.`),
-        ],
-      },
-      {
-        heading: 'Common mistakes',
-        topics: [
-          [
-            'Pasting units into a numbers-only box',
-            'Copy includes the st and lb labels. If the form only accepts numbers, type each figure into its own box.',
-          ],
+          '100 lb is exactly 7 st 2 lb. The last 2 lb are 2/14 of a stone, or 0.142857… st. The converter rounds the decimal result to four places. If you need to convert back to pounds, use 7 st 2 lb to avoid rounding.',
         ],
       },
     ],

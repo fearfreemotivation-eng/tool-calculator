@@ -1,7 +1,8 @@
+import { stoneSteps, stonePresets, poundPresets, stoneReading, stoneTitle, stoneChartHelp, WeightError } from './stone';
 import { direction, heatFormula, heatSteps, heatTitle, kelvinPresets, temperatureText } from './heat';
 import './tableOverflow';
 import { chartTitle, foodNotes, jugNumber } from './jug';
-import { parse, parsePounds, fmt, splitStone, lbPerStone } from './convert';
+import { parse, fmt } from './convert';
 import { amountHelp, quantities, spaced, suffix, swapLabel } from './display';
 import {
   defaults, presets,
@@ -10,7 +11,6 @@ import {
   labels,
   density,
   swapped,
-  stoneFields,
 } from './calculator';
 import type { Id } from '../config';
 
@@ -74,6 +74,16 @@ if (disclosure) disclosure.onclick = () => {
 };
 
 function renderSteps(n: number) {
+  if (id === 'stone') {
+    const lines = stoneSteps(state);
+    get('steps').replaceChildren(...lines.map((line, i) => {
+      const p = document.createElement('p');
+      if (i === lines.length - 1) p.className = 'font-semibold mt-2';
+      p.textContent = spaced(line);
+      return p;
+    }));
+    return;
+  }
   const { reverse } = state;
   const label = document.createElement('strong');
   label.textContent = direction(reverse) + ' formula';
@@ -115,7 +125,18 @@ function update(refresh = false, editing = false) {
         chip.textContent = temperatureText(String(values[i]));
       });
     }
-  } else if (get('presets')) get('presets').hidden = state.reverse;
+  } else if (id === 'stone' && refresh) {
+    const title = stoneTitle(state.reverse);
+    get('caption-0').textContent = title;
+    get('chart-help').textContent = stoneChartHelp(state.reverse);
+    get('chart-link').textContent = title.replace(' conversion', '') + ' ↓';
+    const values = state.reverse ? stonePresets : poundPresets;
+    chips.forEach((chip, i) => {
+      chip.dataset.preset = String(values[i]);
+      chip.textContent = values[i] + ' ' + suffix(state);
+    });
+    field('amount').inputMode = state.reverse ? 'numeric' : 'decimal';
+  } else if (id === 'ounce') get('presets').hidden = state.reverse;
   if (get('density-help')) get('density-help').hidden = !custom;
   get('unit').textContent = labels(state);
   get('suffix').textContent = suffix(state);
@@ -129,15 +150,22 @@ function update(refresh = false, editing = false) {
       get('caption-0').textContent = title;
       get('chart-link').textContent = title + ' ↓';
     }
-  } else {
+  } else if (id === 'ounce') {
     get('warning').hidden =
-      state.food !== 'Wheat flour' || (id === 'ounce' && !fluid);
+      state.food !== 'Wheat flour' || !fluid;
   }
   reveal('fluid', 'region', fluid, 'mode');
   if (get('ingredients')) get('ingredients').hidden = !fluid && !custom;
   if (id === 'ounce') field('food').disabled = !fluid;
   reveal('density', 'custom', custom, id === 'ounce' ? 'food' : undefined);
   reveal('remainder', 'extra', state.reverse);
+  if (id === 'stone') {
+    for (const name of ['amount', 'extra']) {
+      const input = field(name);
+      input.toggleAttribute('data-long', input.value.length > 5);
+      input.toggleAttribute('data-wide', input.value.length > 11);
+    }
+  }
   const help = amountHelp(state);
   if (help) get('amount-help').textContent = help;
   choices.forEach((b) =>
@@ -162,6 +190,11 @@ function update(refresh = false, editing = false) {
   try {
     const out = calculate(state);
     n = parse(state.raw, id === 'ounce');
+    if (id === 'stone') {
+      field('copy-toggle').disabled = false;
+      field('show-steps').disabled = false;
+      if (state.reverse && 'rest' in out && out.rest !== '0') n = NaN;
+    }
     if (disclosure) {
       get('working').hidden = false;
       if (!get('steps').hidden) renderSteps(n);
@@ -196,21 +229,27 @@ function update(refresh = false, editing = false) {
     get('announcement').textContent = '';
     if (disclosure) {
       get('steps').replaceChildren();
-      get('working').hidden = true;
+      if (id === 'stone') {
+        field('copy-toggle').disabled = true;
+        field('show-steps').disabled = true;
+      } else get('working').hidden = true;
+    }
+    if (id === 'stone' && editing && state.raw.trim()) {
+      timer = window.setTimeout(() => update(), 260);
     }
     if (!editing || (id === 'heat' && !/^[+−-]?\.?$/.test(state.raw.trim()))) {
       let target = 'amount';
       try {
-        const amount = parse(state.raw, id === 'ounce');
+        parse(state.raw, id === 'ounce');
         if (custom) {
           target = 'custom';
           density(state);
           target = 'amount';
         }
-        if (id === 'stone' && state.reverse && amount >= 0) target = 'extra';
       } catch {
         /* The first failing field owns the message. */
       }
+      if (e instanceof WeightError) target = e.field;
       field(target).setAttribute('aria-invalid', 'true');
       field(target).setAttribute(
         'aria-describedby',
@@ -226,18 +265,18 @@ function update(refresh = false, editing = false) {
   const unit = suffix(id === 'heat' ? state : { ...state, reverse: false });
   if (get('quick')) get('quick').textContent = unit;
   for (const b of chips) {
-    b.setAttribute('aria-label', b.textContent + ' ' + unit);
+    if (id !== 'stone') b.setAttribute('aria-label', b.textContent + ' ' + unit);
     b.setAttribute(
       'aria-pressed',
-      String((id === 'heat' || !state.reverse) && n === Number(b.dataset.preset)),
+      String((id === 'heat' || id === 'stone' || !state.reverse) && n === Number(b.dataset.preset)),
     );
   }
   box.forEach((table, i) => {
-    if (refresh && id === 'heat') return;
+    if (refresh && (id === 'heat' || id === 'stone')) return;
     const compatible =
       state.volume === 'L' &&
       state.mode === 'oz' &&
-      i === (id === 'jug' || id === 'heat' ? 0 : Number(state.reverse));
+      i === (id === 'jug' || id === 'heat' || id === 'stone' ? 0 : Number(state.reverse));
     for (const row of table.tBodies[0].rows) {
       if (compatible && n === Number(id === 'heat' ? row.cells[0].dataset.value : row.cells[0].textContent))
         row.setAttribute('aria-current', 'true');
@@ -256,9 +295,14 @@ function update(refresh = false, editing = false) {
           ? 'Custom density · ' +
             spaced(state.custom + (id === 'liquid' ? ' kg/L' : ' g/ml'))
           : '';
+      if (id === 'stone') {
+        const body = table.tBodies[0];
+        while (body.rows.length > rows.length) body.deleteRow(-1);
+        while (body.rows.length < rows.length) body.insertRow();
+      }
       [headers, ...rows].forEach((cells, j) => {
         const row = table.rows[j];
-        if (id === 'heat' && j) {
+        if ((id === 'heat' || id === 'stone') && j) {
           if (n === Number(cells[0])) row.setAttribute('aria-current', 'true');
           else row.removeAttribute('aria-current');
         }
@@ -300,18 +344,6 @@ function commit() {
   if (field('copy').disabled) {
     update(true);
     return;
-  }
-  if (id === 'stone' && state.reverse) {
-    const { st, rest } = splitStone(calculate(state).value);
-    if (
-      parsePounds(state.extra) >= lbPerStone ||
-      !Number.isInteger(parse(state.raw)) ||
-      Number(fmt(rest)) === lbPerStone
-    ) {
-      Object.assign(state, stoneFields(st, rest));
-      generated = true;
-      sync();
-    }
   }
 }
 for (const key of keys) {
@@ -373,7 +405,12 @@ get('calculator').addEventListener('pointerdown', (event) => {
 });
 get('swap').onclick = () => {
   if (field('copy').disabled) {
-    update(true);
+    if (id === 'stone') {
+      previous = undefined;
+      state = { ...state, reverse: !state.reverse, raw: '', extra: '0' };
+      sync(true);
+      amount.focus();
+    } else update(true);
     return;
   }
   const original = { raw: state.raw, extra: state.extra };
@@ -384,16 +421,17 @@ get('swap').onclick = () => {
   } else {
     state = swapped(state);
     previous = original;
-    generated = true;
+    generated = id !== 'stone';
   }
   sync();
 };
 for (const b of chips)
   b.onclick = () => {
-    if (state.reverse && id !== 'heat') return;
+    if (state.reverse && id !== 'heat' && id !== 'stone') return;
     previous = undefined;
     generated = false;
     state.raw = b.dataset.preset!;
+    if (id === 'stone') state.extra = '0';
     sync();
   };
 if (get('sign'))
@@ -423,19 +461,68 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   };
 }
 
-get('copy').onclick = async () => {
-  const at = revision;
+get('copy').onclick = () => copyValue(calculate(state).main);
+async function copyValue(value: string) {
+  const at = ++revision;
   clearCopy();
   try {
-    await navigator.clipboard.writeText(calculate(state).main);
+    await navigator.clipboard.writeText(value);
     if (at !== revision) return;
     get('copy').classList.add('copied');
     get('status').textContent = 'Copied';
     feedback = window.setTimeout(clearCopy, 2000);
   } catch {
-    if (at === revision)
+    if (at !== revision) return;
+    if (id !== 'stone') {
       get('fallback').textContent = 'Select the result to copy it manually.';
+      return;
+    }
+    const manual = document.createElement('input');
+    manual.readOnly = true;
+    manual.value = value;
+    manual.setAttribute('aria-label', 'Value to copy manually');
+    get('fallback').replaceChildren('Copy this value manually.', manual);
+    manual.focus();
+    manual.select();
   }
-};
+}
+
+if (id === 'stone') {
+  const toggle = field('copy-toggle');
+  const list = get('copy-list');
+  const options = [...list.querySelectorAll('button')];
+  function menu(open: boolean) {
+    list.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.onclick = () => menu(!!list.hidden);
+  get('copy-options').onkeydown = event => {
+    if (event.key === 'Escape') {
+      menu(false);
+      toggle.focus();
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      menu(true);
+      const i = options.indexOf(document.activeElement as HTMLButtonElement);
+      const next = event.key === 'ArrowDown' ? i + 1 : i <= 0 ? options.length - 1 : i - 1;
+      options[next % options.length].focus();
+    }
+  };
+  for (const option of options) {
+    option.onclick = () => {
+      menu(false);
+      toggle.focus();
+      const part = option.dataset.part as 'st' | 'rest' | 'decimal';
+      copyValue(stoneReading(state)[part]);
+    };
+  }
+  // Close after a pointer click so collapsing the panel cannot move its target.
+  for (const event of ['click', 'focusin'])
+    document.addEventListener(event, e => {
+      if (e.type === 'focusin' && !(e.target as Element).matches(':focus-visible')) return;
+      if (!get('copy-options').contains(e.target as Node)) menu(false);
+    });
+}
 
 (get('calculator') as HTMLFieldSetElement).disabled = false;

@@ -22,10 +22,10 @@ export function getStaticPaths(){
 }
 interface Props { id:ToolId }
 const {id}=Astro.props;
-const modified=id==='heat'?'2026-12-27':id==='jug'?'2026-12-26':updated;
+const modified=id==='stone'||id==='heat'?'2026-12-27':id==='jug'?'2026-12-26':updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const related: ToolId[] = id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
+const related: ToolId[] = id==='stone'?['weight','kilos','pounds']:id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
   ...ids.filter(other => other !== id && tools[other].category === category),
   ...ids.filter(other => tools[other].category !== category && !['digital-storage','motoring','speed-pressure'].includes(category)),
 ].slice(0, 4);
@@ -50,7 +50,7 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
-    <a class="link text-meta mt-2" id={id==='heat'||id==='jug'?'chart-link':undefined} href="#caption-0">{id==='heat'||id==='jug'?sections[1][0]:'View reference table'} ↓</a>
+    <a class="link text-meta mt-2" id={id==='stone'||id==='heat'||id==='jug'?'chart-link':undefined} href="#caption-0">{id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'?sections[1][0]:'View reference table'} ↓</a>
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section>
@@ -59,6 +59,7 @@ const schema={'@context':'https://schema.org','@graph':[
         {id==='liquid' && position===0 && <p class="mb-2">Simply multiply the number of litres by the weight of one litre.</p>}
         {id==='jug' && position===0 && <p class="mb-2">To convert grams to millilitres, divide the weight by the ingredient’s density.</p>}
         {position===0 && formula && <p class="mb-2 font-semibold">{formula}</p>}
+        {id==='stone' && position===0 && <h3 class="mt-4 mb-1">How to work it out in your head</h3>}
         {id==='heat' && position===0 ? <>
           <h3 class="mt-4">Step 1 — Subtract 32</h3>
           <p>Water freezes at 32°F, but on the Celsius scale, it freezes at 0°C. That's why we start by subtracting 32 from the Fahrenheit temperature.</p>
@@ -72,7 +73,7 @@ const schema={'@context':'https://schema.org','@graph':[
           <p><strong>20 + 273.15 = 293.15 K</strong></p>
           <p><strong>Your room temperature of 68°F is equal to 293.15 K.</strong></p>
           <p>The shorter formula in the FAQ gives the same result as these three steps.</p>
-        </> : <p>{body}</p>}
+        </> : body && <p id={id==='stone' && index===0?'chart-help':undefined}>{body}</p>}
         {id==='liquid' && position===0 && <p class="mt-2">A density in g/ml has the same number in kg/L. To find the volume from a weight in grams, convert <a class="link" href={path('jug')}>grams to ml</a>.</p>}
         {id==='jug' && index===0 && <p class="mt-2">If your recipe uses cups, try our <a class="link" href={path('gramCups')}>grams to cups converter</a>.</p>}
         {id==="pounds" && index===0 && <div class="flex flex-wrap gap-x-4">
@@ -102,6 +103,16 @@ const schema={'@context':'https://schema.org','@graph':[
         </section>)}
       </section>)}
       {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
+      {id==='stone' && <section>
+        <h2>How to enter your weight on a form</h2>
+        <h3 class="mb-1">Which number should I copy into a form?</h3>
+        <p>For 100 lb, choose the format the form asks for.</p>
+        <ul class="list-disc pl-5 my-2">
+          <li><strong>Separate st and lb boxes</strong> — Enter 7 in the st box and 2 in the lb box.</li>
+          <li><strong>One box for decimal stone</strong> — Enter 7.1429. Typing 7.2 would mean 7 st 2.8 lb.</li>
+        </ul>
+        <p>Use Copy for the full result with units. For numbers only, select the arrow next to Copy and choose Whole stones, Extra pounds or Decimal stone.</p>
+      </section>}
       <h2>Frequently asked questions</h2>
       {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}
       <h2>Sources</h2>
@@ -120,9 +131,16 @@ const schema={'@context':'https://schema.org','@graph':[
       </ul>
     </nav>}
     {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
+    {id==='stone' && <a class="link mt-2" href="/weight-mass/">All weight and mass converters</a>}
   </div>
 </Layout>
 <style>
+  [data-tool="stone"] .reference-frame table { min-inline-size: 0; }
+  [data-tool="stone"] .reference-frame :is(th,td) { padding-inline: .375rem; }
+  [data-tool="stone"] table[data-columns="3"] tr > :first-child { inline-size: 25%; }
+  [data-tool="stone"] table[data-columns="3"] tr > :nth-child(2) { inline-size: 43%; }
+  [data-tool="stone"] table[data-columns="2"] tr > :first-child { inline-size: 50%; }
+  [data-tool="stone"] article section p + p { margin-block-start:.5rem; }
   [data-tool="heat"] .reference-frame table { min-inline-size: 0; }
   [data-tool="heat"] article section p + p { margin-block-start: .5rem; }
   [data-tool="hebrew"] table tr > :first-child, [data-tool="terabytes"] table tr > :first-child {inline-size:42%}
