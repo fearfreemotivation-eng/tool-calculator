@@ -1,3 +1,4 @@
+import { heatFormula, heatTitle } from './heat';
 import {
   kg,
   ml,
@@ -392,27 +393,21 @@ export const guides: Record<import('../config').Id, Guide> = {
     sections: [
       [
         'How to convert Fahrenheit to kelvin',
-        `F is your Fahrenheit reading. Subtract ${zeroCInF} and multiply by ${degreesRatio} to get Celsius. Add ${kelvinAtZeroC} to get kelvin.`,
+        '',
       ],
       [
-        'Fahrenheit to Kelvin chart',
+        heatTitle(false),
         weightText(`The first row shows absolute zero. At standard atmospheric pressure, water freezes at ${zeroCInF} °F and boils at ${fmt(temperature(kelvinAtZeroC + 100, true).f)} °F.`),
         0,
       ],
     ],
-    formula: `K = (F − ${zeroCInF}) × ${degreesRatio} + ${kelvinAtZeroC}`,
+    formula: heatFormula(false),
     furtherReading: [
       {
-        heading: 'Worked examples',
-        topics: [
-          [
-            weightText(`0 °F is about ${k(0)}`),
-            weightText(`Subtracting ${zeroCInF} gives −${zeroCInF}. Multiply by ${degreesRatio} to get about ${minus(fmt(temperature(0).c))} °C, then add ${kelvinAtZeroC}.`),
-          ],
-          [
-            weightText(`68 °F is ${k(68)}`),
-            weightText(`For a room at 68 °F, start with 68 − ${zeroCInF} = ${68 - zeroCInF}. Multiplying by ${degreesRatio} gives ${fmt(temperature(68).c)} °C. Add ${kelvinAtZeroC} to get ${k(68)}.`),
-          ],
+        heading: 'What is 1 degree Fahrenheit in kelvin?',
+        paragraphs: [
+          'A temperature of 1°F is approximately 255.93 K or −17.22°C.',
+          'However, if the temperature increases by 1°F, it increases by about 0.56 K. This is because Fahrenheit and kelvin use different-sized units.',
         ],
       },
       {

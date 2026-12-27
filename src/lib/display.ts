@@ -10,7 +10,7 @@ export function amountHelp({ id, reverse }: State) {
     case 'jug':
       return undefined;
     case 'heat':
-      return reverse ? 'Enter a value of zero or more in K.' : 'Tap +/− for a negative reading.';
+      return reverse ? undefined : 'Tap +/− for a negative reading.';
   }
 }
 export function suffix(s: State) {

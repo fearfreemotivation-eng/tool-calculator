@@ -1,9 +1,10 @@
+import { direction, heatFormula, heatSteps, heatTitle, kelvinPresets, temperatureText } from './heat';
 import './tableOverflow';
 import { chartTitle, foodNotes, jugNumber } from './jug';
 import { parse, parsePounds, fmt, splitStone, lbPerStone } from './convert';
 import { amountHelp, quantities, spaced, suffix, swapLabel } from './display';
 import {
-  defaults,
+  defaults, presets,
   calculate,
   tables,
   labels,
@@ -61,6 +62,38 @@ function clearCopy() {
   get('fallback').textContent = '';
   get('copy').classList.remove('copied');
 }
+const disclosure = get('show-steps');
+function showSteps(open: boolean) {
+  disclosure.setAttribute('aria-expanded', String(open));
+  disclosure.textContent = open ? 'Hide calculation' : 'Show calculation';
+  get('steps').hidden = !open;
+}
+if (disclosure) disclosure.onclick = () => {
+  showSteps(!!get('steps').hidden);
+  if (!get('steps').hidden) renderSteps(parse(state.raw));
+};
+
+function renderSteps(n: number) {
+  const { reverse } = state;
+  const label = document.createElement('strong');
+  label.textContent = direction(reverse) + ' formula';
+  const formula = document.createElement('p');
+  formula.textContent = heatFormula(reverse);
+  const list = document.createElement('ol');
+  list.className = 'list-decimal pl-5';
+  for (const [heading, line] of heatSteps(n, reverse)) {
+    const item = document.createElement('li');
+    item.className = 'mt-2';
+    const title = document.createElement('strong');
+    title.textContent = heading;
+    const arithmetic = document.createElement('p');
+    arithmetic.textContent = spaced(line);
+    item.append(title, arithmetic);
+    list.append(item);
+  }
+  get('steps').replaceChildren(label, formula, list);
+}
+
 function update(refresh = false, editing = false) {
   revision++;
   clearCopy();
@@ -70,7 +103,19 @@ function update(refresh = false, editing = false) {
   const swap = get('swap');
   swap.title = swapLabel(state);
   swap.setAttribute('aria-label', swap.title);
-  if (get('presets')) get('presets').hidden = state.reverse;
+  if (id === 'heat') {
+    get('sign').hidden = get('amount-help').hidden = state.reverse;
+    if (refresh) {
+      const title = heatTitle(state.reverse);
+      get('caption-0').textContent = title;
+      get('chart-link').textContent = title + ' ↓';
+      const values = state.reverse ? kelvinPresets : presets.heat!;
+      chips.forEach((chip, i) => {
+        chip.dataset.preset = String(values[i]);
+        chip.textContent = temperatureText(String(values[i]));
+      });
+    }
+  } else if (get('presets')) get('presets').hidden = state.reverse;
   if (get('density-help')) get('density-help').hidden = !custom;
   get('unit').textContent = labels(state);
   get('suffix').textContent = suffix(state);
@@ -117,6 +162,10 @@ function update(refresh = false, editing = false) {
   try {
     const out = calculate(state);
     n = parse(state.raw, id === 'ounce');
+    if (disclosure) {
+      get('working').hidden = false;
+      if (!get('steps').hidden) renderSteps(n);
+    }
     quantities(out.main).forEach(({ digits, unit }, i) => {
       const group = document.createElement('span'),
         small = document.createElement('small');
@@ -145,7 +194,11 @@ function update(refresh = false, editing = false) {
     field('copy').disabled = true;
     get('detail').textContent = '';
     get('announcement').textContent = '';
-    if (!editing) {
+    if (disclosure) {
+      get('steps').replaceChildren();
+      get('working').hidden = true;
+    }
+    if (!editing || (id === 'heat' && !/^[+−-]?\.?$/.test(state.raw.trim()))) {
       let target = 'amount';
       try {
         const amount = parse(state.raw, id === 'ounce');
@@ -170,22 +223,23 @@ function update(refresh = false, editing = false) {
       error.hidden = false;
     }
   }
-  const unit = suffix({ ...state, reverse: false });
+  const unit = suffix(id === 'heat' ? state : { ...state, reverse: false });
   if (get('quick')) get('quick').textContent = unit;
   for (const b of chips) {
     b.setAttribute('aria-label', b.textContent + ' ' + unit);
     b.setAttribute(
       'aria-pressed',
-      String(!state.reverse && n === Number(b.dataset.preset)),
+      String((id === 'heat' || !state.reverse) && n === Number(b.dataset.preset)),
     );
   }
   box.forEach((table, i) => {
+    if (refresh && id === 'heat') return;
     const compatible =
       state.volume === 'L' &&
       state.mode === 'oz' &&
-      i === (id === 'jug' ? 0 : Number(state.reverse));
+      i === (id === 'jug' || id === 'heat' ? 0 : Number(state.reverse));
     for (const row of table.tBodies[0].rows) {
-      if (compatible && n === Number(row.cells[0].textContent))
+      if (compatible && n === Number(id === 'heat' ? row.cells[0].dataset.value : row.cells[0].textContent))
         row.setAttribute('aria-current', 'true');
       else row.removeAttribute('aria-current');
     }
@@ -204,12 +258,17 @@ function update(refresh = false, editing = false) {
           : '';
       [headers, ...rows].forEach((cells, j) => {
         const row = table.rows[j];
+        if (id === 'heat' && j) {
+          if (n === Number(cells[0])) row.setAttribute('aria-current', 'true');
+          else row.removeAttribute('aria-current');
+        }
         row.replaceChildren(
           ...cells.map((text, k) => {
             const cell = document.createElement(j && k ? 'td' : 'th');
             if (cell instanceof HTMLTableCellElement && (!j || !k))
               cell.scope = j ? 'row' : 'col';
-            cell.textContent = spaced(text);
+            if (id === 'heat' && j && !k) cell.dataset.value = text;
+            cell.textContent = id === 'heat' ? temperatureText(text) : spaced(text);
             return cell;
           }),
         );
@@ -296,6 +355,7 @@ function sync(editing = false) {
 get('reset').onclick = () => {
   previous = undefined;
   generated = false;
+  if (disclosure) showSteps(false);
   state = defaults(id);
   sync();
 };
@@ -330,7 +390,7 @@ get('swap').onclick = () => {
 };
 for (const b of chips)
   b.onclick = () => {
-    if (state.reverse) return;
+    if (state.reverse && id !== 'heat') return;
     previous = undefined;
     generated = false;
     state.raw = b.dataset.preset!;
@@ -339,8 +399,10 @@ for (const b of chips)
 if (get('sign'))
   get('sign').onclick = () => {
     previous = undefined;
+    generated = false;
     const raw = state.raw.trim();
     state.raw = /^[-−]/.test(raw) ? raw.slice(1) : '-' + raw.replace(/^\+/, '');
+    amount.focus({ preventScroll: true });
     sync(!raw || raw === '-' || raw === '−');
   };
 

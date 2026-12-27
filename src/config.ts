@@ -92,13 +92,13 @@ const originalTools = {
     slug: 'fahrenheit-to-kelvin',
     name: 'Fahrenheit to kelvin',
     keywords: 'f °f k c °c celsius degree degrees',
-    title: 'Fahrenheit to Kelvin - Free Online Converter and Formula',
+    title: 'Fahrenheit to Kelvin – Instant Converter & Formula',
     description:
-      'Convert Fahrenheit to kelvin and see the temperature in Celsius too. Check 0 °F, water’s freezing and boiling points and absolute zero in the table.',
+      'Convert Fahrenheit to Kelvin instantly with our free calculator. Enter °F to see kelvin and Celsius, with the formula and step-by-step working.',
     h1: 'Fahrenheit to Kelvin Converter',
     lead:
-      'Enter the temperature shown on your thermometer. A reading of 1 °F is about 255.93 K, while a rise of 1 °F is a change of just over half a kelvin.',
-    intro: 'Convert Fahrenheit to kelvin, with Celsius shown alongside.',
+      'Imagine your thermometer shows 68°F. You want to know what that temperature is in kelvin. To find out, first convert Fahrenheit to Celsius, then convert Celsius to kelvin.',
+    intro: 'Get your temperature in kelvin instantly. Just enter the Fahrenheit value.',
     initial: 0,
   },
 } as const;

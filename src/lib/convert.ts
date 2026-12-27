@@ -116,7 +116,7 @@ export const ml = (g: number, density: number, reverse = false) =>
 export function temperature(n: number, reverse = false) {
   if (n < (reverse ? 0 : absoluteZero))
     throw Error(
-      reverse ? 'Kelvin cannot be negative.' : 'Enter −459.67 °F or higher.',
+      reverse ? 'Kelvin cannot be below 0 K.' : 'Absolute zero is −459.67 °F. Enter this value or higher.',
     );
   const { numerator, denominator } = fahrenheitRatio;
   const k = reverse ? n : ((n - absoluteZero) * numerator) / denominator;

@@ -114,9 +114,9 @@ try {
       /divide the grams by the same number/i,
     ],
     heat: [
-      /0 °F is about 255\.37 K/i,
-      /−17\.78 °C/,
-      /K = \(F − 32\) × 5\/9 \+ 273\.15/,
+      /68°F is equal to 293\.15 K/i,
+      /1°F is approximately 255\.93 K or −17\.22°C/,
+      /K = \(°F − 32\) × 5\/9 \+ 273\.15/,
       /300 K.*80\.33 °F/i,
       /−459\.67 °F/,
       /−40 °F is 233\.15 K/,
@@ -268,7 +268,7 @@ try {
         assert.match(guide, answer, url + ' ' + answer);
       assert.equal(
         await el('time').innerText(),
-        new Date(id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
+        new Date(id==='heat'?'2026-12-27':id==='jug'?'2026-12-26':fresh?'2026-12-24':updated).toLocaleDateString('en-GB', {
           dateStyle: 'long',
           timeZone: 'UTC',
         }),
@@ -326,7 +326,11 @@ try {
         const topics = title => el('article > section').filter({ has: page.getByRole('heading', {name: title, exact: true}) }).locator('h3');
         const examples = await topics('Worked examples').count();
         const mistakes = await topics('Common mistakes').count();
-        assert(examples > 0 && examples <= 3);
+        if (id === 'heat') {
+          assert.equal(examples, 0);
+          assert.doesNotMatch(guide, /Worked examples/i);
+          assert.equal(await topics('How to convert Fahrenheit to kelvin').count(), 3);
+        } else assert(examples > 0 && examples <= 3);
         assert(mistakes > 0 && mistakes <= 2);
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
@@ -339,7 +343,7 @@ try {
           liquid: [5],
           ounce: [8, 3],
           jug: [13],
-          heat: [7],
+          heat: [12],
         };
         assert.deepEqual(await el('tbody').evaluateAll(nodes => nodes.map(n => n.rows.length)), rows[id]);
       }
@@ -633,7 +637,7 @@ try {
       if (id === 'heat') {
         await fill('-1');
         await el('#amount').blur();
-        await result('Kelvin cannot be negative.');
+        await result('Kelvin cannot be below 0 K.');
       }
       await click('reset');
       await result(expected[id]);

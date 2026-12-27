@@ -1,3 +1,4 @@
+import { temperatureText } from './heat';
 import { jugChart, jugDensities, jugNumber } from './jug';
 import { type Id, tools } from '../config';
 import {
@@ -98,8 +99,8 @@ export function calculate(s: State) {
   if (id === 'heat') {
     const { f, k, c } = temperature(n, r);
     return {
-      main: r ? fmt(f) + ' °F' : fmt(k) + ' K',
-      detail: fmt(c) + ' °C',
+      main: temperatureText(fmt(r ? f : k)) + (r ? ' °F' : ' K'),
+      detail: temperatureText(fmt(c)) + ' °C',
       value: r ? f : k,
     };
   }
@@ -189,10 +190,16 @@ export function tables(s: State) {
       ];
     case 'heat':
       return [
-        grid(['°F', 'K', '°C'], [-459.67, -40, 0, 32, 68, 98.6, 212], (n) => [
-          fmt(temperature(n).k),
-          fmt(temperature(n).c),
-        ]),
+        grid(
+          s.reverse ? ['K', '°F', '°C'] : ['°F', 'K', '°C'],
+          s.reverse
+            ? [0, 100, 200, 233.15, 250, 255.37, 273.15, 293.15, 298.15, 300, 310.15, 373.15]
+            : [-459.67, -40, 0, 1, 32, 50, 59, 68, 77, 98.6, 100, 212],
+          (n) => {
+            const { f, k, c } = temperature(n, s.reverse);
+            return [fmt(s.reverse ? f : k), fmt(c)];
+          },
+        ),
       ];
     case 'ounce': {
       const u = s.mode === 'fluid' ? s.region : s.mode;
