@@ -6,6 +6,8 @@ import {initial} from '../../lib/toolForm';
 import {forms} from '../../lib/forms';
 import {newTools,type NewId} from '../../newTools';
 const isNew=(key:ToolId):key is NewId=>key in newTools;
+import {ageExample} from '../../lib/birthYear';
+import {today} from '../../lib/calendar';
 import Measure from '../../components/Measure.astro';
 import AreaGuide from '../../components/AreaGuide.astro';
 import HeightGuide from '../../components/HeightGuide.astro';
@@ -28,11 +30,12 @@ export function getStaticPaths(){
 }
 interface Props { id:ToolId }
 const {id}=Astro.props;
-const modified=['stone','heat','ounce','weight','pounds','area','height','angle'].includes(id)?'2026-12-27':id==='jug'?'2026-12-26':updated;
+const modified=['stone','heat','ounce','weight','pounds','area','height','angle','birthday','birthDate','birthYear','until'].includes(id)?'2026-12-27':id==='jug'?'2026-12-26':updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
 const massChart=id==='weight'||id==='pounds';
-const related: ToolId[] = id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
+const dateTool=['birthday','birthDate','until','birthYear'].includes(id);
+const related: ToolId[] = dateTool?[]: id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
   id==='pounds'?['weight','stone','kilos','ounce']:
   id==='ounce'?['jug','gramCups','fluidOz','pounds']:
   id==='stone'?['weight','kilos','pounds']:id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
@@ -42,7 +45,7 @@ const related: ToolId[] = id==='angle'?[]:id==='height'?['linear']:id==='area'?[
 const {sections,formula,furtherReading,faq,sources}=isNew(id)?forms[id].guide:isMeasure(id)?measureGuides[id]:guides[id];
 const chartId=massChart?sections[1][0].toLowerCase().replaceAll(' ','-'):undefined;
 const grids=isNew(id)?[forms[id].table]:isMeasure(id)?[reference[id]]:tables(defaults(id));
-const key=isNew(id)?(id==='birthday'||id==='until'?undefined:forms[id].calculate(initial(forms[id]),Date.now()).key):isMeasure(id)?read[id](initialEntry(id)).key:String(tools[id].initial);
+const key=isNew(id)?(dateTool?undefined:forms[id].calculate(initial(forms[id]),Date.now()).key):isMeasure(id)?read[id](initialEntry(id)).key:String(tools[id].initial);
 const url=absolute(path(id));
 const crumbs=[['Home','/'],[categories[category][0],'/'+category+'/'],[name,path(id)]];
 const schema={'@context':'https://schema.org','@graph':[
@@ -61,12 +64,26 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
-    <a class="link text-meta mt-2" id={massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'?sections[1][0]:'View reference table'} ↓</a>
+    {id!=='birthDate' && <a class="link text-meta mt-2" id={dateTool||massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'||dateTool?sections[1][0]:'View reference table'} ↓</a>}
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section id={index===0?chartId:undefined} tabindex={massChart&&index===0?-1:undefined}>
         <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:id==='heat' && position===0?'guide':undefined}>{heading}</h2>
-        {position===0 && <p class="mb-2">{tool.lead}</p>}
+        {position===0 && id!=='birthYear' && <p class="mb-2">{tool.lead}</p>}
+        {id==='birthYear' && position===0 && <>
+         <div id="age-example">{ageExample(today(Date.now())).map(parts=><p>{parts.map((part,i)=>i%2?<strong>{part}</strong>:part)}</p>)}</div>
+         <p class="mt-3">{tool.lead}</p>
+        </>}
+        {id==='birthday'&&position===0&&<>
+          <p>Imagine your birthday is on <strong>15 March</strong>. Count six months ahead, and you'll reach <strong>15 September</strong>. That's your half birthday.</p>
+          <p class="mt-2">It's a little like having a second, smaller birthday halfway through the year.</p>
+          <h3 class="mt-4 mb-1">How many days is half a year?</h3>
+          <p>Half a normal year is <strong>182 days and 12 hours</strong>. In a leap year, it's <strong>183 days</strong>.</p>
+          <p class="mt-2">But finding your half birthday is slightly different. Since some months have 30 days, others have 31, and February has even fewer, the calculator counts six calendar months instead.</p>
+          <h3 class="mt-4 mb-1">What if your birthday falls on the 31st?</h3>
+          <p>Suppose your birthday is on <strong>31 August</strong>. Six months later is February, which doesn't have 31 days.</p>
+          <p class="mt-2">In that case, your half birthday falls on <strong>28 February</strong>, or <strong>29 February</strong> in a leap year.</p>
+        </>}
         {id==='liquid' && position===0 && <p class="mb-2">Simply multiply the number of litres by the weight of one litre.</p>}
         {id==='jug' && position===0 && <p class="mb-2">To convert grams to millilitres, divide the weight by the ingredient’s density.</p>}
         {position===0 && formula && <p class="mb-2 font-semibold">{formula}</p>}
@@ -118,6 +135,7 @@ const schema={'@context':'https://schema.org','@graph':[
             {weightRanges('kg').map(({first,last,label})=><option value={first} selected={tools.weight.initial>=first&&tools.weight.initial<=last}>{label}</option>)}
           </select>
         </label>}
+        {id==='birthYear' && index===0 && <label class="block mt-3">Age range<select id="year-range" class="block max-w-full w-48">{Array.from({length:10},(_,i)=><option selected={i===1} value={i*10}>{i*10}–{i===9?100:i*10+9}</option>)}</select></label>}
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
           <p class="text-meta"></p>
@@ -166,13 +184,20 @@ const schema={'@context':'https://schema.org','@graph':[
         <p>Use Copy for the full result with units. For numbers only, select the arrow next to Copy and choose Whole stones, Extra pounds or Decimal stone.</p>
       </section>}
       <h2>Frequently asked questions</h2>
-      {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{answer}</p></details>)}
+      {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{id==='birthDate'&&answer.includes('Half Birthday Calculator')?<>{answer.split('Half Birthday Calculator')[0]}<a class="link" href={path('birthday')}>Half Birthday Calculator</a>{answer.split('Half Birthday Calculator')[1]}</>:answer}</p></details>)}
       <h2>Sources</h2>
       {id==='liquid' && <p class="mb-2">Densities vary with temperature and composition. Vegetable oil uses the FAO/INFOODS figure for soya oil (0.927 kg/L). Temperature not specified by source.</p>}
       {id==='jug' && <p class="mb-2">These are estimates. We divide the weight per US cup by 236.5882365 ml for King Arthur ingredients and 350 g by 250 ml for golden syrup. Honey and sunflower oil were measured at 20 °C. The other sources give no temperature for the figures used here.</p>}
       {sources.map(([label,href])=><div><a class="link" href={href}>{label} ↗</a></div>)}
       <p class="mt-4 text-sm text-muted">Last updated <time datetime={modified}>{new Date(modified).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
     </article>
+    {dateTool&&<nav aria-label="Useful links" id="date-links">
+      <h2>{id==='until'?'Useful links':'Related tools'}</h2>
+      <Tools list={id==='birthday'?['until','birthYear','birthDate']:id==='until'?['birthday','birthYear']:id==='birthYear'?['birthday','until','birthDate']:['birthday','birthYear','until']}
+        labels={{birthday:'Half Birthday Calculator',until:id==='birthday'?'How Many Days Until':'How Many Days Until Calculator',birthYear:id==='until'||id==='birthday'?'What Year Was I Born':'What Year Was I Born Calculator',birthDate:'Birthday Calculator'}}/>
+      <a class="link" href="/date-time/">{id==='birthday'?'Date & Time Hub':'Date & Time Calculators'}</a>
+      {id==='until'&&<div><a class="link" href="#caption-0">Upcoming dates in the UK</a></div>}
+    </nav>}
     {id==='angle' && <nav aria-label="Useful links" id="angle-links">
       <h2>Useful links</h2>
       <ul>
@@ -201,6 +226,15 @@ const schema={'@context':'https://schema.org','@graph':[
   </div>
 </Layout>
 <style>
+  :is([data-tool="birthYear"],[data-tool="until"]) .reference-frame table {min-inline-size:0;table-layout:auto}
+  :is([data-tool="birthYear"],[data-tool="until"]) .reference-frame :is(th,td){padding-inline:.25rem}
+  :is([data-tool="birthYear"],[data-tool="until"]) .reference-frame tr > :first-child{inline-size:auto}
+  [data-tool="until"] :global(.reference-frame button){text-align:left;min-height:44px}
+  #date-links .link{display:inline-flex;align-items:center;min-height:44px}
+  #age-example :global(strong){font-weight:700}
+  #age-example :global(p){margin-bottom:.5rem}
+  @media(max-width:25rem){:is([data-tool="birthYear"],[data-tool="until"]) .reference-frame table{font-size:var(--text-meta)}}
+
   #angle-table { min-inline-size: 0; }
   #angle-table :is(th,td) { padding-inline: .375rem; }
   #angle-links a { display: inline-flex; align-items: center; min-height: 44px; }

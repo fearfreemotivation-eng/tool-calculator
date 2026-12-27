@@ -1,7 +1,14 @@
 import { today, stamp, isoDate, ukDate, dayMs } from './calendar';
 import type { ToolForm } from './toolForm';
-import {completed,ageText,yearText,yearOf,longDate,plural} from './civil';
-export {completed};
+import {
+  completed,
+  ageText,
+  yearText,
+  yearOf,
+  longDate,
+  plural,
+} from './civil';
+export { completed };
 function boundary(year: number, ref: string) {
   const date = yearText(year) + ref.slice(4);
   // 29 February in a non-leap birth year ends at the 28th.
@@ -27,16 +34,51 @@ export function range(age: number, ref: string) {
     due: start.slice(0, 4) === end.slice(0, 4) ? '' : yearText(passed - 1),
   };
 }
-export function yearTable(ref:string,start=10,turn=false){
- const headers=turn?['Age turned','Birth year']:['Age','Birthday passed','Still due'];
- const rows=Array.from({length:start===90?11:10},(_,i)=>{
- const age=start+i;
- const r=age<yearOf(ref)?range(age,ref):undefined;
- return [String(age),r?.passed??'—',...(turn?[]:[r?.due||'None'])];
- });
- return {headers,rows};
+export function yearTable(ref: string, start = 10, turn = false) {
+  const headers = turn
+    ? ['Age turned', 'Birth year']
+    : ['Age', 'Birthday passed', 'Still due'];
+  const rows = Array.from({ length: start === 90 ? 11 : 10 }, (_, i) => {
+    const age = start + i;
+    const r = age < yearOf(ref) ? range(age, ref) : undefined;
+    return [String(age), r?.passed ?? '—', ...(turn ? [] : [r?.due || 'None'])];
+  });
+  return { headers, rows };
 }
-const current=today(Date.now());
+// Odd-numbered fragments are emphasised in both static and live examples.
+export function ageExample(ref: string) {
+  const y = yearOf(ref),
+    passed = y - 18,
+    due = passed - 1;
+  if (passed < 1)
+    return [['Choose a later reference date to see the age-18 example.']];
+  const both = !ref.endsWith('12-31') && due > 0;
+  const rows: string[][] = [];
+  const paragraph = (...parts: string[]) => rows.push(parts);
+  if (both)
+    paragraph(
+      "If you're 18 in " + y + ', you were born in either ',
+      String(due),
+      ' or ',
+      String(passed),
+      ". It depends on whether you've had your birthday this year.",
+    );
+  else
+    paragraph(
+      "If you're 18 on " + longDate(ref) + ', you were born in ',
+      String(passed),
+      '.',
+    );
+  paragraph('', "If you've already had your birthday");
+  paragraph(y + ' − 18 = ', String(passed));
+  if (both) {
+    paragraph('', 'If your birthday is still coming up');
+    paragraph(y + ' − 18 − 1 = ', String(due));
+  }
+
+  return rows;
+}
+const current = today(Date.now());
 export const birthYear: ToolForm = {
   rows: [
     [
@@ -58,21 +100,30 @@ export const birthYear: ToolForm = {
     [{ id: 'amount', label: 'Your age', kind: 'numeric', value: '18' }],
   ],
   helper: 'Count a birthday today as Yes. Dates use London time.',
-  presets:Object.fromEntries([16,17,18,19,21,25].map(a=>[a,String(a)])),
-  calculate({ amount, mode, had, direction,asOf }, now) {
-    const ref=asOf||today(now);
+  presets: Object.fromEntries(
+    [16, 17, 18, 19, 21, 25].map((a) => [a, String(a)]),
+  ),
+  calculate({ amount, mode, had, direction, asOf }, now) {
+    const ref = asOf || today(now);
     stamp(ref);
-    const reference='As of '+longDate(ref)+(asOf?'':' · London time');
+    const reference = 'As of ' + longDate(ref) + (asOf ? '' : ' · London time');
     if (direction === 'reverse') {
       const match = /^(\d\d)\/?(\d\d)\/?(\d{4})$/.exec(amount);
       if (!match) throw Error('Enter a birth date as DD/MM/YYYY.');
       const birth = match[3] + '-' + match[2] + '-' + match[1];
       const age = completed(birth, ref);
       return {
-        main:plural(age,'year')+' old',
-        detail:ageText(birth,ref),
-        key:String(age),reference,born:birth.slice(0,4),
-        copy:plural(age,'year')+' old · '+ageText(birth,ref)+' · '+reference,
+        main: plural(age, 'year') + ' old',
+        detail: ageText(birth, ref),
+        key: String(age),
+        reference,
+        born: birth.slice(0, 4),
+        copy:
+          plural(age, 'year') +
+          ' old · ' +
+          ageText(birth, ref) +
+          ' · ' +
+          reference,
         swap: {
           amount: String(age),
           mode: 'age',
@@ -95,31 +146,42 @@ export const birthYear: ToolForm = {
       : had === 'no'
         ? r.due + '-12-31'
         : r.end;
+    const main = both ? r.due + ' or ' + r.passed : year;
+    const yes =
+      r.passed +
+      " — You've already had your birthday " +
+      (asOf ? 'by ' + longDate(ref) : 'this year') +
+      '.';
+    const no =
+      r.due +
+      ' — Your birthday is still coming up' +
+      (asOf ? ' in ' + yearOf(ref) : '') +
+      '.';
+    const detail = turning
+      ? 'Turning ' + Number(amount) + ' in ' + yearOf(ref)
+      : both
+        ? yes + '\n' + no
+        : had === 'no'
+          ? no
+          : yes;
     return {
-      main: both ? r.due + ' or ' + r.passed : year,
-      detail:
-        ukDate(start) +
-        ' to ' +
-        ukDate(end) +
-        ' inclusive · ' +
-        (turning
-          ? 'Turning ' + Number(amount) + ' this year'
-          : 'As of ' + ukDate(ref)),
-      key: turning ? undefined : String(Number(amount)),
+      main,
+      detail,
+      reference,
+      range: ukDate(start) + ' to ' + ukDate(end) + ' inclusive',
+      key: String(Number(amount)),
+      born: both ? '' : year,
+      copy: main + ' · ' + reference + '\n' + detail,
       swap: { direction: 'reverse', amount: ukDate(start), mode, had },
     };
   },
   table: yearTable(current),
   guide: {
-    formula:
-      'Birth year = current year − age − 1 if your birthday is still due, or current year − age otherwise.',
+    formula: '',
     sections: [
+      ["If I'm 18, what year was I born?", ''],
       [
-        'Your age today or this year',
-        'For the age you turn this year, subtract that age from the year. For your current age, go back one more year if your birthday is still to come.',
-      ],
-      [
-        'Birth years by current age',
+        'Birth Year by Age',
         'As of ' +
           ukDate(current) +
           ' in London. A birthday today counts as passed.',
@@ -127,37 +189,6 @@ export const birthYear: ToolForm = {
       ],
     ],
     furtherReading: [
-      {
-        heading: 'Worked examples',
-        topics: [
-          [
-            'Aged 18 on ' + ukDate(fixture),
-            'With a birthday already celebrated, the year is ' +
-              example.passed +
-              '. With a birthday still due, it’s ' +
-              example.due +
-              '. The full range is ' +
-              ukDate(example.start) +
-              ' to ' +
-              ukDate(example.end) +
-              ' inclusive.',
-          ],
-          [
-            'Turning 18 in 2026',
-            'Everyone turning 18 during 2026 was born in ' +
-              example.passed +
-              ', even if they’re still 17 in December.',
-          ],
-          [
-            'Aged 19 with a birthday still due',
-            'On ' +
-              ukDate(fixture) +
-              ', that puts your birth year in ' +
-              range(19, fixture).due +
-              '.',
-          ],
-        ],
-      },
       {
         heading: 'From a birth date to your age',
         paragraphs: [

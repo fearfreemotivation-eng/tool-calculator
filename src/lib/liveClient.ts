@@ -6,7 +6,9 @@ import './tableOverflow';
 import { forms } from './forms';
 import { initial, type Answer, type Values } from './toolForm';
 import { calendarFile } from './birthday';
-import { targetDate } from './until';
+import { dateUI } from './dateClient';
+import { targetDate,instants } from './until';
+import {duration} from './civil';
 import { today } from './calendar';
 import { quantities, spaced } from './display';
 import { poundsReading, poundsTable } from './pounds';
@@ -24,6 +26,12 @@ let values: Values, previous: Values | undefined, answer: Answer | undefined;
 let feedback = 0,
   announce = 0,
   lastDay = '';
+let remembered='',generated=false;
+const date=['birthday','until','birthDate','birthYear'].includes(id)?dateUI(id,data=>{
+ Object.assign(values,data);
+ previous=undefined;
+ sync();
+}):undefined;
 const buttons = root.querySelectorAll<HTMLButtonElement>('[data-preset]');
 const more = get('more-units');
 function showUnits(open: boolean) {
@@ -39,6 +47,14 @@ function clear() {
 }
 function render(tick = false) {
   const now = Date.now();
+  const sameDay=date && lastDay===today(now);
+  if(tick&&sameDay&&id==='birthDate'){
+    if(answer?.event&&answer.event>lastDay){
+      const left=instants(answer.event)[0]-now;
+      get('live-time').textContent='Exact time left · '+duration(Math.ceil(left/1000));
+    }
+    return;
+  }
   if (id === 'linear') {
     for (const key of Object.keys(values))
       if (/^(run|opening)\d/.test(key)) delete values[key];
@@ -51,10 +67,11 @@ function render(tick = false) {
   }
   if (id === 'bytes') values.limit = input('limit').value;
   if (id === 'hebrew') calendarMonths(values);
-  if (!tick) clear();
+  if (!tick || !sameDay) clear();
   const reverse = values.direction === 'reverse';
   let message = '';
   try {
+    date?.prepare(values);
     if (id === 'exam' && input('start').validity.badInput)
       throw Error('Complete the start time or clear it.');
     if (id === 'until' && input('time').validity.badInput)
@@ -65,20 +82,22 @@ function render(tick = false) {
       answer = reading;
     } else answer = form.calculate(values, now);
   } catch (e) {
-    message = (e as Error).message;
+    const partial=id==='birthDate'&&(!values.amount||!values.month||/^\d{1,3}$/.test(values.year));
+    message = partial?'':(e as Error).message;
     answer = undefined;
   }
   if (id === 'birthYear' || id === 'patio') values.direction ??= 'forward';
   batch6Fields(id, values, answer);
-  updateFields(id, values, form, !!answer, now);
-  if (id === 'birthday' || id === 'until' || id === 'birthYear')
+  updateFields(id, values, form, !!answer);
+  if(date)
     lastDay = today(now);
   if (
-    tick &&
+    tick && sameDay &&
     message === error.textContent &&
     get('result').dataset.value === (answer?.main ?? '')
   ) {
-    get('detail').textContent = spaced(answer?.detail ?? '');
+    date?.render(values,now,answer,true);
+    get('detail').textContent = answer?.detail ?? '';
     return;
   }
   values.repeated = answer?.repeated ? 'yes' : 'no';
@@ -179,13 +198,14 @@ function render(tick = false) {
   }
   error.hidden = !message;
   if (error.textContent !== message) error.textContent = message;
+  if(date)root.querySelectorAll('[aria-invalid]').forEach(n=>n.removeAttribute('aria-invalid'));
   if (message) {
     const field = message.startsWith('Voltage')
       ? 'volts'
       : message.startsWith('Power factor') ||
           message.startsWith('Enter a power factor')
         ? 'factor'
-        : id === 'until' && values.amount
+        : id === 'until' && values.amount && values.preset!=='personal'
           ? 'time'
           : document.activeElement instanceof HTMLInputElement
             ? document.activeElement.id
@@ -195,7 +215,7 @@ function render(tick = false) {
   copy.disabled = !answer;
   if (swap) swap.disabled = !answer?.swap && !reverse;
 
-  if (id === 'birthday') input('calendar').disabled = !answer;
+  date?.render(values,now,answer);
   const result = get('result');
   result.dataset.value = answer?.main ?? '';
   result.setAttribute('for', fields.map((f) => f.id).join(' '));
@@ -204,8 +224,7 @@ function render(tick = false) {
     if (
       id === 'exam' ||
       id === 'hebrew' ||
-      id === 'birthday' ||
-      id === 'birthYear' ||
+      date ||
       (id === 'patio' && reverse)
     )
       result.textContent = answer.main;
@@ -226,16 +245,16 @@ function render(tick = false) {
     const grid = reverse ? poundsTable(true) : form.table;
     updateMassChart(reverse ? 'Pounds to KG Conversion Chart' : 'KG to Pounds Conversion Chart',
       grid, grid.rows.findIndex(([key]) => key === answer?.key));
-  } else get('detail').textContent = spaced(answer?.detail ?? '');
+  } else get('detail').textContent = date?(answer?.detail??''):spaced(answer?.detail ?? '');
   clearTimeout(announce);
-  announce = window.setTimeout(
+  if(!tick || !sameDay) announce = window.setTimeout(
     () =>
       (get('announcement').textContent = answer
         ? answer.main + ' ' + (more && get('breakdown').hidden ? answer.detail.split('\n')[0] : answer.detail)
         : ''),
     300,
   );
-  if (id !== 'pounds') document.querySelectorAll('tbody tr').forEach((row, i) => {
+  if (!date && id !== 'pounds') document.querySelectorAll('tbody tr').forEach((row, i) => {
     if (
       !(reverse && (id === 'bytes' || id === 'megabytes')) &&
       answer?.key ===
@@ -259,10 +278,14 @@ function render(tick = false) {
     }
 }
 function sync() {
+  if(id==='birthYear')input('asOf').value=values.asOf||'';
+  if(id==='until')for(const key of ['birth-day','birth-month'])input(key).value=values[key]||'';
   for (const f of fields) input(f.id).value = values[f.id];
   render();
 }
 function reset() {
+  date?.reset();
+  remembered='';generated=false;
   previous = undefined;
   if (more) showUnits(false);
   values = initial(form);
@@ -281,7 +304,7 @@ function reset() {
     lastDay = today(Date.now());
     values.amount = ukDate(lastDay);
   }
-  if (id === 'until') values.amount = targetDate('midnight', Date.now());
+  if (id === 'until') {values.preset='midnight';values.amount = targetDate('midnight', Date.now());}
   sync();
 }
 bindTabs((mode) => {
@@ -322,13 +345,40 @@ root.oninput = (e) => {
   else if (field.id === 'places' && previous) previous.places = field.value;
   else previous = undefined;
   values[field.id] = field.value;
-  if (id === 'until' && field.id !== 'fold')
+  if(id==='birthYear'&&field.id==='amount'&&values.direction==='reverse'){
+    generated=false;date?.example(false);remembered=field.value;
+  }
+  if (id === 'until' && field.id !== 'fold'){
     values.fold = input('fold').value = 'BST';
+    if(field.id.startsWith('birth-'))values.amount=input('amount').value='';
+    else values.preset='';
+  }
   render();
 };
 get('reset').onclick = reset;
 if (swap)
   swap.onclick = () => {
+    if(id==='birthYear'){
+      const reverse=values.direction==='reverse';
+      if(reverse&&!generated)remembered=values.amount;
+      const next={...values,...(answer?.swap??{direction:'forward',amount:''})};
+      if(!reverse){
+        generated=true;
+        if(remembered){
+          try{
+            const test=form.calculate({...next,amount:remembered},Date.now());
+            if(test.key===answer?.key && (!answer?.born||test.born===answer.born)){
+              next.amount=remembered;generated=false;
+            }
+          }catch{ /* The reference date can precede the previous birth date. */ }
+        }
+      }
+      date?.example(generated);
+      const restore=reverse&&generated&&previous;
+      previous=reverse?undefined:values;
+      values=restore||next;
+      sync();return;
+    }
     if (id === 'bytes') input('file').value = '';
     const old = values;
     values = previous ?? {
@@ -342,30 +392,35 @@ for (const b of buttons)
   b.onclick = () => {
     previous = undefined;
     const key = b.dataset.preset!;
-    if (id === 'until')
-      Object.assign(values, {
-        amount: targetDate(key, Date.now()),
-        time: '00:00',
-        fold: 'BST',
-      });
+    if(id==='birthYear')date?.followAge();
+    if(id==='until'){date!.selectEvent(key);return;}
     else if (id === 'exam') values.rate = key;
     else values.amount = key;
     sync();
   };
-if (id === 'birthday')
+if(id==='birthDate'){
+  for(const key of ['amount','month','year'])input(key).onblur=()=>{
+    if(!answer&&(values.amount||values.month||values.year)&&!error.textContent && (key==='year'||(values.amount&&values.month))){
+      error.hidden=false;error.textContent='Complete the day and month and use four digits for the optional year.';
+    }
+  };
+}
+if (id === 'birthday'||id==='birthDate')
   get('calendar').onclick = () => {
+    if(lastDay!==today(Date.now()))render();
     if (!answer?.event) return;
     const link = document.createElement('a');
     link.href = URL.createObjectURL(
-      new Blob([calendarFile(answer.event, Date.now())], {
+      new Blob([calendarFile(answer.event, Date.now(),id==='birthday'?'Half birthday':'Birthday')], {
         type: 'text/calendar',
       }),
     );
-    link.download = 'half-birthday.ics';
+    link.download = id==='birthday'?'half-birthday.ics':'birthday.ics';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 copy.onclick = async () => {
+  if(date && (id==='until'||lastDay!==today(Date.now())))render(true);
   if (!answer) return;
   clear();
   const current = answer.main;
@@ -373,20 +428,29 @@ copy.onclick = async () => {
     answer.copy ?? (id === 'until' ? current + ' · ' + answer.detail : current);
   try {
     await navigator.clipboard.writeText(value);
-    if (answer?.main !== current) return;
+    if (answer?.main !== current || (date && answer?.copy !== value)) return;
     copy.classList.add('copied');
     get('status').textContent = 'Copied';
     feedback = window.setTimeout(clear, 2000);
   } catch {
+    if(date && answer?.copy !== value)return;
     get('fallback').textContent = 'Select the result to copy it manually.';
   }
 };
 reset();
 root.disabled = false;
-if (id === 'until' || id === 'birthday' || id === 'birthYear')
-  window.setInterval(() => {
-    if (id === 'until' || lastDay !== today(Date.now())) render(true);
-  }, 1000);
+if(date){
+ const tick=()=>{if(id==='until'||id==='birthDate'||lastDay!==today(Date.now()))render(true)};
+ let interval=0;
+ function resume(){
+   clearInterval(interval);
+   if(!document.hidden){tick();interval=window.setInterval(tick,1000)}
+ }
+ document.addEventListener('visibilitychange',resume);
+ window.addEventListener('pageshow',resume);
+ window.addEventListener('pagehide',()=>clearInterval(interval));
+ resume();
+}
 if (id === 'hebrew')
   window.setInterval(() => {
     const current = today(Date.now());

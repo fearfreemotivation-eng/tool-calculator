@@ -1,3 +1,4 @@
+import {birthDate} from './birthDate';
 import { mpg } from './mpg';
 import { exam } from './exam';
 import { knots } from './knots';
@@ -39,4 +40,5 @@ export const forms = {
   knots,
   terabytes,
   hebrew,
+  birthDate,
 };

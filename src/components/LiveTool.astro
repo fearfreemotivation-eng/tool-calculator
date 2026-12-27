@@ -10,13 +10,15 @@ import {spaced} from '../lib/display';
 interface Props {id:NewId}
 const {id}=Astro.props;
 const form=forms[id],values={direction:'forward',...initial(form)} as Record<string,string>;
-const dated=id==='birthday'||id==='until';
+const dated=id==='birthday'||id==='until'||id==='birthDate';
+const calendarTool=id==='birthday'||id==='birthDate';
+const dateTool=dated||id==='birthYear';
 const result=dated?{main:'',detail:''}:form.calculate(values,Date.now());
 const [support,...extra]=result.detail.split('\n');
 const tabs=form.rows[0][0].kind==='tabs'?form.rows[0][0]:undefined;
-const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='until'?'Calendar days':id==='linear'?'Net length':id==='freezing'?'Total time':id==='birthYear'?'Answer':'Result';
+const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='until'?'Countdown':id==='birthDate'?'Next birthday':id==='linear'?'Net length':id==='freezing'?'Total time':id==='birthYear'?'Answer':'Result';
 ---
-<fieldset disabled id="calculator" data-id={id} class="calculator-grid">
+<fieldset disabled id="calculator" data-id={id} class="calculator-grid" data-calendar={dateTool||undefined}>
   <div class="converter-fields">
     {tabs&&<>
       <input id="mode" type="hidden" value={tabs.value}/>
@@ -38,11 +40,27 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
       {id!=='exam'&&!dated&&id!=='freezing'&&id!=='linear'&&i===form.rows.length-1&&<button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
     </div>)}
     </div>
+    {id==='birthYear'&&<>
+      <p id="example-date" class="text-meta" hidden>Example date · Replace it with your own.</p>
+    </>}
+    {id==='until'&&<div id="personal" hidden>
+      <div class="fields">
+        <label>Birthday day<span class="number"><input id="birth-day" autocomplete="off" inputmode="numeric" aria-describedby="error" placeholder="DD"/></span></label>
+        <label>Month<span class="number"><input id="birth-month" autocomplete="off" inputmode="numeric" aria-describedby="error" placeholder="MM"/></span></label>
+      </div>
+      <p class="text-meta text-muted">For 29 February, we count down to the next actual leap day.</p>
+    </div>}
+    {id==='birthDate'&&<p id="rule-help" class="text-meta" hidden></p>}
     <p class="text-meta text-muted" id="amount-help">{form.helper}</p>
     <p hidden id="error" role="alert"></p>
   </div>
-  <Answer plain={id==='birthYear'||id==='exam'||id==='hebrew'} result={id==='pounds'?{...result,detail:support}:result} {label}>
+  <Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool||id==='exam'||id==='hebrew'} result={id==='pounds'?{...result,detail:support}:result} {label}>
     <Fragment slot="after-detail">
+      {dateTool&&<>
+        <p id="countdown" class="text-brand font-semibold"></p>
+        <p id="live-time" class="text-meta" aria-live="off"></p>
+        <p id="date-note" class="text-meta"></p>
+      </>}
       {id==='pounds' && <div id="units">
         <button type="button" id="more-units" class="link text-meta" aria-expanded="false" aria-controls="breakdown">More units</button>
         <div id="breakdown" class="text-meta" hidden>{spaced(extra.join('\n'))}</div>
@@ -50,6 +68,10 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
     </Fragment>
   </Answer>
   <div class="actions">
+    {id==='birthYear'&&<div class="fields w-full">
+        <label>As of date<input type="date" autocomplete="off" aria-describedby="error" id="asOf" max="9999-12-31"/></label>
+        <button id="today" class="action">Today</button>
+      </div>}
     {id==='patio'&&<FallDiagram/>}
     {id==='bytes'&&<div class="file-options">
       <label>Upload limit (MB, optional)<input id="limit" inputmode="decimal" aria-describedby="error"/></label>
@@ -58,15 +80,82 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
     </div>}
     {id==='linear'&&<RunOptions/>}
     {form.presets&&<div class="preset-list" id="presets">{Object.entries(form.presets).sort((a,b)=>Number(a[1])-Number(b[1])).map(([name,value])=><button data-preset={value}>{name}</button>)}</div>}
-    {id==='birthday'&&<button class="action" id="calendar">Add to calendar (.ics)</button>}
+    {calendarTool&&<button class="action" id="calendar">{id==='birthday'?'Add to calendar (.ics)':'Add to Calendar'}</button>}
     <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>
   </div>
 </fieldset>
-<noscript>Enable JavaScript for live results.</noscript>
+{dateTool&&<div id="date-extras" hidden>
+  {id==='birthYear'&&<details id="bounds"><summary>Show possible birth dates</summary><p></p></details>}
+  {id==='birthday'&&<>
+    <details><summary id="half-list">Upcoming half birthdays</summary>
+      <p hidden class="text-meta">Scroll for all columns.</p><div class="reference-frame"><table id="upcoming" aria-labelledby="half-list"></table></div>
+    </details>
+    <details><summary>Birthday timeline</summary>
+      <div id="timeline"></div>
+      <p id="cycle-note" class="text-meta text-muted"></p>
+    </details>
+  </>}
+  {id==='birthDate'&&<>
+    <a id="chart-link" class="link text-meta mt-2" href="#caption-0">See your next 10 birthdays ↓</a>
+    <h2 id="caption-0" tabindex="-1">What day will my birthday fall on?</h2>
+    <p id="weekend" class="mb-2"></p>
+    <p hidden class="text-meta">Scroll for all columns.</p><div class="reference-frame"><table id="upcoming" aria-labelledby="caption-0"></table></div>
+    <section id="special">
+      <h2>Golden Birthday</h2>
+      <p>Your golden birthday is when your age matches the day of the month you were born.</p>
+      <p class="font-semibold" id="golden"></p>
+      <h2>10,000 Day Birthday</h2><p id="ten-thousand"></p>
+      <div id="milestone-block">
+        <h2 id="milestone-title">Upcoming milestones</h2><p hidden class="text-meta">Scroll for all columns.</p>
+        <div class="reference-frame"><table id="milestones" aria-labelledby="milestone-title"></table></div>
+      </div>
+    </section>
+  </>}
+</div>}
+<noscript>{dateTool?'Enable JavaScript to calculate dates in London time. You can still read the guide below.':'Enable JavaScript for live results.'}</noscript>
 <script>
   import '../lib/liveClient';
 </script>
 <style>
+#calculator[data-calendar] :global(.answer){overflow-wrap:anywhere}
+#calculator[data-id=birthday] :global(#copy svg){display:none}
+#calculator[data-id=birthday] :global(#copy){padding-inline:.375rem}
+#calculator[data-id=birthYear] .fields:has(#asOf){display:flex;align-items:end}
+#calculator[data-id=birthYear] .fields:has(#asOf) label{flex:1;min-width:0}
+#calculator[data-calendar] :global(#result){font-size:clamp(1.75rem,7.5vw,2.6rem);line-height:1.16;min-height:0;padding-block:.375rem}
+#calculator[data-calendar] :global(#detail),#date-note,#countdown {white-space:pre-line}
+#calculator[data-calendar] :global(#detail){font-size:1rem;color:var(--color-ink);min-height:0}
+#calculator[data-calendar] :global(#copy){padding-inline:.45rem}
+#calculator[data-calendar] :global(.answer > div:first-child){column-gap:.25rem}
+#calculator[data-id=birthYear] #presets {display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+#calculator[data-id=birthYear] #presets[hidden]{display:none}
+#calculator[data-id=birthYear] .fields:has(#had) {align-items:end}
+#calculator[data-id=birthYear] select {padding-inline:.375rem}
+#calculator[data-id=birthYear] .fields:has(#asOf) input {width:100%}
+#calculator[data-calendar] .fields .number{padding-inline:.375rem}
+#calculator[data-calendar] .fields label:has(#year){flex:1.55}
+#live-time,#countdown{font-variant-numeric:tabular-nums}
+#countdown {font-size:1.2rem;line-height:1.5}
+#date-note:not(:empty),#live-time:not(:empty){margin-top:.375rem}
+#date-extras details{border-bottom:1px solid var(--color-line);padding-block:.375rem}
+#date-extras summary{color:var(--color-brand)}
+#date-extras table{min-inline-size:0;table-layout:auto}
+#date-extras :global(:is(th,td)){padding-inline:.375rem}
+#date-extras :global(tr > :first-child){inline-size:auto}
+#timeline :global(li) {border-left:2px solid var(--color-brand);padding:.5rem 1rem;position:relative}
+#timeline :global(li::before){content:'';position:absolute;left:-.35rem;top:1rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--color-brand)}
+#timeline {margin:.5rem}
+#timeline :global(progress){appearance:none;width:100%;height:.5rem;background:var(--color-answer);border:0;border-radius:1rem;overflow:hidden;accent-color:var(--color-brand)}
+#timeline :global(progress::-webkit-progress-bar){background:var(--color-answer)}
+#timeline :global(progress::-webkit-progress-value){background:var(--color-brand)}
+#timeline :global(progress::-moz-progress-bar){background:var(--color-brand)}
+#bounds p {margin-block:.5rem}
+#calculator[data-id=birthYear] #amount-help {font-size:.875rem}
+@media(max-width:30rem){
+ #date-extras table{font-size:var(--text-meta)}
+ #calculator[data-id=birthYear] .fields:has(#had){display:grid;grid-template-columns:minmax(0,1fr)}
+}
+
 #more-units {min-height:2.75rem;margin-block:.5rem}
 #more-units::after {content:' ↓'}
 #more-units[aria-expanded=true]::after {content:' ↑'}
@@ -120,7 +209,7 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
 .fields label:has(#month){flex:1.3}
 #calculator[data-id=birthday] :global(.answer > div:first-child){column-gap:.25rem}
 #calculator[data-id=birthday] :global(#copy){padding-inline:.5rem}
-#calculator[data-id=birthday] :global(#result){font-size:clamp(2rem,9vw,2.75rem)}
+
 #calculator[data-id=until] :global(#detail){font-variant-numeric:tabular-nums}
 @media(max-width:22rem){
  .fields label:has(#time){flex:.95}

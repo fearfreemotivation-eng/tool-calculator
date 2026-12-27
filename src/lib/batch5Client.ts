@@ -1,23 +1,7 @@
-import { today, ukDate } from './calendar';
-import { yearTable } from './birthYear';
 import { slope } from './patio';
 import { fmt } from './convert';
 import type { ToolForm, Values } from './toolForm';
 const get = (key: string) => document.getElementById(key)!;
-let asOf = '';
-function refreshYears(now: number) {
-  const ref = today(now);
-  if (ref === asOf) return;
-  asOf = ref;
-  const table = yearTable(ref);
-  get('caption-0').nextElementSibling!.textContent =
-    'As of ' + ukDate(ref) + ' in London. A birthday today counts as passed.';
-  document.querySelectorAll('tbody tr').forEach((row, i) => {
-    Array.from(row.children).forEach(
-      (cell, j) => (cell.textContent = table.rows[i][j]),
-    );
-  });
-}
 function draw(v: Values) {
   const { drop, run, scale, high, low } = slope(v);
   const unit = scale === 1 ? ' mm' : ' in';
@@ -50,21 +34,11 @@ export function updateFields(
   v: Values,
   form: ToolForm,
   valid: boolean,
-  now: number,
 ) {
   const reverse = v.direction === 'reverse';
   let label = form.rows.flat().find((f) => f.id === 'amount')!.label;
   let help = form.helper;
-  if (id === 'birthYear') {
-    refreshYears(now);
-    label = reverse
-      ? 'Birth date (DD/MM/YYYY)'
-      : v.mode === 'turn'
-        ? 'Age you turn this year'
-        : 'Age in years';
-    if (reverse) help = 'Enter eight digits for day, month and year.';
-    else if (v.mode === 'turn') help = 'Use the age you reach by 31 December.';
-  } else if (id === 'gramCups' || id === 'mlCups') {
+  if (id === 'gramCups' || id === 'mlCups') {
     if (reverse) {
       label = 'Cups';
       help = 'Enter a decimal or a fraction such as 1/3.';

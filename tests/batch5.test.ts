@@ -49,7 +49,7 @@ function run(id: Id, v: Values = {}, time = now) {
   return form.calculate({ ...initial(form), ...v }, time);
 }
 for (const id of Object.keys(rows) as Id[]) {
-  const table = id === 'birthYear' ? yearTable(today(now)) : forms[id].table;
+  const table = id === 'birthYear' ? yearTable(today(now),16) : forms[id].table;
   rows[id].forEach((row, i) =>
     it(id + ' reference ' + row, () =>
       expect(table.rows[i].join('|')).toBe(row),
@@ -113,7 +113,7 @@ it('distinguishes exact fractions from nearby scoops', () => {
 });
 it('birth year fixtures, birthday today and invalid dates', () => {
   expect(run('birthYear').main).toBe('2007 or 2008');
-  expect(run('birthYear').detail).toContain(
+  expect(run('birthYear').range).toContain(
     '22/12/2007 to 21/12/2008 inclusive',
   );
   expect(run('birthYear', { had: 'yes' }).main).toBe('2008');
@@ -130,8 +130,8 @@ it('birth year fixtures, birthday today and invalid dates', () => {
 it('rolls the London table forward and handles leap birthdays on 1 March', () => {
   const dec = Date.parse('2026-12-31T23:59:59Z');
   expect(() => run('birthYear', { had: 'no' }, dec)).toThrow();
-  expect(yearTable(today(dec)).rows[2]).toEqual(['18', '2008', 'None']);
-  expect(yearTable(today(dec + 1000)).rows[2]).toEqual(['18', '2009', '2008']);
+  expect(yearTable(today(dec),16).rows[2]).toEqual(['18', '2008', 'None']);
+  expect(yearTable(today(dec + 1000),16).rows[2]).toEqual(['18', '2009', '2008']);
   expect(completed('2008-02-29', '2026-02-28')).toBe(17);
   expect(completed('2008-02-29', '2026-03-01')).toBe(18);
   expect(range(17, '2026-02-28').start).toBe('2008-02-29');

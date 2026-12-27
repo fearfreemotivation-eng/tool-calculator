@@ -1,24 +1,40 @@
 import { stamp, days, today, isoDate, ukDate, dayMs } from './calendar';
 import type { ToolForm } from './toolForm';
-import {addMonths,annual,birthInput,longDate,weekday,plural,yearOf} from './civil';
-const anniversary=(y:number,m:number,d:number)=>addMonths(y,m,d,6);
+import {
+  addMonths,
+  annual,
+  birthInput,
+  longDate,
+  weekday,
+  plural,
+  yearOf,
+} from './civil';
+const anniversary = (y: number, m: number, d: number) => addMonths(y, m, d, 6);
 export function half(date: string) {
   stamp(date);
   const [y, m, d] = date.split('-').map(Number);
   return anniversary(y, m, d);
 }
-export function calendarFile(date: string, now: number, kind:'Birthday'|'Half birthday'='Half birthday') {
+export function calendarFile(
+  date: string,
+  now: number,
+  kind: 'Birthday' | 'Half birthday' = 'Half birthday',
+) {
   const compact = (s: string) => s.replace(/[-:]/g, '');
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//ProperSums//'+kind+'//EN',
+    'PRODID:-//ProperSums//' + kind + '//EN',
     'BEGIN:VEVENT',
-    'UID:' + kind.toLowerCase().replace(' ','-')+'-'+compact(date) + '@propersums.co.uk',
+    'UID:' +
+      kind.toLowerCase().replace(' ', '-') +
+      '-' +
+      compact(date) +
+      '@propersums.co.uk',
     'DTSTAMP:' + compact(new Date(now).toISOString().split('.')[0]) + 'Z',
     'DTSTART;VALUE=DATE:' + compact(date),
     'DTEND;VALUE=DATE:' + compact(isoDate(stamp(date) + dayMs)),
-    'SUMMARY:'+kind,
+    'SUMMARY:' + kind,
     'END:VEVENT',
     'END:VCALENDAR',
     '',
@@ -41,33 +57,64 @@ export const birthday: ToolForm = {
     ],
   ],
   helper: 'Add your birth year to see your first half birthday.',
-  calculate(values,now){
-    const current=today(now);
-    const {birth,suffix}=birthInput(values,current);
-    const first=birth?half(birth):'';
-    const occurrence=(y:number)=>anniversary(y,+values.month,+values.amount);
-    let cycle=yearOf(current);
-    if(annual(cycle,suffix)>current)cycle--;
-    const start=annual(cycle,suffix),middle=occurrence(cycle),end=annual(cycle+1,suffix);
-    const origin=middle<current?cycle+1:cycle;
-    const next=occurrence(origin),remaining=days(current,next);
-    const age=origin-yearOf(birth);
-    const ageLine=birth?(remaining?"You'll be ":"You're ")+(age?age+'½ years':'6 months')+' old.':'';
-    const upcoming=[origin,origin+1,origin+2].map(y=>{
-      const date=occurrence(y),whole=y-yearOf(birth);
-      return [longDate(date),weekday(date),...(birth?[whole?whole+'½':'6 months']:[])];
+  calculate(values, now) {
+    const current = today(now);
+    const { birth, suffix } = birthInput(values, current);
+    const first = birth ? half(birth) : '';
+    const occurrence = (y: number) =>
+      anniversary(y, +values.month, +values.amount);
+    let cycle = yearOf(current);
+    if (annual(cycle, suffix) > current) cycle--;
+    const start = annual(cycle, suffix),
+      middle = occurrence(cycle),
+      end = annual(cycle + 1, suffix);
+    const origin = middle < current ? cycle + 1 : cycle;
+    const next = occurrence(origin),
+      remaining = days(current, next);
+    const age = origin - yearOf(birth);
+    const ageLine = birth
+      ? (remaining ? "You'll be " : "You're ") +
+        (age ? age + '½ years' : '6 months') +
+        ' old.'
+      : '';
+    const upcoming = [origin, origin + 1, origin + 2].map((y) => {
+      const date = occurrence(y),
+        whole = y - yearOf(birth);
+      return [
+        longDate(date),
+        weekday(date),
+        ...(birth ? [whole ? whole + '½' : '6 months'] : []),
+      ];
     });
-    const cycleRows=[['Birthday',start],[middle<current?'Half birthday (past)':'Half birthday',middle],['Next birthday',end]];
-    const same=cycleRows.find(row=>row[1]===current);
-    if(same)same[0]+=' · Today';
-    else cycleRows.push(['Today',current]);
-    cycleRows.sort((a,b)=>a[1].localeCompare(b[1]));
+    const cycleRows = [
+      ['Birthday', start],
+      [middle < current ? 'Half birthday (past)' : 'Half birthday', middle],
+      ['Next birthday', end],
+    ];
+    const same = cycleRows.find((row) => row[1] === current);
+    if (same) same[0] += ' · Today';
+    else cycleRows.push(['Today', current]);
+    cycleRows.sort((a, b) => a[1].localeCompare(b[1]));
     return {
-      main:longDate(next),detail:weekday(next),
-      countdown:remaining?plural(remaining,'day')+' to go':'🎉 Happy Half Birthday!\nYour half birthday is today.',
-      note:['London time',ageLine,first&&first!==next?'First half birthday · '+longDate(first):''].filter(Boolean).join('\n'),
-      upcoming,cycle:cycleRows,event:next,key:birth?ukDate(birth):undefined,
-      copy:weekday(next)+', '+longDate(next)
+      main: longDate(next),
+      detail: weekday(next),
+      countdown: remaining
+        ? plural(remaining, 'day') + ' to go'
+        : '🎉 Happy Half Birthday!\nYour half birthday is today.',
+      note: [
+        'London time',
+        ageLine,
+        first && first !== next
+          ? 'First half birthday · ' + longDate(first)
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+      upcoming,
+      cycle: cycleRows,
+      event: next,
+      key: birth ? ukDate(birth) : undefined,
+      copy: weekday(next) + ', ' + longDate(next),
     };
   },
   table: {
@@ -75,8 +122,8 @@ export const birthday: ToolForm = {
     rows: samples.map((date) => [ukDate(date), ukDate(half(date))]),
   },
   guide: {
-    formula:'',
-    sections:[
+    formula: '',
+    sections: [
       ['When is my half birthday?', ''],
       [
         'Birthdays across the year',

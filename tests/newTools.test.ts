@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { forms } from '../src/lib/forms';
 import { initial, type Values } from '../src/lib/toolForm';
 import { calendarFile, half } from '../src/lib/birthday';
-import { instants, targetDate } from '../src/lib/until';
+import { instants, targetDate,upcomingDates } from '../src/lib/until';
 import { days, today } from '../src/lib/calendar';
 import { powerAt } from '../src/lib/power';
 const now = Date.parse('2027-03-28T00:00Z');
@@ -40,17 +40,12 @@ const cases = {
     '16|3680|2944',
   ],
   until: [
-    '02/01/2027|1',
-    '14/02/2027|44',
-    '01/05/2027|120',
-    '25/12/2027|358',
-    '31/12/2027|364',
-    '01/01/2028|365',
+   'New Year’s Day|1 Jan 2027|5 days','Valentine’s Day|14 Feb 2027|49 days','Halloween|31 Oct 2027|308 days','Christmas|25 Dec 2027|363 days',
   ],
 };
 for (const id of Object.keys(cases) as (keyof typeof cases)[]) {
   it(id + ' reference rows', () =>
-    expect(forms[id].table.rows.map((r) => r.join('|'))).toEqual(cases[id]),
+    expect((id==='until'?upcomingDates(Date.parse('2026-12-27')).map(e=>e.cells):forms[id].table.rows).map((r) => r.join('|'))).toEqual(cases[id]),
   );
   it(id + ' rejects missing input', () =>
     expect(() => run(id, { amount: '' })).toThrow(),
@@ -109,13 +104,13 @@ it('leap dates, calendar clamping, newborn and same day', () => {
   expect(half('2000-02-29')).toBe('2000-08-29');
   expect(() => half('1900-02-29')).toThrow();
   expect(days('2026-01-01', half('2026-01-01'))).toBe(181);
-  expect(run('birthday', { month: '2', amount: '29' }).main).toBe('29/08/2027');
-  expect(run('birthday', { month: '8', amount: '31' }).main).toBe('29/02/2028');
-  expect(run('birthday', { month: '9', amount: '28' }).detail).toContain(
-    'Sunday · 0 days left (today)',
-  );
+  expect(run('birthday', { month: '2', amount: '29' }).main).toBe('29 August 2027');
+  expect(run('birthday', { month: '8', amount: '31' }).main).toBe('29 February 2028');
+  expect(run('birthday', { month: '9', amount: '28' })).toMatchObject({detail:'Sunday',countdown:'🎉 Happy Half Birthday!\nYour half birthday is today.'});
   const baby = run('birthday', { year: '2027', month: '3', amount: '28' });
-  expect(baby.detail).toContain('First half birthday 28/09/2027');
+  expect(baby.main).toBe('28 September 2027');
+  expect(baby.note).toContain('6 months old');
+  expect(baby.note).not.toContain('First half birthday');
   expect(calendarFile(baby.event!, now)).toContain(
     'DTSTART;VALUE=DATE:20270928\r\nDTEND;VALUE=DATE:20270929',
   );
@@ -159,12 +154,12 @@ it('spring gap, autumn fold and elapsed time', () => {
   expect(instants('2027-10-31', '01:30')).toEqual(
     ['00', '01'].map((h) => Date.parse('2027-10-31T' + h + ':30Z')),
   );
-  expect(run('until', { amount: '2027-03-29' }).detail).toContain(
+  expect(run('until', { amount: '2027-03-29' }).timer).toContain(
     '0d 23h 0m 0s',
   );
   expect(
     run('until', { amount: '2027-11-01' }, Date.parse('2027-10-30T23:00Z'))
-      .detail,
+      .timer,
   ).toContain('1d 1h');
   expect(() => instants('2027-02-29')).toThrow();
   expect(() => instants('2027-03-01', '24:00')).toThrow();
@@ -174,7 +169,7 @@ it('fixed London midnight, holidays, elapsed and today', () => {
     v = { amount: '2027-06-02' };
   expect(today(before)).toBe('2027-06-01');
   expect(targetDate('midnight', before)).toBe(v.amount);
-  expect(run('until', v, before).detail).toContain('1s left');
+  expect(run('until', v, before).copy).toContain('1s left');
   expect(run('until', v, before + 1000).main).toBe('0 days · Today');
   expect(run('until', v, before + 86401000).main).toBe('1 day ago');
   expect(targetDate('christmas', Date.parse('2027-12-25'))).toBe('2027-12-25');

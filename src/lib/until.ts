@@ -1,26 +1,42 @@
 import { stamp, days, today, isoDate, dayMs, london, ukDate } from './calendar';
 import type { ToolForm } from './toolForm';
-import {birthInput,nextAnnual,shortDate,plural,duration} from './civil';
-const events:Record<string,[string,string]>={
- newyear:['New Year’s Day','-01-01'],valentine:['Valentine’s Day','-02-14'],halloween:['Halloween','-10-31'],christmas:['Christmas','-12-25']
+import { birthInput, nextAnnual, shortDate, plural, duration } from './civil';
+const events: Record<string, [string, string]> = {
+  newyear: ['New Year’s Day', '-01-01'],
+  valentine: ['Valentine’s Day', '-02-14'],
+  halloween: ['Halloween', '-10-31'],
+  christmas: ['Christmas', '-12-25'],
 };
-export function targetDate(preset:string,now:number,day='',month=''){
- const current=today(now);
- if(preset==='midnight')return isoDate(stamp(current)+dayMs);
- const suffix=preset==='personal'?birthInput({amount:day,month,year:''},current).suffix:events[preset][1];
- return nextAnnual(current,suffix);
+export function targetDate(preset: string, now: number, day = '', month = '') {
+  const current = today(now);
+  if (preset === 'midnight') return isoDate(stamp(current) + dayMs);
+  const suffix =
+    preset === 'personal'
+      ? birthInput({ amount: day, month, year: '' }, current).suffix
+      : events[preset][1];
+  return nextAnnual(current, suffix);
 }
-export function upcomingDates(now:number){
- const current=today(now);
- return Object.entries(events).map(([key,[name]])=>{
- const date=targetDate(key,now),left=days(current,date);
- return {key,date,cells:[name,shortDate(date),left?plural(left,'day'):'Today']};
- }).sort((a,b)=>a.date.localeCompare(b.date));
+export function upcomingDates(now: number) {
+  const current = today(now);
+  return Object.entries(events)
+    .map(([key, [name]]) => {
+      const date = targetDate(key, now),
+        left = days(current, date);
+      return {
+        key,
+        date,
+        cells: [name, shortDate(date), left ? plural(left, 'day') : 'Today'],
+      };
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
-function brief(seconds:number){
- if(seconds<60)return plural(seconds,'second');
- const hours=Math.floor(seconds/3600),mins=Math.floor(seconds/60)%60;
- return [hours&&plural(hours,'hour'),mins&&plural(mins,'minute')].filter(Boolean).join(' ');
+function brief(seconds: number) {
+  if (seconds < 60) return plural(seconds, 'second');
+  const hours = Math.floor(seconds / 3600),
+    mins = Math.floor(seconds / 60) % 60;
+  return [hours && plural(hours, 'hour'), mins && plural(mins, 'minute')]
+    .filter(Boolean)
+    .join(' ');
 }
 export function instants(date: string, time = '00:00') {
   // The next-day sample must still have a four-digit year.
@@ -70,31 +86,76 @@ export const until: ToolForm = {
     'Next midnight': 'midnight',
     Christmas: 'christmas',
     'New Year’s Day': 'newyear',
-    Halloween:'halloween','My birthday':'personal',
+    Halloween: 'halloween',
+    'My birthday': 'personal',
   },
-  calculate({ amount, time, fold,preset }, now) {
+  calculate({ amount, time, fold, preset }, now) {
     const targets = instants(amount, time || '00:00');
     const instant = targets[fold === 'GMT' ? targets.length - 1 : 0];
     const count = days(today(now), amount),
       diff = instant - now;
     const seconds = Math.ceil(Math.abs(diff) / 1000);
-    const timer=duration(seconds)+(diff<0?' elapsed':' left');
-    const midnight=preset==='midnight';
-    const short=diff>0&&(diff<dayMs||midnight);
-    const main=short?brief(seconds)+' left':!count?'0 days · Today':plural(Math.abs(count),'day')+(count<0?' ago':' left');
-    const weeks=count>=7?[plural(Math.floor(count/7),'week'),count%7?plural(count%7,'day'):''].filter(Boolean).join(' and '):'';
-    const name=midnight?'Until midnight':preset==='personal'?'My birthday':events[preset]?.[0];
-    const target=ukDate(amount)+' '+(time||'00:00')+' '+(targets.length>1?fold:'London time');
-    const label=midnight&&count===1?'Until midnight · Tomorrow, 00:00':(name?name+' · ':'')+target;
-    return {main,detail:[weeks,label].filter(Boolean).join('\n'),timer:!diff?'Target reached':diff>0&&seconds<60?'':'Exact time · '+timer,
-      copy:[main,name,target,timer].filter(Boolean).join(' · '),repeated:targets.length>1,key:amount};
+    const timer = duration(seconds) + (diff < 0 ? ' elapsed' : ' left');
+    const midnight = preset === 'midnight';
+    const short = diff > 0 && (diff < dayMs || midnight);
+    const main = short
+      ? brief(seconds) + ' left'
+      : !count
+        ? '0 days · Today'
+        : plural(Math.abs(count), 'day') + (count < 0 ? ' ago' : ' left');
+    const weeks =
+      count >= 7
+        ? [
+            plural(Math.floor(count / 7), 'week'),
+            count % 7 ? plural(count % 7, 'day') : '',
+          ]
+            .filter(Boolean)
+            .join(' and ')
+        : '';
+    const name = midnight
+      ? 'Until midnight'
+      : preset === 'personal'
+        ? 'My birthday'
+        : events[preset]?.[0];
+    const target =
+      ukDate(amount) +
+      ' ' +
+      (time || '00:00') +
+      ' ' +
+      (targets.length > 1 ? fold : 'London time');
+    const label =
+      midnight && count === 1
+        ? 'Until midnight · Tomorrow, 00:00'
+        : (name ? name + ' · ' : '') + target;
+    return {
+      main,
+      detail: [weeks, label].filter(Boolean).join('\n'),
+      timer: !diff
+        ? 'Target reached'
+        : diff > 0 && seconds < 60
+          ? ''
+          : 'Exact time · ' + timer,
+      copy: [main, name, target, timer].filter(Boolean).join(' · '),
+      repeated: targets.length > 1,
+      key: amount,
+    };
   },
-  table:{headers:['Event','Date','Days left'],rows:upcomingDates(Date.now()).map(e=>e.cells)},
+  table: {
+    headers: ['Event', 'Date', 'Days left'],
+    rows: upcomingDates(Date.now()).map((e) => e.cells),
+  },
   guide: {
-    formula:'',
-    sections:[
-     ['How long till 12am?','Select Next midnight to see exactly how much time is left today.'],
-     ['Upcoming dates in the UK','Tomorrow is one calendar day away, even if it starts in 30 minutes. The live timer counts actual hours. Choose a past date to see how much time has elapsed.',0],
+    formula: '',
+    sections: [
+      [
+        'How long till 12am?',
+        'Select Next midnight to see exactly how much time is left today.',
+      ],
+      [
+        'Upcoming dates in the UK',
+        'Tomorrow is one calendar day away, even if it starts in 30 minutes. The live timer counts actual hours. Choose a past date to see how much time has elapsed.',
+        0,
+      ],
     ],
     furtherReading: [
       {

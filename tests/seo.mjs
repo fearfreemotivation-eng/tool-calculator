@@ -202,7 +202,8 @@ const figures = {
   area: [[25.4], [144, 360, 2.5], [1550, 39.3701], [], []],
   kilos: [[6.35029318], [14, 0.45359237, 10, 7, 66.68, 7], [0.7, 9.8, 2.8, 7], [14, 0], [12, 76.2]],
   pints: [[0.56826125, 0.473176473], [0.56826125, 0.473176473, 2.273045], [2, 3, 5, 3.52, 5.28, 8.8, 4.23, 6.34, 10.57], [284.13, 236.59], [1.7598, 0.56826125]],
-  birthday: [[], [], [365, 182, 12, 183], [31, 28, 29], [29]],
+  birthDate:[[],[],[],[18,15,2005,18,15,2023],[29,28,1,29],[]],
+  birthday: [[],  [], [365, 182, 12, 183], [31, 28, 29], [29]],
   power: [[3], [13, 230, 2990, 1, 2392, 0.8], [60, 12, 5, 3], [0, 1], [3]],
   until: [[], [0, 0], [31], [23, 25], []],
   bytes: [[1000000, 1048576], [1000000, 48576], [1000000, 1048576], [0.000001], []],
@@ -234,6 +235,7 @@ const leadingQuestions = {
   area: ["How do I calculate square inches?", "How do I convert square inches to square feet?"],
   kilos: ["How many kg are in one stone?", "How do I convert stone and pounds to kg?"],
   pints: ["How many litres are in a pint?", "How do I convert pints to litres?"],
+  birthDate:["When is my birthday this year?","How many days until my birthday?","How old am I based on my date of birth?","When was my 18th birthday?","How do I calculate my birthday in a non-leap year?","When is my half birthday?"],
   birthday: ["When is my half birthday?", "What is a half birthday?"],
   power: ["How do I convert amps to watts?", "How many watts is 13 amps at 230 volts?"],
   until: ["How do I count the days until a date?", "Does the countdown include today?"],
@@ -258,7 +260,8 @@ export const toolFaqCount = 5;
 
 function checkAnswers(id, questions) {
   if (!id) return;
-  assert.equal(questions.length, toolFaqCount, id);
+  assert.equal(questions.length, id==='birthDate'?6:toolFaqCount, id);
+  if(id==='birthDate')assert.deepEqual(questions,[["When is my birthday this year?","Enter your birth day and month to see which day of the week your birthday falls on. If it has already passed, the calculator will show your next birthday."],["How many days until my birthday?","Enter your birthday to see exactly how many days are left. The live countdown also shows the remaining hours, minutes and seconds."],["How old am I based on my date of birth?","Enter your full date of birth, including the year, to see your age in years, months and days. You’ll also see how old you’ll be on your next birthday."],["When was my 18th birthday?","Add 18 years to your date of birth. For example, if you were born on 15 June 2005, your 18th birthday was on 15 June 2023."],["How do I calculate my birthday in a non-leap year?","If you were born on 29 February, you can choose to celebrate on 28 February or 1 March in a non-leap year. You can also check when your next 29 February birthday falls."],["When is my half birthday?","Your half birthday is six months after your birthday. Use our Half Birthday Calculator to find the exact date."]]);
   const first = leadingQuestions[id];
   assert.deepEqual(questions.slice(0, first.length).map(([name]) => name), first, id);
   const answers = questions.map(([, text]) => text);
