@@ -1,0 +1,66 @@
+---
+import { megabytes, mbByteLabel, mbCompareLines, mbUnitsText } from '../lib/megabytes';
+import { initial } from '../lib/toolForm';
+import { spaced, quantities } from '../lib/display';
+const init = initial(megabytes);
+const main = mbByteLabel(init.amount, init.unit);
+const units = mbUnitsText(init);
+const compare = mbCompareLines(init.amount);
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/>Result
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy number</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="amount unit" aria-live="off">{quantities(main).map(({ digits, unit }, i) => <>{i ? ' ' : ''}<span>{digits}<small>{'\u00a0' + unit}</small></span></>)}</output>
+  <div id="detail" class="text-meta text-muted"></div>
+  <div id="units">
+    <button type="button" id="more-units" class="link text-meta" aria-expanded="false" aria-controls="breakdown">More units ↓</button>
+    <div id="breakdown" class="text-meta" hidden>{spaced(units)}</div>
+  </div>
+  <details id="compare-mb" class="mt-2 border-t">
+    <summary class="text-meta">Compare MB and MiB</summary>
+    <div class="pb-2 text-meta" id="compare-mb-body">
+      <p class="compare-lines">{compare.join('\n')}</p>
+      <p class="text-muted mt-2">This comparison uses the same number in two different units. It does not convert the same physical file size between MB and MiB.</p>
+    </div>
+  </details>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer {
+    container-type: inline-size;
+  }
+  #result {
+    font-size: clamp(1.85rem, 12cqi, 3.5rem);
+  }
+  #result :global(small) {
+    white-space: nowrap;
+  }
+  #more-units {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    margin-block-start: 0.25rem;
+  }
+  #breakdown {
+    white-space: pre-line;
+    margin-block-start: 0.25rem;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  #compare-mb summary {
+    min-height: 2.75rem;
+    padding-block: 0.375rem;
+  }
+  .compare-lines {
+    white-space: pre-line;
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  #detail:empty {
+    min-height: 0;
+  }
+</style>

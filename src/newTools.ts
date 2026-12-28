@@ -81,15 +81,15 @@ export const newTools = {
   megabytes: {
     category: 'digital-storage',
     slug: 'mb-to-bytes',
-    title: 'Megabytes to Bytes - MB and MiB File Size Converter',
+    title: 'MB to Bytes Converter – Instant Results & Chart',
     h1: 'Megabytes to Bytes Converter',
     lead:
-      'Match the unit to the file size shown on your device. One megabyte (MB) is exactly 1,000,000 bytes.',
+      'One megabyte contains exactly 1,000,000 bytes. To convert megabytes to bytes, multiply the number of megabytes by 1,000,000.',
     description:
-      'Convert megabytes to bytes for an upload limit or file setting. Compare MB with MiB and copy the byte count as digits without thousands separators.',
+      'Convert MB to bytes instantly with our free calculator. Enter a value in megabytes to find out exactly how many bytes it contains.',
     name: 'MB to bytes',
-    keywords: 'megabytes mebibytes mib file size upload limit',
-    intro: 'Find the byte count for a decimal or binary file size.',
+    keywords: 'megabytes mebibytes mib file size upload limit kb gb bits',
+    intro: 'Enter the number of megabytes to find out how many bytes that is.',
   },
   fluidOz: {
     category: 'kitchen-cooking',
@@ -237,16 +237,30 @@ export const newTools = {
   terabytes: {
     category: 'digital-storage',
     slug: 'gigabytes-to-terabytes',
-    title: 'Gigabytes in Terabytes - GB to TB Storage Converter',
+    title: 'GB to TB Converter – How Many Gigabytes in a Terabyte?',
     h1: 'Gigabytes to Terabytes Converter',
     lead:
-      'Add up the sizes of your backups in gigabytes before converting the total. This avoids rounding each file separately.',
+      'One terabyte contains 1,000 gigabytes. To convert GB to TB, simply divide the number of gigabytes by 1,000.',
     description:
-      'Check gigabytes in terabytes for a drive or backup. Convert GB to terabytes, compare GiB with TiB and see how to handle smaller amounts of storage.',
+      'How many gigabytes are in a terabyte? Convert GB to TB instantly with our free calculator. Enter any number of gigabytes to get your answer in terabytes.',
     name: 'GB to TB',
     keywords:
-      'gigabytes terabytes gigabyte terabyte gib tib binary storage gig',
-    intro: 'Convert gigabytes to terabytes to check how much storage you need.',
+      'gigabytes terabytes gigabyte terabyte gib tib binary storage gig 931',
+    intro: 'Enter the number of gigabytes to see how many terabytes that is.',
+  },
+  tbToGb: {
+    category: 'digital-storage',
+    slug: 'terabytes-to-gigabytes',
+    title: 'Terabytes to Gigabytes Converter – Instant Results',
+    h1: 'TB to GB Calculator',
+    lead:
+      'One terabyte is equal to 1,000 gigabytes. To convert terabytes to gigabytes, multiply the number of terabytes by 1,000.',
+    description:
+      'Convert terabytes to gigabytes instantly with our free calculator. Enter any value in TB to find out exactly how many GB it equals.',
+    name: 'TB to GB',
+    keywords:
+      'terabytes gigabytes terabyte gigabyte tb gb tib gib binary storage capacity estimator',
+    intro: 'Enter the number of terabytes to see how many gigabytes that is.',
   },
   hebrew: {
     category: 'date-time',

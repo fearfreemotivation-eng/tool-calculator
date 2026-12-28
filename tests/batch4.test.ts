@@ -1,5 +1,6 @@
 import { ounceReading, ounceChart, ounceAmount } from '../src/lib/fluidOz';
 import { bytesChart, bytesUnitsText } from '../src/lib/bytes';
+import { mbByteLabel, mbChart, mbCompareLines, mbFractionalNote, mbPresets, mbUnitsText } from '../src/lib/megabytes';
 import { jugDensities } from '../src/lib/jug';
 import { expect, it } from 'vitest';
 import { forms } from '../src/lib/forms';
@@ -27,13 +28,21 @@ const tables = {
     ['100,000,000', '100', '95.367432'],
   ],
   megabytes: [
+    ['0.1', '100,000', '104,857.6'],
+    ['0.25', '250,000', '262,144'],
     ['0.5', '500,000', '524,288'],
     ['1', '1,000,000', '1,048,576'],
+    ['2', '2,000,000', '2,097,152'],
     ['2.5', '2,500,000', '2,621,440'],
     ['5', '5,000,000', '5,242,880'],
     ['10', '10,000,000', '10,485,760'],
+    ['15', '15,000,000', '15,728,640'],
+    ['20', '20,000,000', '20,971,520'],
     ['25', '25,000,000', '26,214,400'],
+    ['50', '50,000,000', '52,428,800'],
     ['100', '100,000,000', '104,857,600'],
+    ['500', '500,000,000', '524,288,000'],
+    ['1000', '1,000,000,000', '1,048,576,000'],
   ],
   fluidOz: [
     ['½', '14.21', '14.79'],
@@ -181,6 +190,38 @@ it('uses decimal text and floors fractional limits only for copy', () => {
     '0.1048576 B',
   );
   expect(run('megabytes', run('megabytes').swap).main).toBe('1 MB');
+  expect(mbByteLabel('0.5', 'MB')).toBe('500,000 bytes');
+  expect(mbByteLabel('1', 'MB')).toBe('1,000,000 bytes');
+  expect(mbByteLabel('1.5', 'MB')).toBe('1,500,000 bytes');
+  expect(mbByteLabel('2.5', 'MB')).toBe('2,500,000 bytes');
+  expect(mbByteLabel('5', 'MB')).toBe('5,000,000 bytes');
+  expect(mbByteLabel('10', 'MB')).toBe('10,000,000 bytes');
+  expect(mbByteLabel('25', 'MB')).toBe('25,000,000 bytes');
+  expect(mbByteLabel('100', 'MB')).toBe('100,000,000 bytes');
+  expect(mbByteLabel('1', 'MiB')).toBe('1,048,576 bytes');
+  expect(mbByteLabel('5', 'MiB')).toBe('5,242,880 bytes');
+  expect(mbByteLabel('10', 'MiB')).toBe('10,485,760 bytes');
+  expect(mbByteLabel('25', 'MiB')).toBe('26,214,400 bytes');
+  expect(mbByteLabel('0.000001', 'MB')).toBe('1 byte');
+  expect(mbByteLabel('0.0000009', 'MB')).toBe('0.9 bytes');
+  expect(mbByteLabel('0.0000015', 'MB')).toBe('1.5 bytes');
+  expect(mbByteLabel('0.00000001', 'MB')).toBe('0.01 bytes');
+  expect(mbUnitsText({ amount: '1', unit: 'MB' })).toBe('1,000 KB\n8,000,000 bits\n0.001 GB\n0.953674 MiB');
+  expect(mbCompareLines('5')).toEqual([
+    '5 MB = 5,000,000 bytes',
+    '5 MiB = 5,242,880 bytes',
+    'Difference = 242,880 bytes',
+  ]);
+  expect(mbFractionalNote({ amount: '5', unit: 'MB', direction: 'forward' })).toBe('');
+  expect(mbFractionalNote({ amount: '0.0000009', unit: 'MB', direction: 'forward' })).toContain('less than one whole byte');
+  expect(mbFractionalNote({ amount: '0.0000015', unit: 'MB', direction: 'forward' })).toContain('1 whole byte');
+  expect(mbPresets(true, 'MB').map(([label]) => label)).toEqual([
+    '500,000 bytes', '1,000,000 bytes', '2,500,000 bytes', '5,000,000 bytes', '10,000,000 bytes', '25,000,000 bytes',
+  ]);
+  expect(mbPresets(true, 'MiB')[1]).toEqual(['1,048,576 bytes', '1048576']);
+  expect(mbChart(false, 'MiB').headers).toEqual(['Size', 'MiB in bytes', 'MB in bytes']);
+  expect(mbChart(true, 'MB').rows).toHaveLength(15);
+  expect(mbChart(true, 'MiB').headers).toEqual(['Bytes', 'MiB', 'MB']);
 });
 it('fluid volumes, density and reverse', () => {
   expect(ounceChart({direction:'reverse'}).rows).toEqual([

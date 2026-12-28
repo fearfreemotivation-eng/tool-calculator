@@ -2,7 +2,9 @@ const box = document.querySelectorAll('table');
 function overflow(table: HTMLTableElement) {
   const frame = table.parentElement!;
   const scrolls = frame.scrollWidth > frame.clientWidth && !table.hidden;
-  (frame.previousElementSibling as HTMLElement).hidden = !scrolls;
+  const hint = frame.previousElementSibling as HTMLElement | null;
+  if (hint && /^Scroll\b/i.test(hint.textContent?.trim() ?? ''))
+    hint.hidden = !scrolls;
   if (scrolls) {
     frame.tabIndex = 0;
     frame.setAttribute('role', 'region');

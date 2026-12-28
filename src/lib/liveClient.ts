@@ -2,6 +2,9 @@ import { pintChart, pintInput, pintTitle } from './pints';
 import { ounceAmount, ounceReading } from './fluidOz';
 import { renderOunces } from './ounceClient';
 import { bindBytesEvents, formatLoadedFileStatus, renderBytes, resetBytesUI, setBytesFileStatus } from './bytesClient';
+import { renderMegabytes } from './megabytesClient';
+import { bindTerabytesDisclosures, renderTerabytes, resetTerabytesDisclosures } from './terabytesClient';
+import { bindTbToGbDisclosures, renderTbToGb, resetTbToGbUI } from './tbToGbClient';
 import { batch6Fields, bindTabs, calendarMonths } from './batch6Client';
 import { ukDate } from './calendar';
 import {gramReading} from './gramCups';
@@ -48,7 +51,7 @@ const more = get('more-units');
 function showUnits(open: boolean) {
   more.setAttribute('aria-expanded', String(open));
   more.textContent = open ? 'Hide units' : 'More units';
-  if (id === 'fluidOz' || id === 'bytes') more.textContent += open ? ' ↑' : ' ↓';
+  if (id === 'fluidOz' || id === 'bytes' || id === 'megabytes' || id === 'terabytes' || id === 'tbToGb') more.textContent += open ? ' ↑' : ' ↓';
   get('breakdown').hidden = !open;
 }
 if (more) more.onclick = () => showUnits(more.getAttribute('aria-expanded') !== 'true');
@@ -212,10 +215,7 @@ function render(tick = false,followRange=true) {
         ? 'Copy takes the largest whole byte count that fits.'
         : form.helper;
     }
-    if (id === 'megabytes')
-      get('amount-help').textContent = reverse
-        ? 'Enter a whole number of bytes.'
-        : form.helper;
+    if (id === 'megabytes') input('amount').setAttribute('aria-describedby', 'error');
     if (id === 'fluidOz') {
       input('amount').inputMode = 'text';
       get('amount-help').textContent = weight
@@ -224,7 +224,7 @@ function render(tick = false,followRange=true) {
           ? 'Swap uses the UK fluid ounces as the new input.'
           : form.helper;
     }
-    if (buttons.length) {
+    if (buttons.length && id !== 'megabytes') {
       get('presets').hidden = reverse;
       for (const button of buttons) {
         const key = button.dataset.preset!;
@@ -238,13 +238,11 @@ function render(tick = false,followRange=true) {
             ? button.textContent + ' (' + Number(key).toLocaleString('en-GB') + ' bytes)'
             : key +
               ' ' +
-              (id === 'megabytes'
-                ? values.unit
-                : id === 'pounds'
-                  ? 'kg'
-                  : weight
-                    ? 'oz'
-                    : 'fl oz'),
+              (id === 'pounds'
+                ? 'kg'
+                : weight
+                  ? 'oz'
+                  : 'fl oz'),
         );
       }
     }
@@ -292,8 +290,12 @@ function render(tick = false,followRange=true) {
         result.append(i ? ' ' : '', span);
       });
   }
+  if (id === 'terabytes' || id === 'tbToGb') input('amount').setAttribute('aria-describedby', 'error');
   if (id === 'fluidOz') renderOunces(values, ounces);
   else if (id === 'bytes') renderBytes(values, answer);
+  else if (id === 'megabytes') renderMegabytes(values, answer);
+  else if (id === 'terabytes') renderTerabytes(values, answer);
+  else if (id === 'tbToGb') renderTbToGb(values, answer);
   else if (id === 'pounds') {
     const [support, ...extra] = (answer?.detail ?? '').split('\n');
     get('detail').textContent = spaced(support);
@@ -309,6 +311,7 @@ function render(tick = false,followRange=true) {
       (get('announcement').textContent = answer
         ? ounces ? [get('uk-label').textContent, ounces.main, ounces.american && 'US fluid ounce ' + ounces.american, ounces.note].join(' ')
         : id === 'bytes' ? [answer.main, get('detail').textContent, !get('limit-status').hidden ? get('limit-headline').textContent + ' ' + get('limit-subline').textContent : ''].filter(Boolean).join(' ')
+        : id === 'megabytes' ? [get('result').dataset.value || answer.main, get('detail').textContent].filter(Boolean).join(' ')
         : answer.main + ' ' + (more && get('breakdown').hidden ? answer.detail.split('\n')[0] : answer.detail)
         : ''),
     300,
@@ -316,9 +319,8 @@ function render(tick = false,followRange=true) {
   if(id==='gramCups')renderGramCups(values,gramsAnswer);
   else if(id==='mlCups')renderCups(values,cupAnswer);
   else if(kilosChart)kilosChart.render(values,stoneResult,followRange);
-  else if (!date && id !== 'pounds' && id !== 'fluidOz' && id !== 'bytes') document.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((row, i) => {
+  else if (!date && id !== 'pounds' && id !== 'fluidOz' && id !== 'bytes' && id !== 'megabytes' && id !== 'terabytes' && id !== 'tbToGb') document.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((row, i) => {
     if (
-      !(reverse && id === 'megabytes') &&
       answer?.key === (id === 'pints' ? row.cells[0].textContent : form.table.rows[i][0])
     )
       row.setAttribute('aria-current', 'true');
@@ -344,12 +346,14 @@ function sync() {
 }
 function reset() {
   date?.reset();
-  if(id==='mlCups'||id==='gramCups') root.querySelectorAll('details').forEach(d=>d.open=false);
+  if(id==='mlCups'||id==='gramCups'||id==='megabytes') root.querySelectorAll('details').forEach(d=>d.open=false);
   kilosChart?.reset();
   remembered='';generated=false;
   previous = undefined;
   if (more) showUnits(false);
   values = initial(form);
+  if (id === 'terabytes') resetTerabytesDisclosures();
+  if (id === 'tbToGb') resetTbToGbUI();
   if (id === 'bytes') resetBytesUI();
   if (id === 'linear') {
     get('pieces').replaceChildren();
@@ -394,6 +398,8 @@ if(id==='gramCups'||id==='fluidOz') for(const button of root.querySelectorAll<HT
     input('ingredient').dispatchEvent(new Event('input',{bubbles:true}));
   };
 }
+if (id === 'terabytes') bindTerabytesDisclosures();
+if (id === 'tbToGb') bindTbToGbDisclosures();
 if (id === 'bytes') bindBytesEvents((size, multiple) => {
   values.amount = input('amount').value = size.toLocaleString('en-GB');
   input('file').value = '';
@@ -483,7 +489,9 @@ for (const b of buttons)
     if(id==='birthYear')date?.followAge();
     if(id==='until'){date!.selectEvent(key);return;}
     else if (id === 'exam') values.rate = key;
-    else if (id === 'bytes') {
+    else if (id === 'megabytes') {
+      values.amount = values.direction === 'reverse' ? Number(key).toLocaleString('en-GB') : key;
+    } else if (id === 'bytes') {
       input('file').value = '';
       setBytesFileStatus('');
       values.amount = Number(key).toLocaleString('en-GB');
@@ -523,7 +531,7 @@ async function copyResult(american = false) {
     await navigator.clipboard.writeText(value);
     if (answer?.main !== current || (date && answer?.copy !== value)) return;
     button.classList.add('copied');
-    get(american ? 'us-status' : 'status').textContent = 'Copied';
+    get(american ? 'us-status' : 'status').textContent = id === 'megabytes' || id === 'tbToGb' ? 'Copied!' : 'Copied';
     feedback = window.setTimeout(clear, 2000);
   } catch {
     if(date && answer?.copy !== value)return;

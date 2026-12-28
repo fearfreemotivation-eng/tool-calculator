@@ -1,0 +1,143 @@
+---
+import {
+  estimateCapacity,
+  estimatorPresets,
+  tbToGb,
+  tbToGbCalculation,
+  tbToGbUnitsText,
+  unitBytesMap,
+} from '../lib/tbToGb';
+import { initial } from '../lib/toolForm';
+import { spaced, quantities } from '../lib/display';
+const init = initial(tbToGb);
+const result = tbToGb.calculate(init, 0);
+const units = tbToGbUnitsText(init);
+const calc = tbToGbCalculation(init);
+const est = estimateCapacity(init, '4', 'MB');
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/>Result
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="amount" aria-live="off">{quantities(result.main).map(({ digits, unit }, i) => <>{i ? ' ' : ''}<span>{digits}<small>{'\u00a0' + unit}</small></span></>)}</output>
+  <div id="detail" class="text-meta text-muted">{spaced(result.detail)}</div>
+  <div id="tbgb-disclosures">
+    <div id="units">
+      <button type="button" id="more-units" class="link text-meta" aria-expanded="false" aria-controls="breakdown">More units ↓</button>
+      <div id="breakdown" class="text-meta" hidden>{spaced(units)}</div>
+    </div>
+    <div class="tb-panel">
+      <button type="button" id="calc-toggle" class="link text-meta" aria-expanded="false" aria-controls="calc-body">Show calculation</button>
+      <div id="calc-body" class="text-meta" hidden>
+        <p class="font-semibold" id="calc-heading">{calc.heading}</p>
+        <p class="font-semibold calc-eq" id="calc-formula">{calc.formula}</p>
+        <p class="font-semibold mt-2">Step 1 — Start with your storage size</p>
+        <p id="calc-start">{calc.start}</p>
+        <p class="font-semibold mt-2" id="calc-step2-title">{calc.step2Title}</p>
+        <p class="text-muted" id="calc-step2-note">{calc.step2Note}</p>
+        <p class="calc-eq" id="calc-equation">{calc.equation}</p>
+        <p class="font-bold mt-2" id="calc-result">{calc.result}</p>
+      </div>
+    </div>
+    <div class="tb-panel">
+      <button type="button" id="est-toggle" class="link text-meta" aria-expanded="false" aria-controls="est-body">Estimate storage capacity</button>
+      <div id="est-body" class="text-meta" hidden>
+        <p class="font-semibold" id="est-heading">{est.heading}</p>
+        <p class="text-muted mt-1">Choose a file type to estimate how many files could fit in your storage space.</p>
+        <label class="mt-2" for="est-preset">File type (illustrative estimate)
+          <select id="est-preset">
+            {Object.entries(estimatorPresets).map(([key, { label }]) => (
+              <option value={key} selected={key === 'photos'}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <div class="est-custom mt-2">
+          <label for="est-size">Average file size
+            <input id="est-size" inputmode="decimal" value="4" autocomplete="off" aria-describedby="est-error"/>
+          </label>
+          <label for="est-unit">Unit
+            <select id="est-unit">
+              {Object.keys(unitBytesMap).map((u) => (
+                <option value={u} selected={u === 'MB'}>{u}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p id="est-error" role="alert" class="text-error mt-2" hidden></p>
+        <div id="est-output" class="est-output mt-2">
+          <p class="font-bold" id="est-count">{est.countText}</p>
+          <p class="text-muted" id="est-remaining" hidden={!est.remainingText}>{est.remainingText}</p>
+          <p class="text-muted mt-1" id="est-equation">{est.equation}</p>
+        </div>
+        <p class="text-muted mt-2">These are estimates based on the file size selected. Actual file sizes vary, and formatting or system files may reduce the space available.</p>
+      </div>
+    </div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer {
+    container-type: inline-size;
+  }
+  #result {
+    font-size: clamp(1.85rem, 12cqi, 3.5rem);
+  }
+  #result :global(small) {
+    white-space: nowrap;
+  }
+  #more-units,
+  #calc-toggle,
+  #est-toggle {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+  }
+  #tbgb-disclosures {
+    margin-block-start: 0.25rem;
+  }
+  .tb-panel {
+    border-top: 1px solid var(--color-line);
+    margin-block-start: 0.25rem;
+  }
+  #breakdown {
+    white-space: pre-line;
+    margin-block: 0.25rem 0.5rem;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  #calc-body,
+  #est-body {
+    padding-block-end: 0.5rem;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .calc-eq {
+    margin-block-start: 0.25rem;
+  }
+  .est-custom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+    gap: 0.5rem;
+    align-items: end;
+  }
+  #est-size,
+  #est-unit,
+  #est-preset {
+    height: 2.75rem;
+    min-height: 2.75rem;
+    font-size: var(--text-meta);
+  }
+  .est-output {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+  }
+  #est-error::before {
+    content: '⚠ ';
+  }
+</style>

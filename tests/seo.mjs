@@ -219,7 +219,8 @@ const figures = {
   mpg: [[1.609344, 4.54609, 3.785411784], [40, 14.1602, 14], [3.785411784], [], [100]],
   exam: [[100], [22, 30, 112.5], [90, 9, 0, 25, 10, 52, 30, 24], [], []],
   knots: [[1.151, 15, 1], [1.852, 1.609344, 50, 57.54], [], [1.609344, 1.852], []],
-  terabytes: [[1000, 1024, 1024, 1.024], [1000, 0.25, 0.00025], [1000, 1024], [1000, 1024], []],
+  terabytes: [[1000, 1024, 1024, 1.024], [1000, 0.25, 0.00025], [1000, 1024], [1000, 1024], [1, 1000000000000, 931.32]],
+  tbToGb: [[1000, 1000], [1000, 1024, 1024], [0.5, 500, 1000, 500], [512, 1024, 24, 1, 1, 488, 512], [1, 931.32]],
   hebrew: [[], [], [], [12, 9, 2026, 1, 10, 2027], [5700, 5900, 14, 9, 1939, 11, 9, 2140, 30]],
 };
 
@@ -253,6 +254,7 @@ const leadingQuestions = {
   exam: ["How do I calculate extra time in an exam?", "How much is 25% extra time on a 90-minute exam?"],
   knots: ["How many mph is one knot?", "How do I convert knots to mph?"],
   terabytes: ["How many GB are in 1 TB?", "How do I convert GB to TB?"],
+  tbToGb: ["How many gigabytes are in 1 TB?", "Is 1 TB equal to 1,000 GB or 1,024 GB?"],
   hebrew: ["How do I convert a date to the Hebrew calendar?", "How do I convert a Hebrew date to a Gregorian date?"],
 };
 

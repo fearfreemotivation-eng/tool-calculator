@@ -2,6 +2,17 @@ import { it, expect } from 'vitest';
 import { forms } from '../src/lib/forms';
 import { initial, type Values } from '../src/lib/toolForm';
 import { timing } from '../src/lib/exam';
+import { exact } from '../src/lib/exact';
+import {
+  forwardSizes,
+  reverseSizes,
+  tbCalculation,
+  tbChart,
+  tbChartTitle,
+  tbComparison,
+  tbPresets,
+  tbUnitsText,
+} from '../src/lib/terabytes';
 import {
   months,
   yearRange,
@@ -43,14 +54,19 @@ const rows = {
   terabytes: [
     '0.25 GB|0.00025 TB',
     '1 GB|0.001 TB',
+    '10 GB|0.01 TB',
+    '32 GB|0.032 TB',
     '64 GB|0.064 TB',
+    '128 GB|0.128 TB',
     '256 GB|0.256 TB',
+    '500 GB|0.5 TB',
     '512 GB|0.512 TB',
+    '750 GB|0.75 TB',
     '1,000 GB|1 TB',
     '1,024 GB|1.024 TB',
     '2,000 GB|2 TB',
-    '512 GiB|0.5 TiB',
-    '1,024 GiB|1 TiB',
+    '4,000 GB|4 TB',
+    '8,000 GB|8 TB',
   ],
   hebrew: [
     '11/09/2026|29 Elul 5786',
@@ -157,6 +173,74 @@ it('keeps decimal and binary conversions exact in both directions', () => {
   expect(run('terabytes', { amount: '0.25', mode: 'binary' }).main).toBe(
     '0.000244140625 TiB',
   );
+  // Expanded units for 1 TB (1,000 GB)
+  expect(tbUnitsText({ amount: '1000', mode: 'decimal', direction: 'forward' })).toBe(
+    '1,000,000 MB\n1,000,000,000 KB\n1,000,000,000,000 bytes\nApproximately 931.32 GiB\nApproximately 0.9095 TiB',
+  );
+  // Dynamic calculation steps
+  expect(tbCalculation({ amount: '512', mode: 'decimal', direction: 'forward' })).toMatchObject({
+    formula: 'TB = GB ÷ 1,000',
+    start: '512 GB',
+    equation: '512 ÷ 1,000 = 0.512',
+    result: '512 GB = 0.512 TB',
+  });
+  // Storage comparisons
+  expect(tbComparison({ amount: '512', mode: 'decimal', direction: 'forward' })).toMatchObject({
+    summary: '512 GB = 0.512 TB',
+    percentText: '51.2% of 1 TB',
+    detail: 'You would need another 488 GB to reach 1 TB.',
+    fill: 51.2,
+  });
+  expect(tbComparison({ amount: '1500', mode: 'decimal', direction: 'forward' })).toMatchObject({
+    summary: '1,500 GB = 1.5 TB',
+    percentText: '150% of 1 TB',
+    detail: "That's one full terabyte and another 500 GB.",
+    fill: 100,
+  });
+  expect(tbComparison({ amount: '1000', mode: 'decimal', direction: 'forward' }).detail).toBe(
+    'Exactly one full terabyte.',
+  );
+  expect(tbComparison({ amount: '512', mode: 'binary', direction: 'forward' })).toMatchObject({
+    percentText: '50% of 1 TiB',
+    detail: 'You would need another 512 GiB to reach 1 TiB.',
+  });
+  // All 60 rows across 4 chart states
+  for (const mode of ['decimal', 'binary']) {
+    const div = mode === 'binary' ? 1024n : 1000n;
+    const [small, big] = mode === 'binary' ? ['GiB', 'TiB'] : ['GB', 'TB'];
+    for (const reverse of [false, true]) {
+      const chart = tbChart(mode, reverse);
+      expect(chart.rows).toHaveLength(15);
+      expect(tbChartTitle(mode, reverse)).toBe(
+        reverse ? `${big} to ${small} conversion chart` : `${small} to ${big} conversion chart`,
+      );
+      const inputs = reverse ? reverseSizes : forwardSizes;
+      inputs.forEach((n, i) => {
+        const expectedOut = reverse ? exact(n).times(div).full() : mode === 'binary' ? exact(n).over(div).show(7) : exact(n).over(div).full();
+        expect(chart.rows[i]).toEqual([
+          `${exact(n).full()} ${reverse ? big : small}`,
+          `${expectedOut} ${reverse ? small : big}`,
+        ]);
+      });
+    }
+  }
+  // Presets in both modes and directions
+  expect(tbPresets('decimal', false).map(([l]) => l)).toEqual([
+    '64 GB', '128 GB', '256 GB', '512 GB', '1,000 GB', '1,024 GB',
+  ]);
+  expect(tbPresets('binary', true).map(([l]) => l)).toEqual([
+    '0.5 TiB', '1 TiB', '2 TiB', '4 TiB', '8 TiB', '16 TiB',
+  ]);
+  // 20 consecutive swaps without precision drift
+  for (const mode of ['decimal', 'binary']) {
+    let state: Values = { amount: '1000', mode, direction: 'forward' };
+    for (let i = 0; i < 20; i++) {
+      const res = run('terabytes', state);
+      state = { ...state, ...res.swap };
+    }
+    expect(state.direction).toBe('forward');
+    expect(state.amount).toBe('1000');
+  }
 });
 it('changes dates only on a manual sunset choice and returns the previous evening', () => {
   expect(run('hebrew', { amount: '11/09/2026', sunset: 'after' }).main).toBe(

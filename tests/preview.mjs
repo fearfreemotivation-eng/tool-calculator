@@ -22,13 +22,13 @@ const browser = await chromium.launch({
 });
 const errors = [],
   links = new Set();
-const batch4={bytes:15,megabytes:7,fluidOz:13,pounds:8,linear:9}
+const batch4={bytes:15,megabytes:15,fluidOz:13,pounds:8,linear:9}
 const batch5={gramCups:13,mlCups:16,birthYear:10,patio:6,freezing:4}
-const batch6={mpg:7,exam:7,knots:10,terabytes:10,hebrew:7}
+const batch6={mpg:7,exam:7,knots:10,terabytes:15,tbToGb:15,hebrew:7}
 const expected = {
-  mpg:'14.1602 km/L',exam:'00:22:30',knots:'57.539 mph',terabytes:'1 TB',hebrew:'19 Adar II 5787',
+  mpg:'14.1602 km/L',exam:'00:22:30',knots:'57.539 mph',terabytes:'1 TB',tbToGb:'1,000 GB',hebrew:'19 Adar II 5787',
   gramCups:'0.9464 cups',mlCups:'0.32 cups',birthYear:'2008 or 2009',patio:'50 mm',freezing:'72 min',
-  bytes:'1 MB',megabytes:'1,000,000 B',fluidOz:'28.41 ml',pounds:'0.440925 lb',linear:'10 ft',
+  bytes:'1 MB',megabytes:'1,000,000 bytes',fluidOz:'28.41 ml',pounds:'0.440925 lb',linear:'10 ft',
   kilos:'63.5 kg', pints:'0.568 L',birthday:'1 July 2027',birthDate:'',power:'1150 W',until:'11 hours left',
   weight: '11 st 0.32 lb',
   height: '5 ft 10.08 in',
@@ -56,16 +56,16 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
     m[1].replace(SITE_URL, ''),
   );
-  assert.equal(new Set(urls).size, 45);
+  assert.equal(new Set(urls).size, 46);
   await checkSeo(browser, urls);
   // Check each guide's answers and examples on its own route. Allow the
   // questions to be phrased naturally, including spaces between values and units.
   const guideChecks = {
     mpg:[/7\.0620 L\/100 km/,/42\.3721/],exam:[/112\.5 minutes/,/10:52:30/],
-    knots:[/50 kts ≈ 57\.54 mph/,/52\.139 kn/],terabytes:[/0\.00025 TB/,/1,024 GiB/],hebrew:[/1 Tishri 5787/,/10\/03\/2027/],
+    knots:[/50 kts ≈ 57\.54 mph/,/52\.139 kn/],terabytes:[/0\.00025 TB/,/1,024 GiB/],tbToGb:[/2,000 − 750 = 1,250 GB/,/931\.32 GiB/],hebrew:[/1 Tishri 5787/,/10\/03\/2027/],
     gramCups:[/0.8333 cup/,/0.5051 cup/],mlCups:[/83.33 ml/,/3.33 ml/],
     birthYear:[/2027 − 18 = 2009/,/2027 − 18 − 1 = 2008/],birthDate:[/15 January 2000 was a Saturday/,/next actual leap day/],patio:[/1.667%/,/1,140 mm/],freezing:[/361 minutes/,/326 minutes/],
-    bytes:[/242,880 B over/,/1.048576 MB/],megabytes:[/1,214,400 B/,/1.5 B/],
+    bytes:[/242,880 B over/,/1.048576 MB/],megabytes:[/1,214,400 bytes/,/1.5 bytes/],
     fluidOz:[/3,549 ml \(3.55 litres\)/,/3,410 ml \(3.41 litres\)/,/ml = fl oz × 28\.4130625/,/ml = fl oz × 29\.5735295625/],pounds:[/200 g is 0\.2 kg, or about 0\.440925 lb/,/approximately 0\.44 lb, or 7\.05 oz/,/11 st 0.32 lb/],
     linear:[/13.2 m/,/14.52 m/,/7 boards/],
     kilos:[/67.95 kg/,/66.68 kg/],pints:[/2.273045/,/284.13/],
@@ -206,7 +206,7 @@ try {
         }
         await el('#search').fill('milk');
         assert.equal(await el('[data-search]:visible').count(), 3);
-        for(const [term,key] of [['mpg','mpg'],['exam extra time','exam'],['knots to mph','knots'],['gb to tb','terabytes'],['hebrew calendar','hebrew'],['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['dob','birthDate'],['amps','power'],['days until','until']]){
+        for(const [term,key] of [['mpg','mpg'],['exam extra time','exam'],['knots to mph','knots'],['gb to tb','terabytes'],['tb to gb','tbToGb'],['hebrew calendar','hebrew'],['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['dob','birthDate'],['amps','power'],['days until','until']]){
           await el('#search').fill(term)
           assert(await el('[data-search]:visible a[href="'+path(key)+'"]').isVisible())
         }
@@ -235,7 +235,7 @@ try {
         assert.deepEqual(await page.evaluate(html=>{
           const doc=new DOMParser().parseFromString(html,'text/html')
           return [doc.querySelectorAll('article details p').length,doc.querySelectorAll('tbody tr').length]
-        },await res.text()),[id==='birthDate'?6:toolFaqCount,id==='bytes'?17:batch6[id]??batch5[id]??batch4[id]??(id==='pints'?13:id==='kilos'?26:id==='until'?4:id==='birthDate'?0:6)])
+        },await res.text()),[id==='birthDate'?6:toolFaqCount,id==='bytes'?17:id==='megabytes'?19:id==='terabytes'?22:id==='tbToGb'?18:batch6[id]??batch5[id]??batch4[id]??(id==='pints'?13:id==='kilos'?26:id==='until'?4:id==='birthDate'?0:6)])
 
       }
       if(id==='birthDate'){assert.equal(await el('#result').textContent(),'');assert(await el('#copy').isDisabled());assert(await el('#calendar').isDisabled())}else await result(expected[id]);
@@ -252,7 +252,7 @@ try {
           )),
       );
       assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
-      const questions = await el(id==='area'||id==='height'||id==='angle'||id==='birthday'||id==='birthYear'||id==='mlCups'||id==='gramCups'?'article details summary':'details summary').allTextContents();
+      const questions = await el(id==='area'||id==='height'||id==='angle'||id==='birthday'||id==='birthYear'||id==='mlCups'||id==='gramCups'||id==='megabytes'?'article details summary':'details summary').allTextContents();
       assert.equal(questions.length, id==='birthDate'?6:toolFaqCount, id);
       assert.equal(new Set(questions).size, questions.length);
       const guide = await el(
@@ -307,23 +307,23 @@ try {
         );
       for (const excluded of ['suggested next step', 'cite or embed'])
         assert(!copy.includes(excluded), url + ' ' + excluded);
-      assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone'||id==='birthDate' ? 0 : 1, url);
+      assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone'||id==='birthDate'||id==='tbToGb' ? 0 : 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
       const datePeers={birthday:['until','birthYear','birthDate'],birthDate:['birthday','birthYear','until'],birthYear:['birthday','until','birthDate'],until:['birthday','birthYear']};
       if(id in datePeers)assert.deepEqual(await el('#date-links a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),[...datePeers[id].map(path),'/date-time/',...(id==='until'?['#caption-0']:[])]);
-      const peers = id==='pints'?['fluidOz','jug','mlCups','liquid'].map(path):id==='fluidOz'?['pints','jug','ounce','mlCups'].map(path):id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
+      const peers = id==='tbToGb'?['terabytes','bytes','megabytes'].map(path):id==='terabytes'?['tbToGb','bytes','megabytes'].map(path):id==='bytes'?['megabytes','terabytes','tbToGb'].map(path):id==='megabytes'?['bytes','terabytes','tbToGb'].map(path):id==='pints'?['fluidOz','jug','mlCups','liquid'].map(path):id==='fluidOz'?['pints','jug','ounce','mlCups'].map(path):id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
         id==='pounds'?['weight','stone','kilos','ounce'].map(path):id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
         id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
       assert.deepEqual(related.slice(0, peers.length), peers.slice(0, 4), url);
       assert.doesNotMatch(copy, /what this converter does|how to use it/);
-      if (id === 'stone' || id === 'liquid' || id === 'jug') assert.equal(await el('#amount-help').count(), 0);
+      if (id === 'stone' || id === 'liquid' || id === 'jug' || id === 'megabytes' || id === 'terabytes' || id === 'tbToGb') assert.equal(await el('#amount-help').count(), 0);
       else assert(await el('#amount-help').isVisible());
       assert.equal(
         (await el('#amount').getAttribute('aria-describedby') ?? '')
           .split(/\s+/)
           .includes('amount-help'),
-        id !== 'stone' && id !== 'liquid' && id !== 'jug',
+        id !== 'stone' && id !== 'liquid' && id !== 'jug' && id !== 'megabytes' && id !== 'terabytes' && id !== 'tbToGb',
         url + ' amount-help',
       );
       if(id==='birthday'||id==='birthDate'){
@@ -368,12 +368,12 @@ try {
           assert.equal(examples, 0);
           assert.doesNotMatch(guide, /Worked examples/i);
           assert.equal(await topics('How to convert Fahrenheit to kelvin').count(), 3);
-        } else if(id==='gramCups'){assert.equal(examples,0);assert.equal(await topics('How to convert grams to cups').count(),1);assert.match(guide,/180 ÷ 120 = 1½ cups/)} else if(id==='mlCups'){assert.equal(examples,0);assert.equal(await topics('How to convert ml to cups').count(),1);assert.match(guide,/125 ÷ 250 = 0.5 cups/)} else if(id==='birthYear'){assert.equal(examples,0);assert.equal(await el('#age-example strong').count(),6)} else assert(examples > 0 && examples <= 3);
-        assert(mistakes > 0 && mistakes <= 2);
+        } else if(id==='gramCups'){assert.equal(examples,0);assert.equal(await topics('How to convert grams to cups').count(),1);assert.match(guide,/180 ÷ 120 = 1½ cups/)} else if(id==='mlCups'){assert.equal(examples,0);assert.equal(await topics('How to convert ml to cups').count(),1);assert.match(guide,/125 ÷ 250 = 0.5 cups/)} else if(id==='birthYear'){assert.equal(examples,0);assert.equal(await el('#age-example strong').count(),6)} else if(id==='tbToGb'){assert.equal(examples,0);assert.equal(mistakes,0)} else assert(examples > 0 && examples <= 3);
+        if(id!=='tbToGb') assert(mistakes > 0 && mistakes <= 2);
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
           ...Object.fromEntries(Object.entries({...batch4,...batch5,...batch6}).map(([id,n])=>[id,[n]])),
-          bytes:[15,2],mlCups:[13,3],kilos:[26],pints:[13],birthday:[3,6],power:[6],until:[4],
+          bytes:[15,2],megabytes:[15,4],terabytes:[15,5,2],tbToGb:[15,3],mlCups:[13,3],kilos:[26],pints:[13],birthday:[3,6],power:[6],until:[4],
           weight: [10],
           height: [10, 2],
           angle: [20],
@@ -411,11 +411,12 @@ try {
         });
       await click('copy');
       await page.waitForFunction(
-        () => document.querySelector('#status').textContent === 'Copied',
+        (expected) => document.querySelector('#status').textContent === expected,
+        id === 'megabytes' || id === 'tbToGb' ? 'Copied!' : 'Copied',
       );
       assert.equal(
         (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n','\n'),
-        id==='exam'?'Extra time · 00:22:30\nWriting time · 01:52:30\nUK finish · 10:52:30\n22.5 extra minutes · 112.5 minutes total':id==='freezing'?'72 min · Illustrative only':id==='megabytes'?'1000000':id==='birthday'?'Thursday, 1 July 2027':id==='birthYear'?"2008 or 2009 · As of 28 March 2027 · London time\n2009 — You've already had your birthday this year.\n2008 — Your birthday is still coming up.":id==='until'?'11 hours left · Until midnight · 29/03/2027 00:00 London time · 0d 11h 0m 0s left':expected[id],
+        id==='exam'?'Extra time · 00:22:30\nWriting time · 01:52:30\nUK finish · 10:52:30\n22.5 extra minutes · 112.5 minutes total':id==='freezing'?'72 min · Illustrative only':id==='megabytes'?'1000000':id==='tbToGb'?'1000 GB':id==='birthday'?'Thursday, 1 July 2027':id==='birthYear'?"2008 or 2009 · As of 28 March 2027 · London time\n2009 — You've already had your birthday this year.\n2008 — Your birthday is still coming up.":id==='until'?'11 hours left · Until midnight · 29/03/2027 00:00 London time · 0d 11h 0m 0s left':expected[id],
       );
       if (fresh) {
         if(id==='mpg'){
@@ -435,10 +436,77 @@ try {
           await click('reset');await click('swap');await fill('60');await result('52.139 kn')
         }
         if(id==='terabytes'){
-          await el('[data-preset="0.25"]').click();await result('0.00025 TB')
-          await click('tab-binary');await fill('1024');await result('1 TiB')
+          assert.equal(await el('#detail').innerText(),'1,000 GB')
+          assert(await el('#breakdown').isHidden())
+          await el('#more-units').press('Enter')
+          assert.equal(await el('#more-units').innerText(),'Hide units ↑')
+          assert.match(await el('#breakdown').innerText(),/1,000,000 MB[\s\S]*931\.32 GiB[\s\S]*0\.9095 TiB/)
+          await el('[data-preset="512"]').click();await result('0.512 TB')
+          await el('#calc-toggle').press('Enter')
+          assert.equal(await el('#calc-toggle').innerText(),'Hide calculation')
+          assert.match(await el('#calc-body').innerText(),/512 ÷ 1,000 = 0\.512/)
+          await el('#compare-toggle').press('Enter')
+          assert.equal(await el('#compare-toggle').innerText(),'Hide storage comparison')
+          assert.match(await el('#compare-body').innerText(),/51\.2% of 1 TB[\s\S]*488 GB to reach 1 TB/)
+          await click('swap')
+          assert(await el('#presets').isVisible())
+          assert.equal(await el('#caption-0').innerText(),'TB to GB conversion chart')
+          assert.equal(await el('#chart-link').innerText(),'TB to GB conversion chart ↓')
+          await click('tab-binary');await fill('1024')
+          assert.equal(await el('#caption-0').innerText(),'TiB to GiB conversion chart')
+          await click('swap');await fill('1024');await result('1 TiB')
+          assert.equal(await el('table[aria-labelledby="caption-0"] tr[aria-current] th').innerText(),'1,024 GiB')
           await click('swap');await fill('2');await result('2,048 GiB')
           await click('tab-decimal');await result('2,000 GB')
+          assert.equal(await el('table[aria-labelledby="caption-0"] tr[aria-current] th').innerText(),'2 TB')
+        }
+        if(id==='tbToGb'){
+          assert.match(await el('table[aria-labelledby="tb-vs-tib"]').innerText(),/1,099\.51 GB/)
+          assert.equal(await el('#detail').innerText(),'1 TB = 1,000 GB')
+          assert(await el('#breakdown').isHidden())
+          await el('#more-units').press('Enter')
+          assert.equal(await el('#more-units').innerText(),'Hide units ↑')
+          assert.match(await el('#breakdown').innerText(),/1,000,000 MB[\s\S]*1,000,000,000 KB[\s\S]*1,000,000,000,000 bytes[\s\S]*931\.32 GiB[\s\S]*0\.9095 TiB/)
+          await el('#calc-toggle').press('Enter')
+          assert.equal(await el('#calc-toggle').innerText(),'Hide calculation')
+          await fill('2.5')
+          assert.match(await el('#calc-body').innerText(),/2\.5 × 1,000 = 2,500/)
+          await el('#est-toggle').press('Enter')
+          assert.equal(await el('#est-toggle').innerText(),'Hide storage estimator')
+          assert.equal(await el('#est-heading').innerText(),'How much can 2.5 TB store?')
+          await el('[data-preset="1"]').click()
+          assert.equal(await el('#est-count').innerText(),'250,000 complete files')
+          await el('#est-preset').selectOption('games')
+          assert.equal(await el('#est-count').innerText(),'10 complete files')
+          await el('#est-size').fill('3')
+          await el('#est-unit').selectOption('GB')
+          assert.equal(await el('#est-count').innerText(),'333 complete files')
+          assert.equal(await el('#est-remaining').innerText(),'1 GB remaining')
+          await el('#est-size').fill('0')
+          assert(await el('#est-error').isVisible())
+          await el('#est-size').fill('4')
+          await el('#est-unit').selectOption('MB')
+          await click('swap')
+          assert.equal(await el('#caption-0').innerText(),'GB to TB conversion chart')
+          assert.equal(await el('#chart-link').innerText(),'GB to TB conversion chart ↓')
+          assert.equal(await el('table[aria-labelledby="caption-0"] tr[aria-current] th').innerText(),'1,000 GB')
+          await el('[data-preset="512"]').click()
+          await result('0.512 TB')
+          await click('tab-binary')
+          await result('0.5 TiB')
+          assert.equal(await el('#caption-0').innerText(),'GiB to TiB conversion chart')
+          await click('swap')
+          await fill('2')
+          await result('2,048 GiB')
+          assert.equal(await el('#caption-0').innerText(),'TiB to GiB conversion chart')
+          assert.equal(await el('table[aria-labelledby="caption-0"] tr[aria-current] th').innerText(),'2 TiB')
+          await click('tab-decimal')
+          await result('2,000 GB')
+          assert.equal(await el('table[aria-labelledby="caption-0"] tr[aria-current] th').innerText(),'2 TB')
+          await click('reset')
+          assert(await el('#est-body').isHidden())
+          assert(await el('#calc-body').isHidden())
+          assert(await el('#breakdown').isHidden())
         }
         if(id==='hebrew'){
           await fill('11/09/2026');await result('29 Elul 5786')
@@ -536,9 +604,23 @@ try {
           await fill('1');await result('0.000001 MB')
         }
         if(id==='megabytes'){
-          await click('swap');await result('1 MB');await click('swap')
-          await select('unit','MiB');await el('[data-preset="2.5"]').click();await result('2,621,440 B')
-          await select('unit','MB');await fill('0.0000015');await result('1.5 B')
+          assert.equal(await el('#detail').textContent(),'')
+          assert(await el('#breakdown').isHidden())
+          await el('#more-units').press('Enter')
+          assert.equal(await el('#more-units').innerText(),'Hide units ↑')
+          assert.equal(await el('#breakdown').innerText(),'1,000 KB\n8,000,000 bits\n0.001 GB\n0.953674 MiB')
+          await el('#more-units').press('Space')
+          await fill('5')
+          await el('#compare-mb summary').press('Enter')
+          assert.match(await el('#compare-mb-body').innerText(),/5 MB = 5,000,000 bytes[\s\S]*5 MiB = 5,242,880 bytes[\s\S]*Difference = 242,880 bytes/)
+          await click('reset');assert.equal(await el('#compare-mb[open]').count(),0)
+          await click('swap');await result('1 MB');assert.equal(await el('#caption-0').innerText(),'Bytes to MB conversion chart')
+          assert(await el('#compare-mb').isHidden());assert(await el('#units').isHidden())
+          await click('swap')
+          await select('unit','MiB');await el('[data-preset="2.5"]').click();await result('2,621,440 bytes')
+          assert.deepEqual(await el('table[aria-labelledby="caption-0"] thead th').allTextContents(),['Size','MiB in bytes','MB in bytes'])
+          await select('unit','MB');await fill('0.0000015');await result('1.5 bytes')
+          assert.match(await el('#detail').innerText(),/1 whole byte/)
           await click('copy');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'1')
         }
         if(id==='fluidOz'){

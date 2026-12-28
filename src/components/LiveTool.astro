@@ -9,6 +9,9 @@ import RunOptions from './RunOptions.astro';
 import {foodGroups,quickFoods} from '../lib/jug';
 import OunceAnswer from './OunceAnswer.astro';
 import BytesAnswer from './BytesAnswer.astro';
+import MegabytesAnswer from './MegabytesAnswer.astro';
+import TerabytesAnswer from './TerabytesAnswer.astro';
+import TbToGbAnswer from './TbToGbAnswer.astro';
 import BytesExtras from './BytesExtras.astro';
 import Answer from './Answer.astro';
 import {spaced} from '../lib/display';
@@ -68,10 +71,10 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
       <p class="text-meta text-muted">For 29 February, we count down to the next actual leap day.</p>
     </div>}
     {id==='birthDate'&&<p id="rule-help" class="text-meta" hidden></p>}
-    <p class="text-meta text-muted" id="amount-help">{form.helper}</p>
+    {id!=='megabytes'&&id!=='terabytes'&&id!=='tbToGb'&&<p class="text-meta text-muted" id="amount-help">{form.helper}</p>}
     <p hidden id="error" role="alert"></p>
   </div>
-  {id==='fluidOz'?<OunceAnswer/>:id==='bytes'?<BytesAnswer/>:<Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool||id==='exam'||id==='hebrew'} result={id==='pounds'?{...result,detail:support}:result} {label}>
+  {id==='fluidOz'?<OunceAnswer/>:id==='bytes'?<BytesAnswer/>:id==='megabytes'?<MegabytesAnswer/>:id==='terabytes'?<TerabytesAnswer/>:id==='tbToGb'?<TbToGbAnswer/>:<Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool||id==='exam'||id==='hebrew'} result={id==='pounds'?{...result,detail:support}:result} {label}>
     <Fragment slot="after-detail">
       {id==='mlCups' && <CupMeasures/>}
       {id==='gramCups' && <CupMeasures grams={Number(gramReading(values).cups.times(100).show(10,false))}/>}
@@ -238,6 +241,30 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
 #calculator[data-id=linear] .actions{align-items:stretch}
 #calculator[data-id=linear] #reset{align-self:start}
 #calculator:is([data-id=bytes],[data-id=pounds]) .fields label:only-child{flex:1}
+#calculator[data-id=terabytes] .actions{container-type:inline-size;width:100%}
+#calculator[data-id=terabytes] #presets:not([hidden]){
+  display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))
+}
+#calculator[data-id=terabytes] #presets button{padding-inline:.25rem;margin:0}
+@container (width >= 380px){
+  #calculator[data-id=terabytes] #presets:not([hidden]){grid-template-columns:repeat(6,minmax(44px,1fr))}
+}
+#calculator[data-id=tbToGb] .actions{container-type:inline-size;width:100%}
+#calculator[data-id=tbToGb] #presets:not([hidden]){
+  display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))
+}
+#calculator[data-id=tbToGb] #presets button{padding-inline:.25rem;margin:0}
+@container (width >= 380px){
+  #calculator[data-id=tbToGb] #presets:not([hidden]){grid-template-columns:repeat(6,minmax(44px,1fr))}
+}
+#calculator[data-id=megabytes] .actions{container-type:inline-size;width:100%}
+#calculator[data-id=megabytes] #presets:not([hidden]){
+  display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))
+}
+#calculator[data-id=megabytes] #presets button{padding-inline:.25rem;margin:0;white-space:normal}
+@container (width >= 480px){
+  #calculator[data-id=megabytes] #presets:not([hidden]){grid-template-columns:repeat(6,minmax(44px,1fr))}
+}
 #calculator[data-id=bytes] .actions{container-type:inline-size;width:100%}
 #calculator[data-id=bytes] #presets:not([hidden]){
   display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))

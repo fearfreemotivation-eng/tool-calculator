@@ -3,6 +3,7 @@ import { mpg } from './mpg';
 import { exam } from './exam';
 import { knots } from './knots';
 import { terabytes } from './terabytes';
+import { tbToGb } from './tbToGb';
 import { hebrew } from './hebrew';
 import { gramCups } from './gramCups';
 import { mlCups } from './mlCups';
@@ -39,6 +40,7 @@ export const forms = {
   exam,
   knots,
   terabytes,
+  tbToGb,
   hebrew,
   birthDate,
 };

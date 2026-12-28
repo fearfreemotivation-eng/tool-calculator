@@ -83,6 +83,7 @@ export function batch6Fields(
     };
     const u = reverse ? big : small;
     get('amount-label').textContent = names[u] + ' (' + u + ')';
+    return;
   }
   get('presets').hidden = reverse;
   for (const button of document.querySelectorAll<HTMLButtonElement>(
