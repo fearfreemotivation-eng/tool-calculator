@@ -1,0 +1,114 @@
+---
+import Answer from './Answer.astro'
+import F from './PlannerField.astro'
+import {foods,quickFoods,quickIndices} from '../lib/foodPortions'
+import {lengths} from '../lib/plannerMath'
+import {chart} from '../lib/plannerCharts'
+import type {Planner} from '../batch10Tools'
+interface Props {id:Planner}
+const {id}=Astro.props
+const rental=id==='rental',portion=id==='portion',rise=id==='rise',car=id==='ukMpg'
+const [label,main,detail]={
+rental:['Estimated borrowing','£187,500','Estimated deposit £62,500 · LTV 75%\nMonthly payment £781.25 · Interest-only\nLimited by property value'],
+portion:['Total needed','150 g','75 g per person · 2 people · 1 meal\nWeigh the pasta before cooking.'],
+rise:['Slope angle','36.87°','Gradient 75% · Rise : Run 3 : 4 · Slope 0.75'],
+ukMpg:['UK miles per gallon','45.46 MPG','10 miles per litre · 6.21 L/100 km']}[id]
+const presets=portion?quickFoods:rise?['1 : 100','1 : 20','1 : 10','1 : 4','1 : 2','1 : 1']:['20','30','40','50','60','70']
+const types=['Interest-only','Repayment']
+const formats=['Angle (°)','Gradient (%)','Decimal slope','Rise : Run']
+---
+<fieldset disabled class="calculator-grid planner" id="calculator" data-planner={id}>
+<div class="converter-fields">
+{rental?<><F id="mode" label="Estimate" options={['How much can I borrow?','What will my monthly payments be?']}/>
+<div class="pair"><F id="amount" label="Monthly rent (£)" v="1200"/><F id="price" label="Property price (£)" v="250000"/></div>
+<div class="pair" id="deposit-fields" hidden><F id="deposit" label="Deposit (£)" v="62500"/><F id="percent" label="Deposit (%)" v="25"/></div>
+<div id="payment-fields" hidden class="stack"></div></>:portion?<><label>More foods
+<select id="food">{[...new Set(foods.map(f=>f.group))].map(g=><optgroup label={g}>{foods.map((f,i)=>g===f.group&&<option value={i}>{f.name}</option>)}</optgroup>)}<option value="custom">Custom portion</option></select></label>
+<div class="pair" id="personal" hidden><F id="food-name" label="Name (optional)" words/><F id="unit" label="Unit" options={['g','kg','ml','litres','items']}/></div>
+<div class="pair counts"><F id="amount" label="Adults" v="2" stepper count/><F id="meals" label="Meals" v="1" count/></div>
+<F id="portion" label="Portion per person (g)" v="75"/></>:rise?<><div class="pair"><F id="mode" label="Calculate" options={['Find slope','Find rise','Find run']}/><F id="places" label="Decimals" options={Array.from({length:11},(_,i)=>String(i))} v="2"/></div>
+<div class="pair"><F id="amount" label="Rise" v="3" sign/><F id="vertical" label="Rise unit" options={Object.keys(lengths)} v="m"/></div>
+<div class="pair"><F id="run" label="Run" v="4"/><F id="horizontal" label="Run unit" options={Object.keys(lengths)} v="m"/></div>
+<div id="reverse-fields" hidden><F id="format" label="Known slope" options={formats}/><div class="pair"><F id="known" label="Angle (°)" v="45" sign/><F id="den" label="Ratio run" hidden v="1"/></div></div></>:<>
+<F id="mode" label="Mode" options={['Calculate MPG','UK and US MPG Converter']}/>
+<div id="journey" class="stack">
+<div class="pair"><F id="amount" label="Distance travelled" v="300"/><F id="distance-unit" label="Distance unit" options={['miles','km']}/></div>
+<div class="pair" hidden id="readings"><F id="start" label="Starting mileage" v="42150"/><F id="end" label="Ending mileage" v="42450"/></div>
+<div class="pair"><F id="fuel" label="Fuel used" v="30"/><F id="fuel-unit" label="Fuel unit" options={['litres','UK gallons','US gallons']}/></div>
+<button class="action" type="button" id="odo" aria-pressed="false" aria-controls="readings">Use odometer readings</button>
+</div>
+<div hidden id="conversion"><div class="flex items-end gap-2"><F id="mpg-input" label="UK MPG" v="40"/><button class="action" type="button" id="swap" aria-label="Swap direction">⇄ Swap</button></div></div>
+</>}
+<p id="error" role="alert" hidden></p>
+</div>
+<Answer result={{main,detail}} label={label} plain>
+<div slot="after-detail">
+{rental&&<><p class="text-meta mt-2" id="assumed">Illustration · 75% maximum LTV · 125% ICR · 5.5% stress · 5% mortgage rate · 25 years</p>
+<p class="text-meta mt-2">This is an estimate. Actual borrowing depends on the lender’s criteria and your circumstances.</p></>}
+</div></Answer>
+<div class="actions">
+{!rental&&<div class="preset-list" role="group" id="presets" aria-label="Quick choices" hidden={car}>{presets.map((v,i)=><button type="button" data-preset={portion?quickIndices[i]:v}>{v}</button>)}</div>}
+<div class="flex gap-3 items-end flex-wrap"><button type="button" class="action" id="reset">↺ Reset</button>
+{car&&<F id="places" label="Decimals" options={Array.from({length:11},(_,i)=>String(i))} v="2"/>}</div>
+</div>
+<div class="extras">
+{rise&&<figure id="diagram"><svg id="triangle" viewBox="0 0 300 158" role="img" aria-labelledby="legend">
+<path id="edges" d="M50 130H188.667V26Z" fill="var(--color-answer)" stroke="currentColor" stroke-width="2"/>
+<path id="angle-arc" d="M74 130 A24 24 0 0 0 69.2 115.6M178.667 130v-10h10" fill="none" stroke="currentColor" stroke-width="2"/>
+<g fill="currentColor" font-size="14" stroke="none"><text text-anchor="middle" x="119.33" y="150">Run</text><text x="197.667" y="82">Rise</text><text text-anchor="middle" x="119.33" y="14">Length</text><text x="1" y="122" font-size="12" id="arc-label">36.87°</text></g>
+</svg><figcaption id="legend">Rise 3 m · Run 4 m · Length 5 m · 36.87°</figcaption></figure>}
+{(rise||car)&&<details id="more"><summary>{rise?'More details':'More units'} ↓</summary><p id="units"></p></details>}
+<details id="working"><summary>Show calculation ↓</summary><div id="steps"></div></details>
+{rental?<><details id="adjust"><summary>Adjust assumptions ↓</summary>
+<p>These editable rates are examples. Check the criteria for your lender and product.</p>
+<div class="pair"><F id="ltv" label="Maximum LTV (%)" v="75"/><F id="icr" label="Interest cover ratio (%)" v="125"/></div>
+<F id="stress" label="Stress-test rate (%)" v="5.5"/>
+<div class="stack" id="terms"><div class="pair"><F id="rate" label="Mortgage rate (%)" v="5"/><F id="years" label="Term (years)" v="25" count/></div><F id="repayment" label="Repayment type" options={types}/></div>
+</details>
+<details id="rent-cover"><summary>Will the rent cover my mortgage?</summary><p>Optional monthly expenses in pounds</p>
+<div class="costs" role="group" aria-label="Monthly costs">{['Management fees','Maintenance','Insurance','Service charges','Other costs'].map((s,i)=><F id={'cost'+i} label={s+' (£)'}/>)}</div>
+<p id="balance" aria-live="polite"></p><p>Tax, purchase costs, changes in rates and periods without tenants can affect your return.</p></details>
+<details id="scenarios"><summary>What if interest rates change?</summary><p>Illustrations at the same balance and term. These are examples only.</p><div id="rates"></div></details></>:portion?<><details id="additional"><summary>Allow extra portions</summary>
+<F id="extra" label="Additional servings per meal" options={['None','1 extra person','2 extra people','Custom additional servings']}/><F id="additional-count" label="Additional servings" count hidden/></details>
+<details id="shopping"><summary>How many packs do I need?</summary><div class="pair"><F id="pack" label="Pack size (g)"/><F id="pack-price" label="Price per pack (£)" /></div><p class="text-meta">Use the same preparation state and unit as the serving. Price is optional.</p><p id="purchases" aria-live="polite"></p></details>
+<p class="text-meta">Adult portions are estimates. For children or different appetites, choose Custom portion and enter your own serving size.</p></>:rise?<details id="convert"><summary>Convert slope to degrees</summary>
+<F id="from" label="Slope format" options={formats} v="Gradient (%)"/><div class="pair"><F id="slope-value" label="Gradient (%)" v="10" sign/><F id="divisor" label="Ratio run" v="1" hidden/></div><p id="equivalents" aria-live="polite"></p></details>:<>
+<div id="fuel-options"><details id="cost"><summary>How much does each mile cost?</summary><F id="pence" label="Example fuel price (pence per litre)" v="145"/><p id="spend" aria-live="polite"></p></details>
+<details id="trips"><summary>Calculate average MPG over several fill-ups</summary>
+<div id="records"></div><template id="row"><fieldset><legend></legend><label>Trip label (optional)<input class="trip-name" maxlength="60"/></label>
+<div class="pair"><label>Miles<input inputmode="decimal" maxlength="64"/></label><label>Litres<input inputmode="decimal" maxlength="64"/></label></div>
+<p></p><button class="action" type="button" data-remove>Remove</button></fieldset></template>
+<button class="action" type="button" id="add">+ Add fill-up</button><p id="average" aria-live="polite"></p></details></div>
+<p id="difference" hidden>The British gallon contains more fuel than the American gallon, so the same car has a higher numerical MPG figure when measured in UK gallons.</p></>}
+</div></fieldset>
+{!rental&&<a class="link text-meta mt-2" id="chart-link" href="#caption-0">{chart(id).title} ↓</a>}
+<noscript>Enable JavaScript to update the example.</noscript>
+<script>import '../lib/plannerClient'</script>
+<style>
+.planner{min-width:0;overflow-wrap:anywhere}
+.planner :global([hidden]){display:none!important}
+.planner :global(.pair),.costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;align-items:end}
+.planner :global(.pair>div:only-child),.planner :global(.pair:has(>[hidden])>div:not([hidden])){grid-column:1/-1}
+.planner :global(.pair>div),.planner :global(.field-row),.planner :global(.flex>div){min-width:0}
+.planner :global(.counts){grid-template-columns:minmax(0,2fr) minmax(4rem,1fr)}
+.stack{display:grid;gap:.5rem}
+.extras{grid-column:1/-1;min-width:0}
+details{border-top:1px solid var(--color-line);padding:.25rem 0}
+details[open]{padding-bottom:1rem}
+summary{color:var(--color-brand);min-height:44px;cursor:pointer}
+#more summary::after,#working summary::after,#adjust summary::after{display:none}
+details :global(p),details :global(label),#adjust :global(.pair),#terms,#records :global(fieldset){margin-block:.5rem}
+.planner :global(#detail),.extras :global(p){white-space:pre-line}
+.planner :global(#copy:disabled){background:var(--color-canvas);color:var(--color-muted);border-color:var(--color-line);cursor:not-allowed}
+.planner :global(#result){overflow-wrap:anywhere}
+#presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+#presets button{padding-inline:.25rem}
+#triangle{color:var(--color-brand);display:block;width:100%;height:auto;max-width:23rem;margin:auto}
+#diagram{margin:0 0 1rem;text-align:center}
+#rates :global(strong){display:block;background:var(--color-answer);padding:.5rem}
+#records :global(input){width:100%;min-width:0;height:48px;border:1px solid var(--color-control);border-radius:.75rem;padding:.5rem;background:var(--color-surface)}
+#records :global(fieldset){min-width:0;border-bottom:1px solid var(--color-line);padding-bottom:.75rem}
+.planner :global(#detail){text-wrap:pretty}.planner :global(.number input){width:100%;min-width:0}.planner :global(#swap){white-space:nowrap}.planner :global(.field-row button){min-width:44px}#odo[aria-pressed=true]{background:var(--color-brand);color:var(--color-surface)}
+@media(min-width:48rem){.planner{grid-template-areas:'fields answer' 'actions answer' 'extras extras';grid-template-rows:auto auto auto}.extras{grid-area:extras}}
+@media(max-width:24rem){.planner :global(select){font-size:.875rem;padding-inline:.5rem 1.6rem}.planner :global(.number){padding-inline:.45rem}.planner :global(.number input){font-size:1.25rem}.planner{padding:.75rem}.planner :global(.answer img){display:none}.planner :global(#copy){padding-inline:.55rem}.planner :global(.answer>.flex){gap:.25rem}.planner :global(#mode){font-size:.825rem}.planner :global(#result){font-size:2.35rem}}
+</style>

@@ -1,0 +1,45 @@
+---
+import {chart} from '../lib/plannerCharts'
+import type {Planner} from '../batch10Tools'
+import {path} from '../config'
+interface Props {id:Planner}
+const {id}=Astro.props
+const grid=chart(id)
+---
+{id==='rental'?<>
+<section id="borrowing"><h2>How much can I borrow on a buy-to-let mortgage?</h2>
+<p>With £1,200 a month in rent and a £250,000 property, the example gives <strong>£187,500</strong>. At a 5.5% stress rate and 125% interest cover, the rent could support about £209,454.55. The 75% cap on the loan as a share of the property value brings that down to £187,500. A lender may use different limits and check your income and other commitments.</p></section>
+<section><h2>How does a buy-to-let mortgage work?</h2><p>You borrow against a property you plan to rent out. Your mortgage rate determines the interest you pay. A lender may test whether the rent still covers interest at a higher rate. You owe the payments even when the property is empty.</p></section>
+<section id="deposit-guide"><h2>How much deposit do I need?</h2><p>Subtract the loan from the price. A 75% loan-to-value limit on £250,000 leaves you to find at least <strong>£62,500</strong>, or 25%. If the rent supports a smaller loan, you’ll need a larger deposit. Requirements vary by lender.</p></section>
+<section><h2>What is an interest cover ratio?</h2><p>It’s the rent a lender wants to see compared with the interest in its affordability test. At 125% ICR, each £100 of monthly interest at the stress rate requires £125 in monthly rent.</p></section>
+<section id="repayment-guide"><h2>Interest-only vs repayment mortgages</h2>
+<div class="reference-frame" tabindex="0" role="region" aria-label="Payment types"><table data-columns="3" aria-label="Loan comparison"><thead><tr><th>For the same loan</th><th>Interest-only</th><th>Repayment</th></tr></thead>
+<tbody>{[['Monthly payment','Interest only','Interest and capital'],['Principal repayment','At the end','Each month'],['Final balance','Original loan','Zero if paid as agreed'],['Total interest','Higher at the same positive rate and term','Falls as the balance reduces']].map(([a,b,c])=><tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody></table></div></section>
+<section><h2>Buy to let vs let to buy</h2><p>Buy to let means buying a property to rent out. With let to buy, you rent out your existing home while buying another to live in.</p></section>
+</>:<>
+<section><h2 id="caption-0" tabindex="-1">{grid.title}</h2>
+{id==='portion'&&<p id="basis">Adult portions for one meal, without extras.</p>}
+<div class="reference-frame" role="region" aria-labelledby="caption-0" tabindex="0"><table id="planner-chart" data-columns={grid.headers.length} aria-labelledby="caption-0">
+<thead><tr>{grid.headers.map(h=><th scope="col">{h}</th>)}</tr></thead>
+<tbody>{grid.rows.map(([a,...row])=><tr aria-current={a===(id==='rise'?'3 : 4':id==='portion'?'2':'')?'true':undefined}><th scope="row">{a}</th>{row.map(x=><td>{x}</td>)}</tr>)}</tbody></table></div></section>
+{id==='portion'?<>
+<section><h2>How much food do I need per person?</h2><p>Try <strong>75 g of dried pasta</strong> for an adult when pasta is the main part of the meal. A side salad with pasta may need less. For new potatoes, the example uses 175 g after cooking. Adjust the serving to suit the people at your table.</p></section>
+<section><h2>How to calculate food portions for a group</h2><p>Multiply one portion by the number of people. Four adults eating 75 g each need <strong>300 g</strong> of dried pasta. For two meals, double that to 600 g.</p></section>
+<section><h2>Should I weigh food before or after cooking?</h2><p>Match the stage in the food name or note. Rice and pasta absorb water as they cook. The weight they gain varies with cooking time and how well you drain them. For leftovers, use a cooked portion.</p></section>
+<section><h2>How to avoid cooking too much food</h2><p>Measure dry food before it goes into the pan. Check the packet, especially for fresh pasta or a different rice variety. If you usually leave some, reduce the serving next time. Add extra portions when you want lunch for tomorrow.</p></section>
+</>:id==='rise'?<>
+<section><h2>What is rise over run?</h2><p>Rise over run describes how steep a line or surface is. The rise is the vertical change in height, and the run is the horizontal distance.</p><p>Imagine walking up a hill. If you gain 1 metre in height for every 10 metres of horizontal distance, the slope is <strong>1 in 10</strong>.</p></section>
+<section><h2>How to calculate rise over run</h2><p>Use the same unit for both lengths. A rise of 3 m over 4 m gives 3 ÷ 4 = 0.75. Multiply by 100 for a <strong>75% gradient</strong>.</p></section>
+<section><h2>How to convert rise over run to degrees</h2><p>The tangent of the angle gives the ratio of rise to run. Inverse tangent takes that ratio back to an angle.</p><p>Slope = 1 ÷ 10 = 0.1</p><p>Angle = tan⁻¹(0.1) ≈ <strong>5.71°</strong></p></section>
+<section><h2>What is the difference between slope and angle?</h2><p>Slope compares distances. The angle measures the tilt from horizontal. A 100% slope is 45°, not 100°.</p></section>
+<section><h2>How to measure rise and run</h2><p>Measure the vertical difference between the two ends. Measure the run along a level line as shown in the diagram. A tape laid along the incline measures the longer sloping side.</p></section>
+</>:<>
+<section><h2>How to calculate MPG in the UK</h2><p>To calculate your car’s UK miles per gallon, divide the distance travelled in miles by the litres of fuel used, then multiply by 4.54609.</p><p>For example, if you drive 300 miles using 30 litres of fuel, your fuel economy is approximately <strong>45.46 MPG</strong>.</p></section>
+<section><h2>How to work out MPG when you fill up</h2><ol class="list-decimal pl-6"><li>Fill the tank and record the mileage.</li><li>Drive as usual.</li><li>Refill the tank to a comparable level.</li><li>Record the new mileage and litres added.</li><li>Enter those figures into the calculator.</li></ol><p>Starting and finishing with the same fuel level means the amount added reflects the fuel used.</p></section>
+<section><h2>What is the difference between UK and US MPG?</h2><p>The British gallon contains more fuel than the American gallon, so the same car has a higher numerical MPG figure when measured in UK gallons.</p>
+<div class="reference-frame"><table aria-label="Gallons in litres"><thead><tr><th>Gallon</th><th>Litres</th></tr></thead><tbody><tr><th>UK</th><td>4.54609</td></tr><tr><th>US liquid</th><td>3.785411784</td></tr></tbody></table></div></section>
+<section><h2>How many miles can I drive on one litre of fuel?</h2><p>Divide UK MPG by 4.54609. At 40 MPG that’s about 8.8 miles per litre. To compare distances in kilometres, use the <a class="link" href={path('mpg')}>MPG to km/L converter</a>.</p></section>
+<section><h2>Why does my actual MPG differ from the advertised figure?</h2><p>Traffic and short journeys can mean more time running the engine while covering fewer miles. Speed, a heavy load, cold weather and tyre condition can all affect fuel consumption.</p></section>
+</>}
+</>}
+<style>section p+p{margin-top:.65rem}table th,table td{overflow-wrap:anywhere}#planner-chart[data-columns="4"]{min-width:24rem}</style>

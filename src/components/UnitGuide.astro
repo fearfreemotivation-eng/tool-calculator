@@ -1,0 +1,40 @@
+---
+import type {BatchId} from '../batch9Tools';
+import {path} from '../config';
+import {masses,names} from '../lib/unitMath';
+interface Props {id:BatchId}
+const {id}=Astro.props;
+---
+{id==='sqm'?<>
+<section><h2>How to calculate square meters</h2>
+<p>To calculate the area of a rectangular space in square metres, measure its length and width in metres, then multiply the two measurements together.</p>
+<p>For example, a room that is 5 metres long and 4 metres wide has an area of <strong>20 square metres.</strong></p><p><strong>5 × 4 = 20 m²</strong></p></section>
+<section id="square-grid"><h2>What is a square metre?</h2>
+<p>A square metre is the area of a square that measures one metre along each side.</p>
+<p>Imagine placing a one-metre-wide square tile on the floor. The space it covers is one square metre.</p>
+<svg role="img" aria-label="Five columns and four rows of square metre tiles. One tile is shaded." viewBox="0 0 300 214">
+<g stroke="currentColor" fill="var(--color-answer)"><rect x="50" y="34" width="220" height="176"/><path d="M94 34v176M138 34v176M182 34v176M226 34v176M50 78h220M50 122h220M50 166h220"/><rect x="50" y="34" width="44" height="44" fill="var(--color-brand)"/></g>
+<g fill="var(--color-ink)" text-anchor="middle"><text x="160" y="22">5 m</text><text x="22" y="126">4 m</text><text x="72" y="61" fill="var(--color-surface)">1 m²</text></g></svg>
+<p><strong>1 metre</strong> measures the length of one edge. <strong>1 square metre</strong> measures the area of one tile.</p></section>
+<section><h2>How to calculate the area of an irregular room</h2><p>Split an L-shaped floor into two rectangles that meet at an edge. Measure each section once so the corners don’t overlap.</p><p>First section: 4 m × 3 m = 12 m²</p><p>Second section: 2 m × 2 m = 4 m²</p><p><strong>12 + 4 = 16 m²</strong></p></section>
+<section><h2>How to work out flooring costs</h2><p>For a 20 m² floor, a 10% allowance for cuts brings the order to 22 m². At £15 per square metre, that costs <strong>£330.00</strong>. Check the laying pattern before deciding how much extra to buy.</p></section>
+</>:id==='yards'?<>
+<section><h2>How to convert metres to yards</h2><p>To convert metres to yards, divide the number of metres by <strong>0.9144</strong>.</p><p>For a quick estimate, multiply the distance in metres by 1.094. The calculator uses the exact yard length to avoid rounding the conversion factor.</p></section>
+<section><h2>How many yards are in a metre?</h2><p>One metre equals approximately <strong>1.0936 yards.</strong></p><p>Both units measure length, but a metre is slightly longer than a yard.</p></section>
+<section><h2>What is 80 meters in yards?</h2><p>80 metres is approximately <strong>87.49 yards.</strong></p><p>80 ÷ 0.9144 ≈ 87.49 yards</p></section>
+<section><h2>Is a metre longer than a yard?</h2><p>Yes. A metre measures 100 centimetres, while a yard measures exactly 91.44 centimetres.</p><p>That makes a metre <strong>8.56 centimetres longer.</strong> <a class="link" href="#unit-bars">Compare the lengths</a>.</p></section>
+</>:<>
+<section><h2>{id==='tons'?'What is 1 ton in kg?':'How many tons are in a metric tonne?'}</h2>
+{id==='tons'?<><p>One metric tonne is exactly <strong>1,000 kg.</strong> A British long ton weighs approximately 1,016.05 kg, while an American short ton weighs approximately 907.18 kg.</p><p>The answer depends on which type of ton you’re using.</p></>:<><p>One metric tonne equals approximately <strong>1.1023 US short tons or 0.9842 UK long tons.</strong></p><p>The difference comes from how each unit is defined.</p></>}</section>
+{id==='tonnes'&&<section><h2>What is the difference between a ton and a tonne?</h2><p>A tonne is a metric unit of weight equal to exactly 1,000 kilograms.</p><p>In the United States, a ton usually means 2,000 pounds. The traditional British long ton contains 2,240 pounds.</p></section>}
+<section><h2 id="definitions">Exact weights</h2><p hidden class="scroll-hint">Scroll sideways for all columns ↔</p><div class="reference-frame"><table aria-labelledby="definitions"><thead><tr><th scope="col">Unit</th><th scope="col">Kilograms</th></tr></thead><tbody>{masses.map((n,i)=><tr><th scope="row">1 {names[i]}</th><td>{n.full()}</td></tr>)}</tbody></table></div></section>
+{id==='tons'?<>
+<section><h2>How to convert tons to kilograms</h2><p>For metric tonnes, multiply the weight by 1,000.</p><p>For example, if a delivery weighs 2.5 tonnes, its weight in kilograms is:</p><p><strong>2.5 × 1,000 = 2,500 kg</strong></p><p>For UK long tons or US short tons, multiply by the corresponding weight in the table above.</p></section>
+<section><h2>How much is 100 tons in kg?</h2><p>100 metric tonnes equal <strong>100,000 kilograms.</strong></p><p>If the weight is given in US short tons, the equivalent is 90,718.474 kg. For UK long tons, it is 101,604.69088 kg.</p></section>
+<section><h2>Is a ton the same as a tonne?</h2><p>A tonne is always 1,000 kg. If a shipping document says “ton”, check whether the supplier means a British long ton or an American short ton. You can <a class="link" href={path('tonnes')}>convert metric tonnes to both kinds of tons</a> to compare quotes.</p></section>
+</>:<>
+<section><h2>How to convert metric tonnes to tons</h2><p>Multiply by 1,000 to get kilograms. Divide by 907.18474 for US short tons or by 1,016.0469088 for UK long tons.</p><p>A shipment weighing 10 metric tonnes weighs approximately <strong>11.0231 US short tons or 9.8421 UK long tons.</strong></p></section>
+<section><h2>Are metric tons and tonnes the same?</h2><p>Yes. A metric ton and a tonne are two names for the same unit. Both equal exactly <strong>1,000 kilograms.</strong></p><p>US writers usually use “metric ton”. In Britain, “tonne” is the usual spelling.</p></section>
+</>}
+</>}
+<style>p+p,svg{margin-top:.65rem}svg{display:block;width:min(100%,22rem);height:auto;stroke:none;color:var(--color-brand)}</style>

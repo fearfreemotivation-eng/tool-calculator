@@ -1,3 +1,5 @@
+import {checkPlanner,defaults as plannerDefaults} from './planners.mjs';
+import {checkNewTool} from './batch9.mjs';
 import { checkSeo, toolFaqCount, toolFaqCounts } from './seo.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -58,7 +60,8 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
     m[1].replace(SITE_URL, ''),
   );
-  assert.equal(new Set(urls).size, 50);
+  assert.equal(ids.length,43);
+  assert.equal(new Set(urls).size, 59);
   await checkSeo(browser, urls);
   // Check each guide's answers and examples on its own route. Allow the
   // questions to be phrased naturally, including spaces between values and units.
@@ -212,7 +215,7 @@ try {
         }
         await el('#search').fill('milk');
         assert.equal(await el('[data-search]:visible').count(), 3);
-        for(const [term,key] of [['hours to days','hoursToDays'],['weeks between dates','weeksBetween'],['days to weeks','daysToWeeks'],['graduation date','graduation'],['mpg','mpg'],['exam extra time','exam'],['knots to mph','knots'],['gb to tb','terabytes'],['tb to gb','tbToGb'],['hebrew calendar','hebrew'],['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['dob','birthDate'],['amps','power'],['days until','until']]){
+        for(const [term,key] of [['buy to rent mortgage','rental'],['portion calculator','portion'],['rise run','rise'],['us mpg to uk','ukMpg'],['square meter','sqm'],['tons to kg','tons'],['metric tonnes to tons','tonnes'],['metres to yards','yards'],['hours to days','hoursToDays'],['weeks between dates','weeksBetween'],['days to weeks','daysToWeeks'],['graduation date','graduation'],['mpg','mpg'],['exam extra time','exam'],['knots to mph','knots'],['gb to tb','terabytes'],['tb to gb','tbToGb'],['hebrew calendar','hebrew'],['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['dob','birthDate'],['amps','power'],['days until','until']]){
           await el('#search').fill(term)
           assert(await el('[data-search]:visible a[href="'+path(key)+'"]').isVisible())
         }
@@ -232,6 +235,15 @@ try {
       if((id in batch5||id in batch6)&&[320,360].includes(width)&&process.env.REVIEW_DIR)await page.screenshot({path:process.env.REVIEW_DIR+'/'+id+width+'.png'})
       await visible('#amount');
       await visible('#result');
+      if(id==='mpg')assert(await el('main a[href="'+path('ukMpg')+'"]').count())
+      if(id in plannerDefaults){
+        await checkPlanner(page,id);
+        console.log(width,id,'passed');continue;
+      }
+      if(['sqm','tons','tonnes','yards'].includes(id)){
+        await checkNewTool(page,id,await res.text());
+        console.log(width,id,'passed');continue;
+      }
       const dated=['birthday','birthDate','until'].includes(id);
       const fresh=id in batch8||id in batch6||id in batch5||id in batch4||['kilos','pints','birthday','birthDate','power','until'].includes(id);
       assert.equal(title, tools[id].title);
@@ -320,7 +332,7 @@ try {
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
       const datePeers={birthday:['until','birthYear','birthDate'],birthDate:['birthday','birthYear','until'],birthYear:['birthday','until','birthDate'],until:['birthday','birthYear']};
       if(id in datePeers)assert.deepEqual(await el('#date-links a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),[...datePeers[id].map(path),'/date-time/',...(id==='until'?['#caption-0']:[])]);
-      const peers = id==='hoursToDays'?['daysToWeeks','weeksBetween','until','exam'].map(path):id==='weeksBetween'?['daysToWeeks','until','hoursToDays','birthday'].map(path):id==='daysToWeeks'?['weeksBetween','hoursToDays','until','graduation'].map(path):id==='graduation'?['until','weeksBetween','exam','birthYear'].map(path):id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='exam'?[]:id==='hebrew'?['birthDate','until','birthYear','birthday'].map(path):id==='freezing'?['heat','jug','pints','fluidOz'].map(path):id==='patio'?['linear','area','angle'].map(path):id==='tbToGb'?['terabytes','bytes','megabytes'].map(path):id==='terabytes'?['tbToGb','bytes','megabytes'].map(path):id==='bytes'?['megabytes','terabytes','tbToGb'].map(path):id==='megabytes'?['bytes','terabytes','tbToGb'].map(path):id==='pints'?['fluidOz','jug','mlCups','liquid'].map(path):id==='fluidOz'?['pints','jug','ounce','mlCups'].map(path):id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
+      const peers = id==='hoursToDays'?['daysToWeeks','weeksBetween','until','exam'].map(path):id==='weeksBetween'?['daysToWeeks','until','hoursToDays','birthday'].map(path):id==='daysToWeeks'?['weeksBetween','hoursToDays','until','graduation'].map(path):id==='graduation'?['until','weeksBetween','exam','birthYear'].map(path):id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='exam'?[]:id==='hebrew'?['birthDate','until','birthYear','birthday'].map(path):id==='freezing'?['heat','jug','pints','fluidOz'].map(path):id==='patio'?['linear','area','angle','sqm'].map(path):id==='tbToGb'?['terabytes','bytes','megabytes'].map(path):id==='terabytes'?['tbToGb','bytes','megabytes'].map(path):id==='bytes'?['megabytes','terabytes','tbToGb'].map(path):id==='megabytes'?['bytes','terabytes','tbToGb'].map(path):id==='pints'?['fluidOz','jug','mlCups','liquid'].map(path):id==='fluidOz'?['pints','jug','ounce','mlCups'].map(path):id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear','yards'].map(path):id==='area'?['linear','patio','sqm'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
         id==='pounds'?['weight','stone','kilos','ounce'].map(path):id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
         id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
@@ -726,6 +738,10 @@ try {
           await el('#density').fill('1');assert(await el('table').isVisible())
           await select('mode','fluid');assert(await el('#us-reading').isVisible())
           await fill('-1');assert(await el('#us-copy').isDisabled())
+          assert(await el('#copy').isDisabled())
+          // Compare final disabled colours after both CSS transitions finish.
+          await el('#us-copy, #copy').evaluateAll(buttons =>
+            Promise.all(buttons.flatMap(b => b.getAnimations().map(a => a.finished))))
           assert.equal(await el('#us-copy').evaluate(b=>getComputedStyle(b).backgroundColor),await el('#copy').evaluate(b=>getComputedStyle(b).backgroundColor))
         }
         if(id==='pounds'){

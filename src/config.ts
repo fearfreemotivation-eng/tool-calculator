@@ -1,3 +1,5 @@
+import {batch10Tools} from './batch10Tools.ts';
+import {batch9Tools} from './batch9Tools.ts';
 import {newTools} from './newTools.ts';
 import {measureTools} from './measureTools.ts';
 export const SITE_NAME = 'ProperSums';
@@ -24,6 +26,7 @@ export const categories = {
   'date-time':['Date & time','Find your next birthday, birth year or half birthday, count down to a date in UK time, work out exam extra time or convert between Gregorian and Hebrew dates.'],
   'digital-storage':['Digital storage','Compare bytes, megabytes and mebibytes or check a file against an upload limit.'],
   electrical:['Electrical','Calculate watts or amps for DC and single-phase or balanced three-phase AC.'],
+  'finance-property':['Finance & Property','Estimate buy-to-let borrowing and monthly payments using your expected rent, property price and mortgage assumptions.'],
   motoring:['Motoring','Compare UK and US miles per gallon with kilometres per litre and litres per 100 km.'],
   'speed-pressure':['Speed & pressure','Convert knots to miles per hour and compare speeds in km/h and metres per second.'],
 } as const;
@@ -103,7 +106,7 @@ const originalTools = {
   },
 } as const;
 export type Id = keyof typeof originalTools;
-export const tools = {...originalTools,...measureTools,...newTools};
+export const tools = {...originalTools,...measureTools,...newTools,...batch9Tools,...batch10Tools};
 export type ToolId=keyof typeof tools;
 export const ids = Object.keys(tools) as ToolId[];
 export const path = (id: ToolId) =>

@@ -507,7 +507,7 @@
       @apply flex-nowrap gap-4;
     }
     .bar #categories {
-      @apply grid grid-cols-5 gap-x-2 flex-1 order-none pb-0;
+      @apply grid grid-cols-6 gap-x-2 flex-1 order-none pb-0;
     }
     #categories a {
       @apply justify-center text-center;

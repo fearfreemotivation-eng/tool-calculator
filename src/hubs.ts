@@ -8,6 +8,15 @@ interface Hub {
 }
 
 export const hubs: Record<keyof typeof categories, Hub> = {
+  'finance-property': {
+    title: 'Finance & Property Calculators | ProperSums',
+    description: 'Explore buy-to-let mortgage estimates, compare repayment types and see how interest rates affect the monthly cost of a rental property.',
+    heading: 'Planning a rental property purchase',
+    paragraphs: [
+      'Start with the monthly rent you expect to receive. A lender may check whether it covers the interest at a higher rate than the one you expect to pay. The property value can also limit the size of the loan.',
+      'Try changing the deposit or interest rate to see how the monthly payment changes. Allow for expenses such as insurance, repairs and months without a tenant. The figures are planning estimates. A lender will check your circumstances before making an offer.',
+    ],
+  },
   'motoring': {
     title: 'Fuel Economy Converter - UK and US MPG to km/L',
     description: 'Compare UK and US miles per gallon with km/L and litres per 100 km. Check which gallon a car listing uses before comparing fuel economy figures.',

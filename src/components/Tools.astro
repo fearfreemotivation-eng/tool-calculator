@@ -2,6 +2,14 @@
 import {tools,path, type ToolId} from '../config';
 interface Props { list: ToolId[], labels?: Partial<Record<ToolId,string>> }
 const icons = {
+ rental:'M3 15 16 4l13 11M7 13v15h18V13M13 28V18h6v10',
+ portion:'M3 15h26q-1 10-10 12h-6Q4 25 3 15ZM8 28h16M8 12q-3-3 1-6M16 11q-3-3 1-8M24 12q-3-3 1-6',
+ rise:'M3 26h25V6L3 26Zm20 0v-5h5M13 26l-2-6',
+ ukMpg:'M4 23a13 13 0 1 1 24 0H4ZM16 23l6-11M7 17h2m14 0h2M16 9v2',
+ sqm:'M4 4h24v24H4zM12 4v24M20 4v24M4 12h24M4 20h24',
+ tons:'M4 27l4-17h16l4 17zM12 10a4 4 0 1 1 8 0M11 16h10M16 16v7',
+ tonnes:'M4 24l3-12h7l3 12zM18 24l2-15h6l3 15z',
+ yards:'M3 9h26v14H3zM9 9v7M16 9v4M23 9v7',
  mpg:'M4 28h19M7 28V4h13v24M7 14h13M20 17h3v6a3 3 0 0 0 6 0V11l-5-5M25 8v5h4',
  exam:'M9 6h14M16 6V2M16 12v7l5 3M26 6l-3 3M27 18a11 11 0 1 1-22 0 11 11 0 1 1 22 0',
  knots:'M3 12h14a4 4 0 1 0-4-4M3 17h22a4 4 0 1 0-4-4M6 22h12a4 4 0 1 1-4 4',

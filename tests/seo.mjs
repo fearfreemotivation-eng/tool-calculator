@@ -191,6 +191,10 @@ export async function checkSeo(browser, urls) {
 
 // Expected numerical examples in the five answers, in display order.
 const figures = {
+ rental:[[],[],[],[],[],[]],
+ portion:[[75],[300,75],[],[],[],[]],
+ rise:[[],[5.71],[45],[],[],[]],
+ ukMpg:[[4.54609],[4.54609],[],[],[8.8],[4.54609]],
   stone: [[14, 7], [14, 150, 10, 10, 100, 7.1429], [14, 7.2, 7, 2.8, 7, 11.5, 11, 7, 11, 5], [16, 146, 8, 146.5, 10, 6.5, 14], [14, 7, 2, 7, 14, 2, 100]],
   liquid: [[], [1, 1.03], [0.971, 1.089, 1.03, 0.918], [0.52, 0.918], [2.06, 2, 1.03]],
   ounce: [[28.349523125, 28.35, 5, 141.75], [28.349523125, 28, 793.79, 100, 3.53], [3.5, 0.1235, 3.5, 28.349523125], [31.1034768, 28.349523125], [28.41, 29.57, 1]],
@@ -225,10 +229,14 @@ const figures = {
   hoursToDays: [[24, 1440, 86400, 23, 25], [72, 3, 72, 24, 3], [100, 4, 4, 4.17, 96, 4], [24, 6.25, 0.25, 24, 6, 6.25, 6, 6], [8, 40, 5, 7.5, 40, 5, 2, 30], [168, 7, 7, 24, 168]],
   weeksBetween: [[365, 52, 1, 52.14, 366, 52, 2, 52.29], [28, 4, 29, 30, 4, 2, 31, 4, 3], [30, 4, 2, 4.29], [29, 365, 52, 1, 366, 52, 2], [], []],
   daysToWeeks: [[7, 168, 10080], [10, 1, 3, 1.43], [30, 4, 2, 4.29], [100, 14, 2, 14.29], [28, 29, 30, 31], [52, 364, 52, 7, 364, 1, 365, 2]],
+  sqm: [[10000],[20],[10.7639],[],[],[]],
+  tons: [[500],[5000,5080.23,4535.92],[10000],[1016.0469088],[907.18474],[1000]],
+  tonnes: [[],[92.82],[11.0231],[98.4207],[2240,2000],[0.90718474]],
+  yards: [[0.9144],[10.9361],[54.6807],[8.56],[1609.344],[0.9144]],
   graduation: [[], [2024, 2027, 2027, 3], [], [], [], []],
 };
 
-const leadingQuestions = {
+const leadingQuestions = {"rental":["Can I get a buy-to-let mortgage with a 20% deposit?","How is rental income used to calculate borrowing?","What is the difference between LTV and ICR?","Does rental income need to cover the mortgage?","Can I use this calculator for an interest-only mortgage?","Does the calculator include stamp duty and other fees?"],"portion":["How much pasta should I cook per person?","How much rice do I need for four people?","How do I calculate portions for a large group?","Should I measure rice before or after cooking?","Can I calculate portions for children?","How do I calculate how many packs to buy?"],"rise":["How do I find the angle from rise and run?","What angle is a 1 in 10 slope?","Is a 100% slope the same as 45 degrees?","What does a negative slope mean?","What happens when the run is zero?","Can I calculate the rise if I know the angle?"],"ukMpg":["How do I calculate MPG from miles and litres?","How many litres are in a UK gallon?","Is UK MPG higher than US MPG?","How do I calculate MPG using odometer readings?","How many miles per litre is 40 MPG?","How do I calculate average MPG over several journeys?"],
   stone: ["How many pounds are in a stone?", "How do I convert pounds to stone and pounds?"],
   liquid: ["How do I convert litres to kg?", "Does 1 litre weigh 1 kg?"],
   ounce: ["How many grams are in an ounce?", "How do I convert ounces to grams?"],
@@ -263,11 +271,15 @@ const leadingQuestions = {
   hoursToDays: ["How many hours are in a day?", "How many days is 72 hours?"],
   weeksBetween: ["How many weeks are there in a year?", "How many weeks are in a month?"],
   daysToWeeks: ["How many days are in a week?", "How many weeks is 10 days?"],
+  sqm: ["How do I calculate square metres from centimetres?","How many square metres is a 4 by 5 metre room?","How many square feet are in a square metre?","How do I calculate square metres for flooring?","Can I calculate square metres for a wall?","What is the difference between metres and square metres?"],
+  tons: ["How many kilograms are in half a tonne?","How much is 5 tons in kg?","How many kilograms are in 10 tonnes?","How many kg are in a British ton?","How many kilograms are in a US ton?","How do I convert kilograms back to tonnes?"],
+  tonnes: ["What is a standard ton?","Is a metric tonne heavier than a US ton?","How many US tons are in 10 metric tonnes?","How much is 100 metric tonnes in UK tons?","Why are British and American tons different?","How do I convert US tons back to metric tonnes?"],
+  yards: ["How many metres are in a yard?","How many yards are in 10 metres?","How many yards are in 50 metres?","Is 100 metres the same as 100 yards?","How many metres are in 1,760 yards?","How do I convert yards back to metres?"],
   graduation: ["How do I work out what year I will graduate?", "When will I graduate from a three-year course?"],
 };
 
 export const toolFaqCount = 5;
-export const toolFaqCounts = { birthDate: 6, freezing: 7, exam: 6, patio: 7, hoursToDays: 6, weeksBetween: 6, daysToWeeks: 6, graduation: 6 };
+export const toolFaqCounts = { rental:6,portion:6,rise:6,ukMpg:6, sqm:6, tons:6, tonnes:6, yards:6, birthDate: 6, freezing: 7, exam: 6, patio: 7, hoursToDays: 6, weeksBetween: 6, daysToWeeks: 6, graduation: 6 };
 
 function checkAnswers(id, questions) {
   if (!id) return;

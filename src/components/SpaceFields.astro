@@ -1,0 +1,32 @@
+---
+import {shapes,factors} from '../lib/space';
+---
+<div id="areas">
+  <fieldset class="space-row">
+    <legend hidden>Area 1</legend>
+    <label class="room" hidden>Name (optional)<input class="room-name" placeholder="Area 1"/></label>
+    <div class="line">
+      <label>Shape<select class="shape">{shapes.map((s,i)=><option value={i}>{s}</option>)}</select></label>
+      <label class="qty">Quantity<span class="number"><input class="quantity" inputmode="numeric" value="1" /></span></label>
+    </div>
+    <label hidden class="circle">Measure by<select class="method"><option>Diameter</option><option>Radius</option></select></label>
+    {['Length','Width'].map((label,i)=><div class="line dimension">
+      <label><span class="measure">{label}</span><span class="number"><input id={i?'width':'amount'} class="value" inputmode="decimal" value={i?'4':'5'} aria-describedby="amount-help error" /></span></label>
+      <label hidden class="inch">Inches<span class="number"><input class="inches" inputmode="decimal" placeholder="0"/></span></label>
+      <label class="unit-box"><span class="sr-only">{label} </span>Unit<select class="unit">{Object.keys(factors).map(unit=><option value={unit}>{unit==='compound'?'ft + in':unit}</option>)}</select></label>
+    </div>)}
+    <div hidden class="row-footer"><strong class="area-value"></strong><button class="action remove" type="button">Remove</button></div>
+  </fieldset>
+</div>
+<p id="amount-help" class="text-meta text-muted">Choose a unit for each measurement.</p>
+<style>
+.space-row{min-width:0;display:grid;gap:.5rem}
+.space-row + .space-row{border-top:1px solid var(--color-line);margin-top:.875rem;padding-top:.625rem}
+legend{font-weight:700;color:var(--color-brand)}
+.line,.row-footer:not([hidden]){display:flex;align-items:end;gap:.5rem}
+.row-footer:not([hidden]){align-items:center;justify-content:space-between;overflow-wrap:anywhere}
+label{flex:1;min-width:0}
+.unit-box,.qty{flex:0 0 5.5rem}
+.unit{padding-inline:.45rem 1.5rem;background-position:right .25rem center}
+.number{padding-inline:.5rem}
+</style>

@@ -1,0 +1,15 @@
+---
+interface Props {id:string;label:string;v?:string|number;options?:string[];hidden?:boolean;words?:boolean;count?:boolean;stepper?:boolean;sign?:boolean}
+const {id,label,v,options,hidden,words,count,stepper,sign}=Astro.props
+---
+<div data-field={id} hidden={hidden}>
+<label for={id}>{label}</label>
+{options?<select id={id}>{options.map(o=><option selected={o===v}>{o}</option>)}</select>:
+<div class="field-row">
+{stepper&&<button type="button" class="action" data-adjust="-1" aria-label={'Decrease '+label}>−</button>}
+<span class="number"><input id={id} value={v} autocomplete="off" maxlength="64" inputmode={words?'text':count?'numeric':'decimal'} aria-describedby="error"/></span>
+{stepper&&<button type="button" class="action" data-adjust="1" aria-label={'Increase '+label}>+</button>}
+{sign&&<button type="button" class="action" data-sign aria-label={'Change sign of '+label}>±</button>}
+</div>}
+</div>
+<style>.field-row{display:flex;gap:.4rem;align-items:center}.number{flex:1;min-width:0}.field-row button{padding:0;width:44px;flex:none}select{width:100%}label{display:block}</style>
