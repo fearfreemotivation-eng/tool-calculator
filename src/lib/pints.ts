@@ -1,4 +1,5 @@
-import { parse, volumes, fluid } from './convert';
+import { exact, type Exact } from './exact';
+import { volumes, fluid } from './convert';
 import { decimal } from './measure';
 import { places, weightsAct, type ToolForm } from './toolForm';
 import { nist } from './guides';
@@ -8,7 +9,53 @@ const litres = (n: number, f = uk) => decimal(n * f, 10);
 const examples = (size: number) =>
   [2, 3, 5].map(l => decimal(l / size, 2)).join(', ').replace(/, ([^,]+)$/, ' and $1');
 const sizes = [0.5, 1, 2, 4, 6, 8];
-const label = (n: number) => (n === 0.5 ? '½' : String(n));
+const label = (n: string) => n === '0.5' ? '½' : n === '1.5' ? '1½' : n;
+
+export function pintAmount(raw: string) {
+  const text = raw.trim().replace(/^\+/, '');
+  if (/^[-−]/.test(text)) throw Error('Enter zero or more. Negative amounts are not valid.');
+  if (!/[½/]/.test(text)) return exact(text);
+  const half = /^(\d+)?\s*½$/.exec(text);
+  if (half) return exact(half[1] || 0).plus('0.5');
+  const parts = /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(text);
+  if (!parts) throw Error('Enter a fraction such as 1/2 or 1 1/2.');
+  if (!BigInt(parts[3])) throw Error('The bottom number of a fraction cannot be zero.');
+  return exact(parts[1] || 0).plus(exact(parts[2]).over(parts[3]));
+}
+
+// Keep the requested three decimal places for estimates, including 0.710 and 1.760.
+// If rounding would erase a positive amount, retain three significant digits.
+function display(value: Exact, places: number, group = true) {
+  if (value.n && 2n * value.n * 10n ** BigInt(places) < value.d) {
+    const zeros = value.d.toString().length - value.n.toString().length;
+    const digits = value.n * 10n ** BigInt(zeros) < value.d ? zeros + 3 : zeros + 2;
+    return value.show(digits, group);
+  }
+  const shown = value.show(places, group);
+  return places === 3 && shown.includes('.') && (value.n * 1000n) % value.d
+    ? shown.padEnd(shown.indexOf('.') + 4, '0') : shown;
+}
+
+export function pintInput(raw: string, places: number) {
+  return display(pintAmount(raw), places, false);
+}
+
+export const pintTitle = (reverse: boolean) =>
+  reverse ? 'Litres to pints conversion chart' : 'Pints to litres conversion chart';
+
+export function pintChart(reverse: boolean) {
+  const quantities = reverse
+    ? [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 8, 10]
+    : [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20];
+  return {
+    headers: reverse ? ['Litres', 'UK pints', 'US pints'] : ['Pints', 'UK litres', 'US litres'],
+    rows: quantities.map(n => [
+      reverse ? String(n) : label(String(n)),
+      ...[uk, us].map(f => display(reverse ? exact(n).over(f) : exact(n).times(f), 3)),
+    ]),
+  };
+}
+
 export const pints: ToolForm = {
   rows: [
     [
@@ -22,74 +69,39 @@ export const pints: ToolForm = {
     ],
     [{ id: 'amount', label: 'UK pints', kind: 'fraction', value: '1' }],
   ],
-  presets: Object.fromEntries(sizes.map((n) => [label(n), String(n)])),
+  presets: Object.fromEntries(sizes.map((n) => [label(String(n)), String(n)])),
   helper: 'Enter a number or a fraction such as 1/2.',
   calculate({ standard, amount, places, direction }) {
-    const n = parse(amount, true);
-    if (n < 0) throw Error('Enter zero or more.');
-    const factor = standard === 'UK' ? uk : us,
-      reverse = direction === 'reverse';
-    const l = reverse ? n : n * factor,
-      converted = reverse ? n / factor : l;
+    const n = pintAmount(amount);
+    const factor = standard === 'UK' ? uk : us;
+    const reverse = direction === 'reverse';
+    const volume = reverse ? n : n.times(factor);
+    const converted = reverse ? n.over(factor) : volume;
+    const ml = volume.times(1000);
+    const unit = reverse ? ' ' + standard + (converted.n === converted.d ? ' pint' : ' pints') : ' L';
     return {
-      main:
-        decimal(converted, +places) +
-        (reverse
-          ? ' ' + standard + (converted === 1 ? ' pint' : ' pints')
-          : ' L'),
-      detail:
-        decimal(l * 1000, 10) +
-        ' ml · ' +
-        (standard === 'UK' ? 'UK imperial' : 'US liquid'),
-      key: reverse ? undefined : label(n),
+      main: display(converted, +places) + unit,
+      detail: display(ml, 0) + ' ml · ' + (standard === 'UK' ? 'UK imperial' : 'US liquid'),
+      key: reverse ? n.full(false) : label(n.full(false)),
       swap: {
         direction: reverse ? 'forward' : 'reverse',
-        amount: converted.toLocaleString('en-GB', {
-          useGrouping: false,
-          maximumSignificantDigits: 17,
-        }),
+        amount: converted.full(false),
       },
     };
   },
-  table: {
-    headers: ['Pints', 'UK litres', 'US liquid (litres)'],
-    rows: sizes.map((n) => [label(n), litres(n), litres(n, us)]),
-  },
+  table: pintChart(false),
   guide: {
-    formula: 'Litres = pints × litres per pint',
     sections: [
-      [
-        'Choosing the pint size',
-        'Use ' +
-          uk +
-          ' litres for a UK pint or ' +
-          litres(1, us) +
-          ' litres for a US liquid pint. Multiply the litres by 1,000 for millilitres.',
-      ],
-      [
-        'UK and US pint sizes',
-        'Read across to compare the same number of pints.',
-        0,
-      ],
+      ['How to convert pints to litres', 'To convert pints to litres, multiply the number of pints by the size of one pint in litres.'],
+      [pintTitle(false), '', 0],
     ],
     furtherReading: [
       {
-        heading: 'Worked examples',
-        topics: [
-          [
-            'A four-pint milk bottle',
-            'Four UK pints hold ' + litres(4) + ' litres.',
-          ],
-          [
-            'A two-pint milk bottle',
-            'Two UK pints give you ' + litres(2) + ' litres of milk.',
-          ],
-          [
-            'Half a pint',
-            'Half a UK pint fills a jug to about ' +
-              decimal(uk * 500, 1) +
-              ' ml.',
-          ],
+        heading: "What's the difference between UK and US pints?",
+        paragraphs: [
+          "A UK pint holds about 95 ml more than a US liquid pint. That difference can matter when you're following a recipe.",
+          'For example, two UK pints contain about 1,137 ml, while two US liquid pints contain about 946 ml.',
+          "If you're using an American recipe, select US liquid pints before measuring your ingredients.",
         ],
       },
       {
@@ -102,8 +114,8 @@ export const pints: ToolForm = {
         heading: 'Common mistakes',
         topics: [
           [
-            'Using the wrong recipe measure',
-            'Check where the recipe came from. A US liquid pint is smaller than a British pint.',
+            'Rounding too early',
+            'One UK pint ≈ 0.568 L. Use the full conversion factor before rounding the total.',
           ],
         ],
       },

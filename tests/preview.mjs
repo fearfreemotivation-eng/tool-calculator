@@ -22,13 +22,13 @@ const browser = await chromium.launch({
 });
 const errors = [],
   links = new Set();
-const batch4={bytes:6,megabytes:7,fluidOz:8,pounds:8,linear:9}
+const batch4={bytes:15,megabytes:7,fluidOz:13,pounds:8,linear:9}
 const batch5={gramCups:13,mlCups:16,birthYear:10,patio:6,freezing:4}
 const batch6={mpg:7,exam:7,knots:10,terabytes:10,hebrew:7}
 const expected = {
   mpg:'14.1602 km/L',exam:'00:22:30',knots:'57.539 mph',terabytes:'1 TB',hebrew:'19 Adar II 5787',
   gramCups:'0.9464 cups',mlCups:'0.32 cups',birthYear:'2008 or 2009',patio:'50 mm',freezing:'72 min',
-  bytes:'1 MB',megabytes:'1,000,000 B',fluidOz:'28.41 UK ml',pounds:'0.440925 lb',linear:'10 ft',
+  bytes:'1 MB',megabytes:'1,000,000 B',fluidOz:'28.41 ml',pounds:'0.440925 lb',linear:'10 ft',
   kilos:'63.5 kg', pints:'0.568 L',birthday:'1 July 2027',birthDate:'',power:'1150 W',until:'11 hours left',
   weight: '11 st 0.32 lb',
   height: '5 ft 10.08 in',
@@ -66,7 +66,7 @@ try {
     gramCups:[/0.8333 cup/,/0.5051 cup/],mlCups:[/83.33 ml/,/3.33 ml/],
     birthYear:[/2027 − 18 = 2009/,/2027 − 18 − 1 = 2008/],birthDate:[/15 January 2000 was a Saturday/,/next actual leap day/],patio:[/1.667%/,/1,140 mm/],freezing:[/361 minutes/,/326 minutes/],
     bytes:[/242,880 B over/,/1.048576 MB/],megabytes:[/1,214,400 B/,/1.5 B/],
-    fluidOz:[/3,409.5675 ml/,/236.5882365 ml/],pounds:[/200 g is 0\.2 kg, or about 0\.440925 lb/,/approximately 0\.44 lb, or 7\.05 oz/,/11 st 0.32 lb/],
+    fluidOz:[/3,549 ml \(3.55 litres\)/,/3,410 ml \(3.41 litres\)/,/ml = fl oz × 28\.4130625/,/ml = fl oz × 29\.5735295625/],pounds:[/200 g is 0\.2 kg, or about 0\.440925 lb/,/approximately 0\.44 lb, or 7\.05 oz/,/11 st 0.32 lb/],
     linear:[/13.2 m/,/14.52 m/,/7 boards/],
     kilos:[/67.95 kg/,/66.68 kg/],pints:[/2.273045/,/284.13/],
     birthday:[/182 days and 12 hours/,/29 August/],power:[/5542.56 W/,/2990 W/],until:[/23 hours/],
@@ -235,7 +235,7 @@ try {
         assert.deepEqual(await page.evaluate(html=>{
           const doc=new DOMParser().parseFromString(html,'text/html')
           return [doc.querySelectorAll('article details p').length,doc.querySelectorAll('tbody tr').length]
-        },await res.text()),[id==='birthDate'?6:toolFaqCount,batch6[id]??batch5[id]??batch4[id]??(id==='kilos'?26:id==='until'?4:id==='birthDate'?0:6)])
+        },await res.text()),[id==='birthDate'?6:toolFaqCount,id==='bytes'?17:batch6[id]??batch5[id]??batch4[id]??(id==='pints'?13:id==='kilos'?26:id==='until'?4:id==='birthDate'?0:6)])
 
       }
       if(id==='birthDate'){assert.equal(await el('#result').textContent(),'');assert(await el('#copy').isDisabled());assert(await el('#calendar').isDisabled())}else await result(expected[id]);
@@ -311,7 +311,7 @@ try {
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
       const datePeers={birthday:['until','birthYear','birthDate'],birthDate:['birthday','birthYear','until'],birthYear:['birthday','until','birthDate'],until:['birthday','birthYear']};
       if(id in datePeers)assert.deepEqual(await el('#date-links a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),[...datePeers[id].map(path),'/date-time/',...(id==='until'?['#caption-0']:[])]);
-      const peers = id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
+      const peers = id==='pints'?['fluidOz','jug','mlCups','liquid'].map(path):id==='fluidOz'?['pints','jug','ounce','mlCups'].map(path):id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
         id==='pounds'?['weight','stone','kilos','ounce'].map(path):id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
         id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
@@ -360,7 +360,11 @@ try {
         const topics = title => el('article > section').filter({ has: page.getByRole('heading', {name: title, exact: true}) }).locator('h3');
         const examples = await topics('Worked examples').count();
         const mistakes = await topics('Common mistakes').count();
-        if (id === 'heat') {
+        if (id === 'pints') {
+          assert.equal(examples, 0);
+          assert.equal(await topics('How to convert pints to litres').count(), 3);
+          assert.match(guide, /How many litres are in 4 pints of milk/);
+        } else if (id === 'heat') {
           assert.equal(examples, 0);
           assert.doesNotMatch(guide, /Worked examples/i);
           assert.equal(await topics('How to convert Fahrenheit to kelvin').count(), 3);
@@ -369,7 +373,7 @@ try {
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
           ...Object.fromEntries(Object.entries({...batch4,...batch5,...batch6}).map(([id,n])=>[id,[n]])),
-          mlCups:[13,3],kilos:[26],pints:[6],birthday:[3,6],power:[6],until:[4],
+          bytes:[15,2],mlCups:[13,3],kilos:[26],pints:[13],birthday:[3,6],power:[6],until:[4],
           weight: [10],
           height: [10, 2],
           angle: [20],
@@ -506,13 +510,29 @@ try {
           await click('reset')
         }
         if(id==='bytes'){
-          await click('swap');await result('1,000,000 B');await click('swap')
-          await select('places','2');await el('#limit').fill('5')
+          assert.equal(await el('#detail').innerText(),'1,000,000 bytes')
+          assert(await el('#breakdown').isHidden())
+          await el('#more-units').press('Enter')
+          assert.equal(await el('#more-units').innerText(),'Hide units ↑')
+          assert.equal(await el('#breakdown').innerText(),'0.953674 MiB\n1,000 KB\n0.001 GB\n8,000,000 bits')
+          await el('#more-units').press('Space')
+          assert(await el('#breakdown').isHidden())
+          await click('swap');await result('1,000,000 B')
+          assert.equal(await el('#caption-0').innerText(),'MB to bytes conversion chart')
+          assert(await el('#bytes-extras').isHidden())
+          assert(await el('#units').isHidden())
+          await click('swap');assert.equal(await el('#caption-0').innerText(),'Bytes to MB conversion chart')
+          await select('places','2');await el('[data-limit-preset="5"]').click()
           await el('#file').setInputFiles({name:'sample.bin',mimeType:'application/octet-stream',buffer:Buffer.alloc(5242880)})
           await result('5.24 MB')
-          assert.match(await el('#detail').innerText(),/242,880\sB over/)
+          assert.equal(await el('#limit-status').getAttribute('data-state'),'over')
+          assert.match(await el('#limit-headline').innerText(),/242,880 B/)
+          assert.equal(await el('#limit-bar').getAttribute('aria-valuenow'),'100')
           await click('copy')
           assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'5.24288 MB')
+          await el('[data-preset="1000"]').click();await result('0.001 MB')
+          await el('#limit').fill('0');assert(await el('#limit-error').isVisible())
+          await click('reset');await result('1 MB')
           await fill('1');await result('0.000001 MB')
         }
         if(id==='megabytes'){
@@ -522,9 +542,45 @@ try {
           await click('copy');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'1')
         }
         if(id==='fluidOz'){
-          await click('swap');await fill('100');await result('3.52 UK fl oz')
-          await click('reset');await select('mode','weight');assert(await el('#copy').isDisabled())
+          const current = () => el('tbody tr[aria-current] th').innerText()
+          assert.equal(await current(),'1')
+          assert.equal(await el('#us-result').innerText(),'29.57 ml')
+          await click('us-copy')
+          await page.waitForFunction(()=>document.querySelector('#us-status').textContent==='Copied')
+          assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'29.57 ml')
+          assert(await el('#breakdown').isHidden())
+          await el('#more-units').press('Enter')
+          assert.match(await el('#breakdown').innerText(),/28.4130625 ml.*[\s\S]*29.5735295625 ml/)
+          await el('#more-units').press('Space')
+          assert(await el('#breakdown').isHidden())
+          await fill('1/2');assert.equal(await current(),'½')
+          await el('[data-preset="8"]').click();assert.equal(await current(),'8')
+          await click('swap');assert.equal(await el('#amount').inputValue(),'227.3')
+          await select('places','6');assert.equal(await el('#amount').inputValue(),'227.3045')
+          await result('8 fl oz')
+          await select('places','2');await fill('100');await result('3.52 fl oz')
+          assert.equal(await current(),'100')
+          assert.equal(await el('#us-result').innerText(),'3.38 fl oz')
+          await click('reset');await select('mode','weight');await result('28.35 ml')
+          assert(await el('#us-reading').isHidden())
+          await el('[data-ingredient="Wheat flour"]').press('Enter')
+          assert.equal(await el('#ingredient').inputValue(),'Wheat flour')
+          await select('ingredient','Milk')
+          assert.equal(await el('[data-ingredient="Milk"]').getAttribute('aria-pressed'),'true')
+          await select('ingredient','Custom');assert(await el('#copy').isDisabled())
+          assert.equal(await el('#density').getAttribute('aria-invalid'),'true')
+          await fill('abc');assert.equal(await el('#amount').getAttribute('aria-invalid'),'true')
+          assert.equal(await el('#density').getAttribute('aria-invalid'),null)
+          await fill('1');assert.equal(await el('#density').getAttribute('aria-invalid'),'true')
           await el('#density').fill('1');await result('28.35 ml')
+          await click('swap');await result('1 oz')
+          assert.equal(await el('#density').inputValue(),'1')
+          await click('swap');await result('28.35 ml')
+          await el('#density').fill('0');assert(await el('table').isHidden())
+          await el('#density').fill('1');assert(await el('table').isVisible())
+          await select('mode','fluid');assert(await el('#us-reading').isVisible())
+          await fill('-1');assert(await el('#us-copy').isDisabled())
+          assert.equal(await el('#us-copy').evaluate(b=>getComputedStyle(b).backgroundColor),await el('#copy').evaluate(b=>getComputedStyle(b).backgroundColor))
         }
         if(id==='pounds'){
           assert.equal(await el('#detail').innerText().then(t=>t.replaceAll('\u00a0',' ')), '200 g · 7.05 oz')
@@ -594,12 +650,31 @@ try {
         }
         if(id==='pints'){
           assert.equal(await el('#places').inputValue(),'3')
-          assert.match(guide,/Four UK pints hold 2\.273045 litres\./)
+          assert.match(guide,/4 × 0\.56826125 = 2\.273045 litres/)
           assert.doesNotMatch(guide,/overflow/i)
-          await select('standard','US');await fill('1/2');await select('places','0');await result('0 L')
-          await click('swap');assert.equal(await el('#amount').inputValue(),'0.2365882365')
+          const current = () => el('tbody tr[aria-current] th').innerText()
+          assert.equal(await current(), '1')
+          await fill('1 1/2');assert.equal(await current(),'1½')
+          await select('standard','US');await result('0.710 L')
+          await fill('1/2');await select('places','0');await result('0.237 L')
+          assert.equal(await current(),'½')
+          await click('swap');assert.equal(await el('#amount').inputValue(),'0.237')
+          assert.equal(await el('#amount-label').innerText(),'Litres')
+          assert.equal(await el('#chart-link').innerText(),'Litres to pints conversion chart ↓')
+          assert.deepEqual(await el('thead th').allTextContents(),['Litres','UK pints','US pints'])
+          await select('places','10');assert.equal(await el('#amount').inputValue(),'0.2365882365')
           await click('swap');await select('places','10');await result('0.2365882365 L')
           await el('[data-preset="4"]').click();await result('1.892705892 L')
+          assert.equal(await current(),'4')
+          await select('places','3')
+          for(let i=0;i<20;i++) await click('swap')
+          await result('1.893 L');assert.equal(await current(),'4')
+          await click('swap');await fill('1');await result('2.113 US pints')
+          assert.equal(await current(),'1')
+          await select('standard','UK');await result('1.760 UK pints')
+          await fill('1/0');assert(await el('#copy').isDisabled())
+          await click('reset');assert.equal(await current(),'1')
+          assert.equal(await el('#chart-link').innerText(),'Pints to litres conversion chart ↓')
         }
         if(id==='birthday'){
           await fill('29');await el('#month').fill('02');await el('#year').fill('2023')

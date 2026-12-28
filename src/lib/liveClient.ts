@@ -1,3 +1,7 @@
+import { pintChart, pintInput, pintTitle } from './pints';
+import { ounceAmount, ounceReading } from './fluidOz';
+import { renderOunces } from './ounceClient';
+import { bindBytesEvents, formatLoadedFileStatus, renderBytes, resetBytesUI, setBytesFileStatus } from './bytesClient';
 import { batch6Fields, bindTabs, calendarMonths } from './batch6Client';
 import { ukDate } from './calendar';
 import {gramReading} from './gramCups';
@@ -44,15 +48,21 @@ const more = get('more-units');
 function showUnits(open: boolean) {
   more.setAttribute('aria-expanded', String(open));
   more.textContent = open ? 'Hide units' : 'More units';
+  if (id === 'fluidOz' || id === 'bytes') more.textContent += open ? ' ↑' : ' ↓';
   get('breakdown').hidden = !open;
 }
 if (more) more.onclick = () => showUnits(more.getAttribute('aria-expanded') !== 'true');
 function clear() {
   clearTimeout(feedback);
+  if (id === 'fluidOz') {
+    get('us-copy').classList.remove('copied');
+    get('us-status').textContent = '';
+  }
   copy.classList.remove('copied');
   get('status').textContent = get('fallback').textContent = '';
 }
 function render(tick = false,followRange=true) {
+  let ounces: ReturnType<typeof ounceReading> | undefined;
   let gramsAnswer:ReturnType<typeof gramReading>|undefined;
   let cupAnswer:ReturnType<typeof mlReading>|undefined;
   let stoneResult:ReturnType<typeof kilosReading>|undefined;
@@ -86,7 +96,13 @@ function render(tick = false,followRange=true) {
       throw Error('Complete the start time or clear it.');
     if (id === 'until' && input('time').validity.badInput)
       throw Error('Complete the time or clear it.');
-    if (id==='gramCups') {
+    if (id === 'pints') {
+      if (generated) input('amount').value = pintInput(values.amount, +values.places);
+      answer = form.calculate(values, now);
+    } else if (id === 'fluidOz') {
+      if (generated) input('amount').value = ounceAmount(values.amount).show(+values.places, false);
+      answer = ounces = ounceReading(values);
+    } else if (id==='gramCups') {
       if(previous) values.amount=input('amount').value=gramReading(previous).generated;
       answer=gramsAnswer=gramReading(values,previous);
     } else if (id==='mlCups') {
@@ -104,6 +120,8 @@ function render(tick = false,followRange=true) {
       const reading = poundsReading(values, previous.amount);
       values.amount = input('amount').value = reading.generated;
       answer = reading;
+    } else if (id === 'bytes') {
+      answer = form.calculate({ ...values, limit: '' }, now);
     } else answer = form.calculate(values, now);
   } catch (e) {
     const partial=id==='birthDate'&&(!values.amount||!values.month||/^\d{1,3}$/.test(values.year));
@@ -158,6 +176,15 @@ function render(tick = false,followRange=true) {
     get('amount-label').textContent = reverse
       ? 'Litres'
       : values.standard + ' pints';
+    const title = pintTitle(reverse);
+    if (get('caption-0').textContent !== title) {
+      get('caption-0').textContent = title;
+      get('chart-link').textContent = title + ' ↓';
+      const table = document.querySelector<HTMLTableElement>('table[aria-labelledby="caption-0"]')!;
+      const grid = reverse ? pintChart(true) : form.table;
+      [grid.headers, ...grid.rows].forEach((row, i) =>
+        row.forEach((cell, j) => table.rows[i].cells[j].textContent = cell));
+    }
     get('presets').hidden = reverse;
   }
   if (['bytes', 'megabytes', 'fluidOz', 'pounds'].includes(id)) {
@@ -181,8 +208,6 @@ function render(tick = false,followRange=true) {
     input('amount').inputMode =
       labels[id] === 'Bytes (B)' ? 'numeric' : 'decimal';
     if (id === 'bytes') {
-      input('places').closest('label')!.hidden = reverse;
-      root.querySelector<HTMLElement>('.file-options')!.hidden = reverse;
       get('amount-help').textContent = reverse
         ? 'Copy takes the largest whole byte count that fits.'
         : form.helper;
@@ -191,31 +216,35 @@ function render(tick = false,followRange=true) {
       get('amount-help').textContent = reverse
         ? 'Enter a whole number of bytes.'
         : form.helper;
-    if (id === 'fluidOz')
+    if (id === 'fluidOz') {
+      input('amount').inputMode = 'text';
       get('amount-help').textContent = weight
-        ? 'Use the density of your ingredient in g/ml.'
+        ? 'Ingredient conversions are estimates. Density and packing affect the result.'
         : reverse
-          ? 'Enter millilitres to compare UK and US fluid ounces.'
+          ? 'Swap uses the UK fluid ounces as the new input.'
           : form.helper;
+    }
     if (buttons.length) {
       get('presets').hidden = reverse;
       for (const button of buttons) {
         const key = button.dataset.preset!;
         button.setAttribute(
           'aria-pressed',
-          String(!!answer && !reverse && (id === 'pounds' ? answer.key === key : Number(values.amount) === Number(key))),
+          String(!!answer && !reverse && (id === 'pounds' || id === 'fluidOz' ? answer.key === key : Number(values.amount.replaceAll(',', '')) === Number(key))),
         );
         button.setAttribute(
           'aria-label',
-          key +
-            ' ' +
-            (id === 'megabytes'
-              ? values.unit
-              : id === 'pounds'
-                ? 'kg'
-                : weight
-                  ? 'oz'
-                  : 'fl oz'),
+          id === 'bytes'
+            ? button.textContent + ' (' + Number(key).toLocaleString('en-GB') + ' bytes)'
+            : key +
+              ' ' +
+              (id === 'megabytes'
+                ? values.unit
+                : id === 'pounds'
+                  ? 'kg'
+                  : weight
+                    ? 'oz'
+                    : 'fl oz'),
         );
       }
     }
@@ -224,7 +253,8 @@ function render(tick = false,followRange=true) {
   if (error.textContent !== message) error.textContent = message;
   if(date)root.querySelectorAll('[aria-invalid]').forEach(n=>n.removeAttribute('aria-invalid'));
   if (message) {
-    const field = message.startsWith('Voltage')
+    const field = id === 'fluidOz' && message.startsWith('Enter the ingredient density') ? 'density'
+      : message.startsWith('Voltage')
       ? 'volts'
       : message.startsWith('Power factor') ||
           message.startsWith('Enter a power factor')
@@ -246,6 +276,7 @@ function render(tick = false,followRange=true) {
   result.replaceChildren();
   if (answer) {
     if (
+      id === 'fluidOz' ||
       id === 'exam' ||
       id === 'hebrew' ||
       date ||
@@ -261,7 +292,9 @@ function render(tick = false,followRange=true) {
         result.append(i ? ' ' : '', span);
       });
   }
-  if (id === 'pounds') {
+  if (id === 'fluidOz') renderOunces(values, ounces);
+  else if (id === 'bytes') renderBytes(values, answer);
+  else if (id === 'pounds') {
     const [support, ...extra] = (answer?.detail ?? '').split('\n');
     get('detail').textContent = spaced(support);
     get('breakdown').textContent = spaced(extra.join('\n'));
@@ -274,18 +307,19 @@ function render(tick = false,followRange=true) {
   if(!tick || !sameDay) announce = window.setTimeout(
     () =>
       (get('announcement').textContent = answer
-        ? answer.main + ' ' + (more && get('breakdown').hidden ? answer.detail.split('\n')[0] : answer.detail)
+        ? ounces ? [get('uk-label').textContent, ounces.main, ounces.american && 'US fluid ounce ' + ounces.american, ounces.note].join(' ')
+        : id === 'bytes' ? [answer.main, get('detail').textContent, !get('limit-status').hidden ? get('limit-headline').textContent + ' ' + get('limit-subline').textContent : ''].filter(Boolean).join(' ')
+        : answer.main + ' ' + (more && get('breakdown').hidden ? answer.detail.split('\n')[0] : answer.detail)
         : ''),
     300,
   );
   if(id==='gramCups')renderGramCups(values,gramsAnswer);
   else if(id==='mlCups')renderCups(values,cupAnswer);
   else if(kilosChart)kilosChart.render(values,stoneResult,followRange);
-  else if (!date && id !== 'pounds') document.querySelectorAll('tbody tr').forEach((row, i) => {
+  else if (!date && id !== 'pounds' && id !== 'fluidOz' && id !== 'bytes') document.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((row, i) => {
     if (
-      !(reverse && (id === 'bytes' || id === 'megabytes')) &&
-      answer?.key ===
-        form.table.rows[i][0]
+      !(reverse && id === 'megabytes') &&
+      answer?.key === (id === 'pints' ? row.cells[0].textContent : form.table.rows[i][0])
     )
       row.setAttribute('aria-current', 'true');
     else row.removeAttribute('aria-current');
@@ -316,7 +350,7 @@ function reset() {
   previous = undefined;
   if (more) showUnits(false);
   values = initial(form);
-  if (id === 'bytes') input('limit').value = input('file').value = '';
+  if (id === 'bytes') resetBytesUI();
   if (id === 'linear') {
     get('pieces').replaceChildren();
     for (const field of root.querySelectorAll<
@@ -354,27 +388,40 @@ if (get('negative'))
     field.dispatchEvent(new Event('input', { bubbles: true }));
   };
 
-if(id==='gramCups') for(const button of root.querySelectorAll<HTMLButtonElement>('[data-ingredient]')){
+if(id==='gramCups'||id==='fluidOz') for(const button of root.querySelectorAll<HTMLButtonElement>('[data-ingredient]')){
   button.onclick=()=>{
     input('ingredient').value=button.dataset.ingredient!;
     input('ingredient').dispatchEvent(new Event('input',{bubbles:true}));
   };
 }
+if (id === 'bytes') bindBytesEvents((size, multiple) => {
+  values.amount = input('amount').value = size.toLocaleString('en-GB');
+  input('file').value = '';
+  setBytesFileStatus(formatLoadedFileStatus(size, multiple));
+  previous = undefined;
+  render();
+});
 root.oninput = (e) => {
   const field = e.target as HTMLInputElement;
   if (id === 'bytes' && field.id === 'file') {
     const file = field.files?.[0];
-    if (file)
+    if (file) {
       values.amount = input('amount').value = file.size.toLocaleString('en-GB');
+      setBytesFileStatus(formatLoadedFileStatus(file.size, field.files!.length > 1));
+    }
     previous = undefined;
     render();
     return;
   }
-  if (id === 'bytes' && field.id === 'amount') input('file').value = '';
+  if (id === 'bytes' && field.id === 'amount') {
+    input('file').value = '';
+    setBytesFileStatus('');
+  }
   if (id === 'bytes' && field.id === 'limit' && previous)
     previous.limit = field.value;
   else if (field.id === 'places' && previous) previous.places = field.value;
   else previous = undefined;
+  if ((id === 'fluidOz' || id === 'pints') && field.id === 'amount') generated = false;
   values[field.id] = field.value;
   if(id==='birthYear'&&field.id==='amount'&&values.direction==='reverse'){
     generated=false;date?.example(false);remembered=field.value;
@@ -389,6 +436,12 @@ root.oninput = (e) => {
 get('reset').onclick = reset;
 if (swap)
   swap.onclick = () => {
+    if ((id === 'fluidOz' || id === 'pints') && answer?.swap) {
+      generated = true;
+      Object.assign(values, answer.swap);
+      sync();
+      return;
+    }
     if(id==='birthYear'){
       const reverse=values.direction==='reverse';
       if(reverse&&!generated)remembered=values.amount;
@@ -410,7 +463,10 @@ if (swap)
       values=restore||next;
       sync();return;
     }
-    if (id === 'bytes') input('file').value = '';
+    if (id === 'bytes') {
+      input('file').value = '';
+      setBytesFileStatus('');
+    }
     const old = values;
     values = previous ?? {
       ...values,
@@ -422,11 +478,16 @@ if (swap)
 for (const b of buttons)
   b.onclick = () => {
     previous = undefined;
+    if (id === 'fluidOz' || id === 'pints') generated = false;
     const key = b.dataset.preset!;
     if(id==='birthYear')date?.followAge();
     if(id==='until'){date!.selectEvent(key);return;}
     else if (id === 'exam') values.rate = key;
-    else values.amount = key;
+    else if (id === 'bytes') {
+      input('file').value = '';
+      setBytesFileStatus('');
+      values.amount = Number(key).toLocaleString('en-GB');
+    } else values.amount = key;
     sync();
   };
 if(id==='birthDate'){
@@ -450,24 +511,27 @@ if (id === 'birthday'||id==='birthDate')
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
-copy.onclick = async () => {
+async function copyResult(american = false) {
   if(date && (id==='until'||lastDay!==today(Date.now())))render(true);
   if (!answer) return;
   clear();
   const current = answer.main;
-  const value =
+  const button = american ? get('us-copy') : copy;
+  const value = american ? get('us-result').textContent! :
     answer.copy ?? (id === 'until' ? current + ' · ' + answer.detail : current);
   try {
     await navigator.clipboard.writeText(value);
     if (answer?.main !== current || (date && answer?.copy !== value)) return;
-    copy.classList.add('copied');
-    get('status').textContent = 'Copied';
+    button.classList.add('copied');
+    get(american ? 'us-status' : 'status').textContent = 'Copied';
     feedback = window.setTimeout(clear, 2000);
   } catch {
     if(date && answer?.copy !== value)return;
     get('fallback').textContent = 'Select the result to copy it manually.';
   }
-};
+}
+copy.onclick = () => copyResult();
+if (id === 'fluidOz') get('us-copy').onclick = () => copyResult(true);
 reset();
 root.disabled = false;
 if(date){

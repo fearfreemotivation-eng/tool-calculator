@@ -4,6 +4,7 @@ import { initial, type Values } from '../src/lib/toolForm';
 import { calendarFile, half } from '../src/lib/birthday';
 import { instants, targetDate,upcomingDates } from '../src/lib/until';
 import { days, today } from '../src/lib/calendar';
+import { pintChart, pintInput } from '../src/lib/pints';
 import { powerAt } from '../src/lib/power';
 const now = Date.parse('2027-03-28T00:00Z');
 function run(id: keyof typeof forms, v: Values = {}, time = now) {
@@ -16,12 +17,19 @@ const cases = {
     return st === 10 ? [row, '10 st 7 lb|66.68'] : [row];
   }),
   pints: [
-    '½|0.284130625|0.2365882365',
-    '1|0.56826125|0.473176473',
-    '2|1.1365225|0.946352946',
-    '4|2.273045|1.892705892',
-    '6|3.4095675|2.839058838',
-    '8|4.54609|3.785411784',
+    '½|0.284|0.237',
+    '1|0.568|0.473',
+    '1½|0.852|0.710',
+    '2|1.137|0.946',
+    '3|1.705|1.420',
+    '4|2.273|1.893',
+    '5|2.841|2.366',
+    '6|3.410|2.839',
+    '8|4.546|3.785',
+    '10|5.683|4.732',
+    '12|6.819|5.678',
+    '16|9.092|7.571',
+    '20|11.365|9.464',
   ],
   birthday: [
     '01/01/2026|01/07/2026',
@@ -87,11 +95,11 @@ it('pint standards, fractions, milk bottles and exact swaps', () => {
       '2.5 ' + standard + ' pints',
     );
   }
-  expect(run('pints', { amount: '½' }).detail).toContain('284.130625 ml');
+  expect(run('pints', { amount: '½' }).detail).toContain('284 ml');
   expect(run('pints', { amount: '1/2', standard: 'US' }).detail).toContain(
-    '236.5882365 ml',
+    '237 ml',
   );
-  expect(run('pints', { amount: '4' }).detail).toContain('2273.045 ml');
+  expect(run('pints', { amount: '4' }).detail).toContain('2,273 ml');
   expect(run('pints').main).toBe('0.568 L');
   expect(run('pints', { amount: '2', places: '7' }).main).toBe('1.1365225 L');
   expect(run('pints', { direction: 'reverse', places: '4' }).main).toBe(
@@ -100,6 +108,65 @@ it('pint standards, fractions, milk bottles and exact swaps', () => {
   for (const amount of ['-1', '1/0', ' '])
     expect(() => run('pints', { amount })).toThrow();
 });
+it('checks all common litre quantities against independently rounded values', () => {
+  expect(pintChart(true).rows.map(row => row.join('|'))).toEqual([
+    '0.1|0.176|0.211',
+    '0.25|0.440|0.528',
+    '0.5|0.880|1.057',
+    '0.75|1.320|1.585',
+    '1|1.760|2.113',
+    '1.5|2.640|3.170',
+    '2|3.520|4.227',
+    '2.5|4.399|5.283',
+    '3|5.279|6.340',
+    '4|7.039|8.454',
+    '5|8.799|10.567',
+    '8|14.078|16.907',
+    '10|17.598|21.134',
+  ]);
+});
+
+it.each(['UK', 'US'])('keeps exact %s amounts through 20 swaps', standard => {
+  for (const amount of ['1/3', '1½', '0.00000000001', '1000000000']) {
+    let state: Values = {standard, amount};
+    const start = run('pints', state);
+    for (let i = 0; i < 20; i++) {
+      const result = run('pints', {...state, places: String(i % 11)});
+      state = {...state, ...result.swap};
+      expect(pintInput(state.amount, 3)).not.toBe('0');
+    }
+    expect(run('pints', state)).toEqual(start);
+  }
+  for (const row of cases.pints) {
+    const [amount, uk, us] = row.split('|');
+    expect(run('pints', {standard, amount}).main).toBe((standard === 'UK' ? uk : us) + ' L');
+  }
+  expect(run('pints', {standard, direction:'reverse'}).main).toBe(
+    standard === 'UK' ? '1.760 UK pints' : '2.113 US pints',
+  );
+});
+
+it.each([['½','0.5'],['1½','1.5'],['2½','2.5'],['1/2','0.5'],['1 1/2','1.5']])(
+  'converts %s like %s', (amount, decimal) => {
+    expect(run('pints', {amount})).toEqual(run('pints', {amount:decimal}));
+  },
+);
+
+it('rounds ml only for display and handles small, large and invalid values', () => {
+  expect(run('pints').detail).toBe('568 ml · UK imperial');
+  expect(run('pints', {standard:'US'}).detail).toBe('473 ml · US liquid');
+  expect(run('pints', {amount:'0'}).main).toBe('0 L');
+  expect(run('pints', {amount:'0.000001'}).detail).toBe('0.000568 ml · UK imperial');
+  expect(run('pints', {amount:'1,000,000'}).main).toBe('568,261.25 L');
+  expect(run('pints', {amount:'½'}).swap?.amount).toBe('0.284130625');
+  expect(run('pints', {amount:'½',standard:'US'}).swap?.amount).toBe('0.2365882365');
+  expect(run('pints', {amount:'4'}).swap?.amount).toBe('2.273045');
+  expect(() => run('pints', {amount:'1/0'})).toThrow(/cannot be zero/);
+  expect(() => run('pints', {amount:'-1½'})).toThrow(/Negative/);
+  for (const amount of ['1/', '1//2', '½½', '1 1/'])
+    expect(() => run('pints', {amount})).toThrow(/fraction/);
+});
+
 it('leap dates, calendar clamping, newborn and same day', () => {
   expect(half('2000-02-29')).toBe('2000-08-29');
   expect(() => half('1900-02-29')).toThrow();

@@ -1,18 +1,30 @@
+import { ounceReading, ounceChart, ounceAmount } from '../src/lib/fluidOz';
+import { bytesChart, bytesUnitsText } from '../src/lib/bytes';
+import { jugDensities } from '../src/lib/jug';
 import { expect, it } from 'vitest';
 import { forms } from '../src/lib/forms';
 import { initial, type Values } from '../src/lib/toolForm';
 import { exact } from '../src/lib/exact';
-import { byteCount } from '../src/lib/storage';
+import { byteCount, formatLimitPercent, limitSummary } from '../src/lib/storage';
 import { estimate } from '../src/lib/linear';
 import { splitWeight } from '../src/lib/pounds';
 const tables = {
   bytes: [
-    ['1', '0.000001', '0.00000095367431640625'],
-    ['1,024', '0.001024', '0.0009765625'],
-    ['500,000', '0.5', '0.476837158203125'],
-    ['1,000,000', '1', '0.95367431640625'],
+    ['1', '0.000001', '0.0000009537'],
+    ['100', '0.0001', '0.000095'],
+    ['1,000', '0.001', '0.000954'],
+    ['1,024', '0.001024', '0.000977'],
+    ['10,000', '0.01', '0.009537'],
+    ['100,000', '0.1', '0.095367'],
+    ['500,000', '0.5', '0.476837'],
+    ['1,000,000', '1', '0.953674'],
     ['1,048,576', '1.048576', '1'],
+    ['2,000,000', '2', '1.907349'],
+    ['5,000,000', '5', '4.768372'],
     ['5,242,880', '5.24288', '5'],
+    ['10,000,000', '10', '9.536743'],
+    ['25,000,000', '25', '23.841858'],
+    ['100,000,000', '100', '95.367432'],
   ],
   megabytes: [
     ['0.5', '500,000', '524,288'],
@@ -24,14 +36,19 @@ const tables = {
     ['100', '100,000,000', '104,857,600'],
   ],
   fluidOz: [
-    ['1', '28.4130625', '29.5735295625'],
-    ['2', '56.826125', '59.147059125'],
-    ['4', '113.65225', '118.29411825'],
-    ['8', '227.3045', '236.5882365'],
-    ['12', '340.95675', '354.88235475'],
-    ['16', '454.609', '473.176473'],
-    ['20', '568.26125', '591.47059125'],
-    ['120', '3,409.5675', '3,548.8235475'],
+    ['½', '14.21', '14.79'],
+    ['1', '28.41', '29.57'],
+    ['2', '56.83', '59.15'],
+    ['3', '85.24', '88.72'],
+    ['4', '113.65', '118.29'],
+    ['5', '142.07', '147.87'],
+    ['6', '170.48', '177.44'],
+    ['8', '227.3', '236.59'],
+    ['10', '284.13', '295.74'],
+    ['12', '340.96', '354.88'],
+    ['16', '454.61', '473.18'],
+    ['20', '568.26', '591.47'],
+    ['120', '3,409.57', '3,548.82'],
   ],
   pounds: [
     ['0.1', '0.220462'],
@@ -100,6 +117,52 @@ it('checks the raw byte count against exact limits', () => {
     );
   }
   expect(() => run('bytes', { limit: '-1' })).toThrow();
+  expect(() => limitSummary(1000n, '0')).toThrow();
+  expect(() => limitSummary(1000n, '-5')).toThrow();
+  expect(() => limitSummary(1000n, 'abc')).toThrow();
+  expect(bytesUnitsText({ amount: '1,000,000', places: '6' })).toBe(
+    '0.953674 MiB\n1,000 KB\n0.001 GB\n8,000,000 bits',
+  );
+  expect(limitSummary(4200000n, '5')).toMatchObject({
+    state: 'fit',
+    percent: '84%',
+    fill: 84,
+    headline: 'Your file fits the upload limit.',
+    subline: '84% used · 800 KB remaining',
+  });
+  expect(limitSummary(6200000n, '5')).toMatchObject({
+    state: 'over',
+    percent: '124%',
+    fill: 100,
+    headline: 'Your file is 1.2 MB too large.',
+    subline: '124% used · Reduce the file size by at least 1.2 MB.',
+  });
+  expect(limitSummary(4999999n, '5')).toMatchObject({
+    state: 'fit',
+    headline: 'Your file fits the upload limit.',
+  });
+  expect(limitSummary(4999999n, '5').subline).toContain('1 byte remaining');
+  expect(formatLimitPercent(4999999n, 5000000n)).not.toBe('100%');
+  expect(limitSummary(5000000n, '5')).toMatchObject({
+    state: 'exact',
+    percent: '100%',
+    fill: 100,
+    headline: 'Your file fits the upload limit exactly.',
+    subline: '100% used · 0 bytes remaining',
+  });
+  expect(limitSummary(5000001n, '5')).toMatchObject({
+    state: 'over',
+    fill: 100,
+    headline: 'Your file is 1 byte too large.',
+  });
+  expect(formatLimitPercent(5000001n, 5000000n)).not.toBe('100%');
+  expect(limitSummary(5242880n, '5').headline).toBe('Your file is 242.88 KB (242,880 B) too large.');
+  expect(bytesChart(true).rows).toHaveLength(15);
+  expect(bytesChart(true).headers).toEqual(['Size', 'MB in bytes', 'MiB in bytes']);
+  for (const [size, mbText, mibText] of bytesChart(true).rows) {
+    expect(mbText).toBe(byteCount(size, 'MB').full());
+    expect(mibText).toBe(byteCount(size, 'MiB').full());
+  }
 });
 it('uses decimal text and floors fractional limits only for copy', () => {
   expect(run('megabytes', { amount: '2.5' }).copy).toBe('2500000');
@@ -120,20 +183,34 @@ it('uses decimal text and floors fractional limits only for copy', () => {
   expect(run('megabytes', run('megabytes').swap).main).toBe('1 MB');
 });
 it('fluid volumes, density and reverse', () => {
-  expect(run('fluidOz', { amount: '120' }).detail).toContain(
-    'UK 3,409.5675 ml · US 3,548.8235475 ml',
-  );
-  expect(run('fluidOz', { amount: '8' }).detail).toContain('US 236.5882365 ml');
+  expect(ounceChart({direction:'reverse'}).rows).toEqual([
+    ['5', '0.18', '0.17'],
+    ['10', '0.35', '0.34'],
+    ['15', '0.53', '0.51'],
+    ['25', '0.88', '0.85'],
+    ['30', '1.06', '1.01'],
+    ['50', '1.76', '1.69'],
+    ['100', '3.52', '3.38'],
+    ['125', '4.4', '4.23'],
+    ['150', '5.28', '5.07'],
+    ['200', '7.04', '6.76'],
+    ['250', '8.8', '8.45'],
+    ['500', '17.6', '16.91'],
+    ['1000', '35.2', '33.81'],
+  ]);
+  expect(run('fluidOz', { amount: '120' }).swap?.amount).toBe('3409.5675');
+  expect(ounceReading({...initial(forms.fluidOz), amount:'120', places:'10'}).american).toBe('3,548.8235475 ml');
+  expect(ounceReading({...initial(forms.fluidOz), amount:'8', places:'7'}).american).toBe('236.5882365 ml');
   expect(
     run('fluidOz', { direction: 'reverse', amount: '568.26125' }).main,
-  ).toBe('20 UK fl oz');
+  ).toBe('20 fl oz');
   expect(run('fluidOz', { direction: 'reverse', amount: '100' }).main).toBe(
-    '3.52 UK fl oz',
+    '3.52 fl oz',
   );
   for (const density of ['', '0', '-2', 'a'])
-    expect(() => run('fluidOz', { mode: 'weight', density })).toThrow();
-  expect(run('fluidOz', { mode: 'weight', density: '2' }).detail).toContain(
-    '14.1747615625 ml',
+    expect(() => run('fluidOz', { mode: 'weight', ingredient: 'Custom', density })).toThrow();
+  expect(run('fluidOz', { mode: 'weight', ingredient: 'Custom', density: '2' }).swap?.amount).toBe(
+    '14.1747615625',
   );
   expect(run('fluidOz', { amount: '0.000001', places: '0' }).main).not.toMatch(
     /^0 /,
@@ -251,10 +328,74 @@ it('uses exact text below display precision', () => {
     '1.048576 MB',
   );
   expect(run('fluidOz', { places: '6', amount: '120' }).main).toBe(
-    '3,409.5675 UK ml',
+    '3,409.5675 ml',
   );
   expect(run('megabytes', { amount: '25', unit: 'MiB' }).copy).toBe('26214400');
   expect(run('pounds', { amount: '0.000001', places: '0' }).main).not.toBe(
     '0 lb',
   );
+});
+
+const ounces = initial(forms.fluidOz);
+it.each([['½','0.5'], ['1½','1.5'], ['2½','2.5'], ['1 ½','1.5'], ['1/2','0.5'], ['1 1/2','1.5'], ['1 1⁄2','1.5'], ['0.5','0.5'], ['1.5','1.5']])(
+  'reads %s as an exact ounce amount', (amount, expected) => {
+    expect(ounceReading({...ounces, amount}).key).toBe(expected);
+  },
+);
+it.each(['1/0','1/','-½','0.5½','1 2','1,2','NaN'])('rejects %s', amount => {
+  expect(() => ounceAmount(amount)).toThrow();
+});
+it('uses exact fluid ounce constants and reports density-specific errors', () => {
+  const cases: [string, string, string][] = [
+    ['1', '28.41 ml', '29.57 ml'],
+    ['8', '227.3 ml', '236.59 ml'],
+    ['12', '340.96 ml', '354.88 ml'],
+    ['20', '568.26 ml', '591.47 ml'],
+    ['120', '3,409.57 ml', '3,548.82 ml'],
+  ];
+  for (const [amount, ukResult, usResult] of cases) {
+    expect(ounceReading({ ...ounces, amount })).toMatchObject({ main: ukResult, american: usResult });
+  }
+  for (const density of ['', '0', '-2', 'a', '1,2']) {
+    expect(() => ounceReading({ ...ounces, mode: 'weight', ingredient: 'Custom', density }))
+      .toThrow('Enter the ingredient density above zero in g/ml.');
+  }
+  expect(() => ounceReading({ ...ounces, mode: 'weight', ingredient: 'Custom', density: '', amount: 'abc' }))
+    .toThrow('Enter a number of zero or more.');
+  expect(ounceReading({ ...ounces, direction: 'reverse', amount: '120' }).american).toBe('4.06 fl oz');
+});
+it('rounds half up, retains tiny values and uses the UK swap convention', () => {
+  expect(ounceReading({...ounces, mode:'weight', ingredient:'Custom', density:'28.349523125', amount:'1.005'}).main).toBe('1.01 ml');
+  expect(ounceReading({...ounces, amount:'0.0000000001'}).american).not.toMatch(/^0 /);
+  let state = {...ounces, amount:'1 1/2', places:'0'};
+  for (let i=0; i<12; i++) {
+    const forward = ounceReading(state);
+    expect(forward.swap.amount).toBe('42.61959375');
+    const back = ounceReading({...state, ...forward.swap});
+    expect(back.swap.amount).toBe('1.5');
+    state = {...state, ...back.swap};
+  }
+});
+it('shares all 20 ingredient densities including the corrected oats weight', () => {
+  expect(Object.keys(jugDensities)).toHaveLength(20);
+  expect(jugDensities['Rolled oats']).toBe(89 / 236.5882365);
+});
+it.each([...Object.keys(jugDensities), 'Custom'])('checks both charts and exact swaps for %s', ingredient => {
+  const state = {...ounces, ingredient, mode:'weight', density:'1.37', amount:'1/3'};
+  const factor = 28.349523125 / (jugDensities[ingredient] ?? 1.37);
+  for (const direction of ['forward','reverse']) {
+    const v = {...state, direction};
+    const chart = ounceChart(v);
+    expect(chart.headers.join(' ')).not.toMatch(/fluid/i);
+    expect(chart.rows).toHaveLength(13);
+    for (const [raw, value] of chart.rows) {
+      const n = raw === '½' ? 0.5 : Number(raw);
+      const expected = direction === 'reverse' ? n / factor : n * factor;
+      expect(value).toBe(expected.toLocaleString('en-GB',{maximumFractionDigits:2}));
+      expect(ounceReading({...v,amount:raw}).main.split(' ')[0]).toBe(value);
+    }
+    const reading = ounceReading(v);
+    expect(reading.american).toBe('');
+    expect(ounceReading({...v,...reading.swap}).swap.amount).toBe('1/3');
+  }
 });

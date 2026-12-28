@@ -1,0 +1,148 @@
+<div class="file-options" id="bytes-extras">
+  <div class="limit-checker">
+    <div class="text-meta font-semibold" id="limit-group-label">Upload limit (MB, optional)</div>
+    <div class="limit-presets" role="group" aria-labelledby="limit-group-label">
+      {['2', '5', '10', '25'].map((n) => (
+        <button type="button" data-limit-preset={n} aria-pressed="false">{n} MB</button>
+      ))}
+      <button type="button" data-limit-preset="custom" aria-pressed="false">Custom</button>
+    </div>
+    <label class="sr-only" for="limit">Upload limit (MB, optional)</label>
+    <input id="limit" inputmode="decimal" placeholder="Enter limit in MB (e.g. 5)" autocomplete="off" aria-describedby="limit-error"/>
+    <p id="limit-error" role="alert" class="text-meta text-error" hidden></p>
+    <div id="limit-status" class="limit-status" hidden>
+      <div class="limit-track" id="limit-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Upload limit usage">
+        <div class="limit-fill" id="limit-fill"></div>
+      </div>
+      <p id="limit-headline" class="font-semibold text-meta"></p>
+      <p id="limit-subline" class="text-meta text-muted"></p>
+    </div>
+  </div>
+  <div class="drop-zone" id="drop-zone">
+    <p class="text-meta font-semibold">Drop a file here or choose one from your device.</p>
+    <label class="sr-only" for="file">Choose a file</label>
+    <input id="file" type="file" aria-describedby="privacy file-status"/>
+    <p class="text-meta text-muted" id="privacy">Only the file size is read. Nothing is uploaded.</p>
+    <p class="text-meta" id="file-status" role="status" hidden></p>
+  </div>
+</div>
+<style>
+  .file-options:not([hidden]) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .limit-checker {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .limit-presets {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .limit-presets button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0.25rem 0.25rem;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-action);
+    background: var(--color-surface);
+    color: var(--color-brand);
+    font-size: var(--text-meta);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .limit-presets button[aria-pressed='true'] {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: var(--color-surface);
+  }
+  @container (width < 320px) {
+    .limit-presets {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  #limit-error {
+    margin: 0;
+  }
+  #limit-error::before {
+    content: '⚠ ';
+  }
+  .limit-status:not([hidden]) {
+    display: grid;
+    gap: 0.375rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-line);
+    background: var(--color-canvas);
+  }
+  .limit-status[data-state='fit'],
+  .limit-status[data-state='exact'] {
+    background: var(--color-success-soft);
+    border-color: var(--color-success);
+  }
+  .limit-status[data-state='fit'] #limit-headline,
+  .limit-status[data-state='exact'] #limit-headline {
+    color: var(--color-success);
+  }
+  .limit-status[data-state='over'] {
+    background: var(--color-error-soft);
+    border-color: var(--color-error);
+  }
+  .limit-status[data-state='over'] #limit-headline {
+    color: var(--color-error);
+  }
+  .limit-track {
+    width: 100%;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  .limit-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--color-success);
+    transition: width 150ms ease-out;
+  }
+  .limit-status[data-state='over'] .limit-fill {
+    background: var(--color-error);
+  }
+  .drop-zone {
+    display: grid;
+    gap: 0.375rem;
+    padding: 0.75rem;
+    border: 1px dashed var(--color-control);
+    border-radius: var(--radius-panel);
+    background: var(--color-canvas);
+    transition: background-color 120ms ease-out, border-color 120ms ease-out;
+  }
+  .drop-zone[data-dragging='true'] {
+    border-color: var(--color-brand);
+    border-style: solid;
+    background: var(--color-answer);
+  }
+  #file {
+    padding: 0.25rem;
+    height: auto;
+    font-size: 0.875rem;
+    background: var(--color-surface);
+  }
+  #file::file-selector-button {
+    min-height: 2.75rem;
+    padding-inline: 0.625rem;
+    margin-inline-end: 0.5rem;
+    border: 0;
+    background: var(--color-answer);
+    color: var(--color-brand);
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #file-status {
+    color: var(--color-ink);
+  }
+</style>

@@ -1,12 +1,76 @@
 import { fluid, ounces } from './convert';
-import { nist } from './guides';
+import { guides, nist } from './guides';
 import { exact, picks } from './exact';
-import { places, weightsAct, type ToolForm } from './toolForm';
+import { foodNotes, jugDensities } from './jug';
+import { type Values, places, weightsAct, type ToolForm } from './toolForm';
 const uk = fluid['UK fl oz'],
   us = fluid['US fl oz'];
-const ml = (n: number, factor = uk) => exact(n).times(factor).full();
 const examples = (size: number) =>
   [8, 16, 32].map(n => exact(n).times(size).show(2)).join(', ').replace(/, ([^,]+)$/, ' and $1');
+
+export function ounceAmount(raw: string) {
+  const text = raw.trim().replace(/[½¼¾⅓⅔⅛⅜⅝⅞]$/, c => ' ' + c.normalize('NFKC')).trim().replace('⁄', '/');
+  const parts = /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(text);
+  return parts ? exact(parts[1] || 0).plus(exact(parts[2]).over(parts[3])) : exact(text);
+}
+
+function densityFor(v: Values) {
+  const message = 'Enter the ingredient density above zero in g/ml.';
+  let density;
+  try {
+    density = exact(v.ingredient === 'Custom' ? v.density : jugDensities[v.ingredient]);
+  } catch {
+    throw Error(message);
+  }
+  if (!density.n) throw Error(message);
+  return density;
+}
+
+export function ounceReading(v: Values) {
+  const n = ounceAmount(v.amount);
+  const reverse = v.direction === 'reverse';
+  const weight = v.mode === 'weight';
+  const d = Number(v.places);
+  const factor = weight ? exact(ounces.oz).over(densityFor(v)) : exact(uk);
+  const a = reverse ? n.over(factor) : n.times(factor);
+  const b = weight ? undefined : reverse ? n.over(us) : n.times(us);
+  const unit = reverse ? (weight ? ' oz' : ' fl oz') : ' ml';
+  const litres = (reverse ? n : a).over(1000).show(d + 3) + ' L';
+  const detail = b
+    ? (reverse ? litres : 'UK ' + litres + ' · US ' + b.over(1000).show(d + 3) + ' L') +
+      '\n1 UK fl oz = ' + uk + ' ml\n1 US fl oz = ' + us + ' ml'
+    : litres + '\n1 oz = ' + ounces.oz + ' g\nDensity ≈ ' + densityFor(v).show(6) + ' g/ml';
+  return {
+    main: a.show(d) + unit,
+    american: b ? b.show(d) + unit : '',
+    detail,
+    note: weight ? foodNotes[v.ingredient] || '' : '',
+    key: n.full(false),
+    // Store the reduced ratio for repeating decimals. Only the field is rounded.
+    swap: { amount: a.full(false), direction: reverse ? 'forward' : 'reverse' },
+  };
+}
+
+export const chartTitle = (reverse: boolean) =>
+  reverse ? 'ml to ounces conversion chart' : 'Ounces to ml conversion chart';
+
+const quantities = [0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 120];
+const millilitres = [5, 10, 15, 25, 30, 50, 100, 125, 150, 200, 250, 500, 1000];
+export function ounceChart(v: Values) {
+  const reverse = v.direction === 'reverse';
+  const weight = v.mode === 'weight';
+  const food = v.ingredient === 'Custom' ? 'Custom density' : v.ingredient;
+  const headers = weight
+    ? reverse ? ['Millilitres', food + ' (oz)'] : ['Weight ounces', food + ' (ml)']
+    : reverse ? ['Millilitres', 'UK fl oz', 'US fl oz'] : ['Fluid ounces', 'UK (ml)', 'US (ml)'];
+  const factors = weight ? [exact(ounces.oz).over(densityFor(v))] : [exact(uk), exact(us)];
+  const rows = (reverse ? millilitres : quantities).map(n => [
+    n === 0.5 ? '½' : String(n),
+    ...factors.map(f => (reverse ? exact(n).over(f) : exact(n).times(f)).show(2)),
+  ]);
+  return { headers, rows };
+}
+
 export const fluidOz: ToolForm = {
   rows: [
     [
@@ -20,120 +84,49 @@ export const fluidOz: ToolForm = {
     ],
     [
       {
+        id: 'ingredient', label: 'More ingredients', kind: 'ingredient',
+        value: 'Water', when: { mode: 'weight' },
+      },
+    ],
+    [
+      {
         id: 'density',
         label: 'Density (g/ml)',
         value: '',
-        when: { mode: 'weight' },
+        when: { mode: 'weight', ingredient: 'Custom' },
       },
     ],
     [{ id: 'amount', label: 'Fluid ounces (fl oz)', value: '1' }],
   ],
-  helper: 'Swap starts with the UK volume and compares both measures.',
+  helper: 'Swap uses the UK result as the new input. Both standards are shown.',
   presets: picks([0.5, 1, 8, 12, 20, 120]),
-  calculate({ mode, amount, density, direction, places }) {
-    const n = exact(amount),
-      reverse = direction === 'reverse',
-      d = +places;
-    if (mode === 'weight') {
-      if (!density.trim() || !exact(density).n)
-        throw Error('Enter the ingredient density above zero in g/ml.');
-      const factor = exact(ounces.oz).over(density);
-      const value = reverse ? n.over(factor) : n.times(factor),
-        unit = reverse ? ' oz' : ' ml';
-      return {
-        main: value.show(d) + unit,
-        detail:
-          'Exact for this density · ' +
-          value.full() +
-          unit +
-          '\n' +
-          (reverse ? n : value).over(1000).show(d + 3) +
-          ' L',
-        swap: {
-          amount: value.show(18, false),
-          direction: reverse ? 'forward' : 'reverse',
-        },
-      };
-    }
-    const a = reverse ? n.over(uk) : n.times(uk),
-      b = reverse ? n.over(us) : n.times(us);
-    const unit = reverse ? ' fl oz' : ' ml';
-    return {
-      main: a.show(d) + ' UK' + unit,
-      detail:
-        b.show(d) +
-        ' US' +
-        unit +
-        '\n' +
-        (reverse
-          ? n.over(1000).full() + ' L'
-          : 'UK ' +
-            a.over(1000).show(d + 3) +
-            ' L · US ' +
-            b.over(1000).show(d + 3) +
-            ' L') +
-        '\nExact · UK ' +
-        a.full() +
-        unit +
-        ' · US ' +
-        b.full() +
-        unit,
-      key: reverse ? undefined : n.full(),
-      swap: {
-        amount: a.show(20, false),
-        direction: reverse ? 'forward' : 'reverse',
-      },
-    };
-  },
-  table: {
-    headers: ['fl oz', 'UK ml', 'US ml'],
-    rows: [1, 2, 4, 8, 12, 16, 20, 120].map((n) => [
-      String(n),
-      ml(n),
-      ml(n, us),
-    ]),
-  },
+  calculate: ounceReading,
+  table: ounceChart({ mode: 'fluid' }),
   guide: {
-    formula: 'ml = fl oz × ' + uk + ' (UK) or ' + us + ' (US)',
     sections: [
-      [
-        'Choosing the right ounce',
-        'A fluid ounce measures volume. For a weight in ounces, multiply by ' +
-          ounces.oz +
-          ' to get grams, then divide by the ingredient’s density in g/ml.',
-      ],
-      [
-        'Fluid ounces in millilitres',
-        'The same number of US fluid ounces fills a jug a little higher. 8 US fl oz = ' + ml(8, us) + ' ml.',
-        0,
-      ],
+      ['How to convert ounces to ml', 'To convert fluid ounces to millilitres, multiply the number of ounces by the appropriate conversion factor.'],
+      [chartTitle(false), '', 0],
     ],
     furtherReading: [
       {
-        heading: 'Worked examples',
-        topics: [
-          ['A large UK recipe', '120 UK fl oz = ' + ml(120) + ' ml.'],
-          [
-            'A UK pint of milk',
-            ml(20) + ' ml = ' + exact(ml(20)).over(uk).full() + ' UK fl oz.',
-          ],
+        heading: 'Fluid ounces vs weight ounces',
+        paragraphs: [
+          "If a recipe calls for 8 fl oz of milk, you can measure it with a jug. If it calls for 8 oz of flour, you'll need kitchen scales or an ingredient-specific conversion.",
+          'Fluid ounces measure volume, while weight ounces measure how heavy something is.',
+          'Millilitres = (Ounces × 28.349523125) ÷ Density in g/ml',
         ],
       },
       {
-        heading: 'From ml to fluid ounces',
-        paragraphs: [
-          'Divide by the number of millilitres in one fluid ounce. For example, a 100 ml mark is about ' +
-            exact(100).over(uk).show(2) +
-            ' UK fl oz.',
+        heading: 'Worked examples',
+        topics: [
+          ['A UK pint', '20 UK fluid ounces × 28.4130625 = 568.26125 ml.'],
+          ['From ml to fluid ounces', 'Divide the millilitres by the conversion factor. For example, 100 ml is about 3.52 UK fl oz.'],
         ],
       },
       {
         heading: 'Common mistakes',
         topics: [
-          [
-            'Weighing a liquid',
-            'If the recipe says fl oz, use a jug. If it specifies a weight, check the density before using a volume measure.',
-          ],
+          ['Packing dry ingredients', 'Pressing flour into a cup changes how much it holds. Use the preparation notes for your ingredient.'],
         ],
       },
     ],
@@ -159,6 +152,6 @@ export const fluidOz: ToolForm = {
         'Press Swap and enter millilitres. You’ll see both the UK and US readings. The UK fluid ounce is smaller, so you need more of them for the same volume.',
       ],
     ],
-    sources: [weightsAct, nist],
+    sources: [weightsAct, nist, ...guides.jug.sources],
   },
 };

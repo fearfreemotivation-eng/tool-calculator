@@ -1,0 +1,46 @@
+---
+import {fluidOz, ounceReading} from '../lib/fluidOz';
+import {initial} from '../lib/toolForm';
+import {spaced} from '../lib/display';
+const result=ounceReading(initial(fluidOz));
+---
+<div class="answer">
+  <div class="readings">
+    {['UK','US'].map((standard,i)=><div id={i?'us-reading':'uk-reading'}>
+      <div class="text-meta font-semibold" id={i?'us-label':'uk-label'}>{standard} fluid ounce</div>
+      <output aria-live="off" aria-labelledby={i?'us-label':'uk-label'} for="amount" id={i?'us-result':'result'}>{spaced(i?result.american:result.main)}</output>
+      <button class="action" id={i?'us-copy':'copy'} aria-label={'Copy '+standard+' result'}>
+        <span>Copy</span><span id={i?'us-status':'status'} role="status"></span>
+      </button>
+    </div>)}
+  </div>
+  <div id="detail" class="text-meta text-muted"></div>
+  <div id="units">
+    <button type="button" id="more-units" class="link text-meta" aria-expanded="false" aria-controls="breakdown">More units ↓</button>
+    <div id="breakdown" class="text-meta" hidden>{result.detail}</div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+.answer{container-type:inline-size;overflow-wrap:anywhere}
+.readings{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.75rem),1fr))}
+.readings>div:not([hidden]){display:flex;flex-direction:column;align-items:start}
+.readings:has([hidden]){grid-template-columns:1fr}
+.readings output,.readings #result{display:block;min-height:0;max-width:100%;font-size:clamp(1.5rem,10cqi,2.25rem);line-height:1.2;font-weight:700;color:var(--color-brand);letter-spacing:-.025em;margin:.25rem 0 .5rem}
+.readings output :global(small){font-size:inherit;color:inherit;font-weight:inherit}
+.readings button{margin-top:auto}
+#us-status:empty,#us-copy.copied span:first-child{display:none}
+#us-copy:not(.copied):enabled{background:var(--color-brand);color:var(--color-surface);border-color:var(--color-brand)}
+@media (hover: hover){
+  #us-copy:not(.copied):enabled:hover{background:var(--color-brand-hover);border-color:var(--color-brand-hover)}
+}
+#us-copy:not(.copied):enabled:active{background:var(--color-brand-press);border-color:var(--color-brand-press)}
+#us-copy:disabled{background:var(--color-canvas);color:var(--color-muted);border-color:var(--color-line);cursor:default}
+#us-copy.copied{color:var(--color-success);background:var(--color-success-soft);border-color:var(--color-success)}
+#us-copy.copied::before{content:'✓'}
+#more-units{min-height:2.75rem;min-width:2.75rem;padding-inline:0;background:transparent;border:0}
+#breakdown{white-space:pre-line}
+#detail:empty{min-height:0}
+#detail:not(:empty){margin-top:.5rem}
+</style>

@@ -15,15 +15,15 @@ export const newTools = {
   pints: {
     category: 'kitchen-cooking',
     slug: 'pints-to-litres',
-    title: 'Pints to Litres Converter - UK and US Liquid Pints',
+    title: 'Pints to Litres Converter – UK & US Pints',
     h1: 'Pints to Litres Converter',
     lead:
-      'Check where the recipe was published. A UK pint holds about 568 ml, compared with about 473 ml for a US liquid pint.',
+      "A pint isn't the same size everywhere. A UK pint holds about 568 ml, while a US liquid pint holds about 473 ml.",
     description:
-      'Convert pints to litres for a UK milk bottle or a US recipe. See litres and millilitres together, compare pint sizes and check the exact conversion factors.',
+      'Convert pints to litres instantly with our free calculator. Enter UK or US pints, including fractions like 1½, and get your result in litres and millilitres.',
     name: 'Pints to litres',
     keywords: 'pint litre milk ml UK US imperial liquid',
-    intro: 'Compare UK and US pints in litres and millilitres.',
+    intro: 'Enter the number of pints to get your answer in litres.',
   },
   birthday: {
     category: 'date-time',
@@ -68,15 +68,15 @@ export const newTools = {
   bytes: {
     category: 'digital-storage',
     slug: 'bytes-to-mb',
-    title: 'Bytes to MB Converter - Megabytes and Mebibytes',
+    title: 'Bytes to MB Converter – Instant Results & Chart',
     h1: 'Bytes to Megabytes Converter',
     lead:
-      'Enter the file size in bytes. The “size on disk” figure can include empty space at the end of the last block.',
+      'Every file on your phone or computer has a size measured in bytes. When a file contains millions of bytes, it’s easier to describe its size in megabytes.',
     description:
-      'Convert bytes to MB and MiB to compare a file with an upload limit. See how many bytes make a megabyte and why the two readings can differ.',
+      'Convert bytes to MB instantly with our free calculator. Get your answer in seconds, compare MB and MiB and check if your file fits the upload limit.',
     name: 'Bytes to MB',
-    keywords: 'byte megabytes mebibytes mib bits file size upload limit',
-    intro: 'Check a file size in megabytes and mebibytes.',
+    keywords: 'byte megabytes mebibytes mib bits file size upload limit kb gb',
+    intro: 'Enter the number of bytes or choose a file to see its size in MB.',
   },
   megabytes: {
     category: 'digital-storage',
@@ -94,15 +94,13 @@ export const newTools = {
   fluidOz: {
     category: 'kitchen-cooking',
     slug: 'ounces-to-ml',
-    title: 'Fluid Ounces to ml Converter - UK and US fl oz',
-    h1: 'Ounces (oz) to ML Converter',
-    lead:
-      'Look for “fl oz” on the container and check whether the markings are UK or US. A US fluid ounce holds slightly more than a UK fluid ounce.',
-    description:
-      'Use the fluid ounces to ml converter to compare UK and US measures. Check a 120 fl oz container in millilitres and see how volume differs from weight.',
+    title: 'Ounces to ml Converter – Instant Results & Chart',
+    h1: 'Ounces to ml Calculator',
+    lead: "A fluid ounce measures volume, but its size depends on whether you're using UK or US measurements. One UK fluid ounce is about 28.41 ml, while one US fluid ounce is about 29.57 ml.",
+    description: 'Convert ounces to ml instantly with our free calculator. Find out how much of each ingredient you need for your recipe, even without kitchen scales.',
     name: 'Ounces to ml',
     keywords: 'fluid ounce fl oz millilitres UK US density',
-    intro: 'Compare UK and US fluid ounces in millilitres.',
+    intro: 'Enter the number of ounces to see how many millilitres you need.',
   },
   pounds: {
     category: 'weight-mass',
