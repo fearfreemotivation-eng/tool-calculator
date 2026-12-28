@@ -139,7 +139,7 @@ export const newTools = {
       'Convert grams to cups instantly with our free calculator. Find out how many cups of each ingredient you need for your recipe, even without kitchen scales.',
     name: 'Grams to cups',
     keywords: 'g gram cup flour butter sugar ingredients recipe baking',
-    intro: 'Convert grams to US or metric cups for your chosen ingredient.',
+    intro: 'Choose an ingredient and enter the weight in grams to see how many cups you need.',
   },
   mlCups: {
     category: 'kitchen-cooking',
@@ -152,7 +152,7 @@ export const newTools = {
       'Convert ml to cups instantly with our free calculator. Get easy-to-use cup fractions so you can measure the right amount without a measuring jug.',
     name: 'ml to cups',
     keywords: 'millilitres milliliters cup metric US recipe volume',
-    intro: 'Check how much of a cup your liquid fills.',
+    intro: 'Enter the amount in ml to see how much of a cup you need.',
   },
   birthYear: {
     category: 'date-time',
