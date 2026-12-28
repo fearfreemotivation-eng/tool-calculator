@@ -1,0 +1,75 @@
+---
+import { formatFreezingDuration, freezing, readFreezing } from '../lib/freezing';
+import { initial } from '../lib/toolForm';
+import { fmt } from '../lib/convert';
+const init = initial(freezing);
+const result = freezing.calculate(init, 0);
+const s = readFreezing(init);
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/>Estimated freezing time
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="amount count start startUnit freezer k observed" aria-live="off">{result.main}</output>
+  <dl id="fz-breakdown" class="fz-breakdown text-meta">
+    <div><dt>Cooling water</dt><dd id="fz-cooling">{formatFreezingDuration(s.cooling)}</dd></div>
+    <div><dt>Turning into ice</dt><dd id="fz-freezing">{formatFreezingDuration(s.freezing)}</dd></div>
+    <div><dt>Total water</dt><dd id="fz-water">{fmt(s.ml * s.count, 3)} ml</dd></div>
+  </dl>
+  <div id="detail" class="text-meta text-muted mt-1">{result.detail}</div>
+  <div class="fz-disclosures">
+    <div class="fz-panel">
+      <button type="button" id="fz-calc-toggle" class="link text-meta" aria-expanded="false" aria-controls="fz-calc-body">Show calculation ↓</button>
+      <div id="fz-calc-body" class="text-meta" hidden></div>
+    </div>
+    <div class="fz-panel">
+      <button type="button" id="fz-ready-toggle" class="link text-meta" aria-expanded="false" aria-controls="fz-ready-body">When will my ice be ready?</button>
+      <div id="fz-ready-body" class="text-meta" hidden>
+        <label class="mt-1" for="fz-start-time">Start time
+          <input id="fz-start-time" type="time" value="15:30" aria-describedby="fz-ready-error"/>
+        </label>
+        <p id="fz-ready-error" role="alert" class="text-error mt-1" hidden></p>
+        <dl id="fz-ready-out" class="fz-ready-out mt-2">
+          <div><dt>Start time</dt><dd id="fz-r-start">3:30 pm</dd></div>
+          <div><dt>Estimated freezing time</dt><dd id="fz-r-dur">{result.main}</dd></div>
+          <div><dt>Estimated ready time</dt><dd id="fz-r-ready"></dd></div>
+        </dl>
+        <p class="text-muted mt-1">Estimate only — actual ready time depends on your tray, freezer load and door openings.</p>
+      </div>
+    </div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer { container-type: inline-size; }
+  #result { font-size: clamp(1.75rem, 11cqi, 3rem); line-height: 1.15; min-height: 0; padding-block: 0.25rem; }
+  .fz-breakdown, .fz-ready-out {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .fz-breakdown div, .fz-ready-out div { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .fz-breakdown dt, .fz-ready-out dt { color: var(--color-muted); }
+  .fz-breakdown dd, .fz-ready-out dd { font-weight: 700; text-align: end; }
+  .fz-disclosures { margin-block-start: 0.25rem; }
+  .fz-panel { border-top: 1px solid var(--color-line); margin-block-start: 0.25rem; }
+  #fz-calc-toggle, #fz-ready-toggle {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    text-align: left;
+  }
+  #fz-calc-body, #fz-ready-body { padding-block-end: 0.5rem; font-variant-numeric: lining-nums tabular-nums; }
+  #fz-start-time { height: 2.75rem; min-height: 2.75rem; max-width: 10rem; font-size: var(--text-meta); }
+  #fz-ready-error::before { content: '⚠ '; }
+</style>

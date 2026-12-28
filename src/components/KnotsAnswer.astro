@@ -1,0 +1,96 @@
+---
+import { knots, knotsCalculation, travelDistance } from '../lib/knots';
+import { initial } from '../lib/toolForm';
+import { spaced, quantities } from '../lib/display';
+const init = { direction: 'forward', ...initial(knots) };
+const result = knots.calculate(init, 0);
+const calc = knotsCalculation(init);
+const dist = travelDistance(init, 60);
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/>Result
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="amount places" aria-live="off">{quantities(result.main).map(({ digits, unit }, i) => <>{i ? ' ' : ''}<span>{digits}<small>{'\u00a0' + unit}</small></span></>)}</output>
+  <div id="detail" class="text-meta text-muted">{spaced(result.detail)}</div>
+  <div class="kn-disclosures">
+    <div class="kn-panel">
+      <button type="button" id="speedo-toggle" class="link text-meta" aria-expanded="false" aria-controls="speedo-body">Show speedometer</button>
+      <div id="speedo-body" class="text-meta" hidden>
+        <div id="speedo-wrap" class="mt-2"></div>
+        <p id="speedo-caption" class="text-muted text-center mt-1"></p>
+      </div>
+    </div>
+    <div class="kn-panel">
+      <button type="button" id="dist-toggle" class="link text-meta" aria-expanded="false" aria-controls="dist-body">How far would you travel?</button>
+      <div id="dist-body" class="text-meta" hidden>
+        <label class="mt-1" for="dist-preset">Duration
+          <select id="dist-preset">
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60" selected>1 hour</option>
+            <option value="120">2 hours</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <div id="dist-custom" class="kn-dur-grid mt-2" hidden>
+          <label for="dist-hours">Hours<input id="dist-hours" inputmode="decimal" value="1" autocomplete="off" aria-describedby="dist-error"/></label>
+          <label for="dist-mins">Minutes<input id="dist-mins" inputmode="decimal" value="0" autocomplete="off" aria-describedby="dist-error"/></label>
+        </div>
+        <p id="dist-error" role="alert" class="text-error mt-2" hidden></p>
+        <dl id="dist-output" class="kn-dist-out mt-2">
+          <div><dt>Miles</dt><dd id="dist-miles">{dist.milesText}</dd></div>
+          <div><dt>Nautical miles</dt><dd id="dist-nm">{dist.nmText}</dd></div>
+          <div><dt>Kilometres</dt><dd id="dist-km">{dist.kmText}</dd></div>
+        </dl>
+        <p class="text-muted mt-2">Assumes a constant travel speed. This estimate is not navigation guidance or a prediction of vessel travel based on wind speed.</p>
+      </div>
+    </div>
+    <div class="kn-panel">
+      <button type="button" id="calc-toggle" class="link text-meta" aria-expanded="false" aria-controls="calc-body">Show calculation</button>
+      <div id="calc-body" class="text-meta" hidden>
+        <p class="font-semibold" id="calc-heading">{calc.heading}</p>
+        <p class="text-muted mt-1" id="calc-note">{calc.note}</p>
+        <p class="mt-1" id="calc-inst">{calc.instruction}</p>
+        <p class="font-semibold mt-1" id="calc-eq">{calc.equation}</p>
+        <p class="font-bold mt-2" id="calc-res">{calc.result}</p>
+      </div>
+    </div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer { container-type: inline-size; }
+  #result { font-size: clamp(1.85rem, 12cqi, 3.5rem); }
+  #result :global(small) { white-space: nowrap; }
+  .kn-disclosures { margin-block-start: 0.25rem; }
+  .kn-panel { border-top: 1px solid var(--color-line); margin-block-start: 0.25rem; }
+  #speedo-toggle, #dist-toggle, #calc-toggle {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    text-align: left;
+  }
+  #speedo-body, #dist-body, #calc-body { padding-block-end: 0.5rem; font-variant-numeric: lining-nums tabular-nums; }
+  #dist-preset, #dist-hours, #dist-mins { height: 2.75rem; min-height: 2.75rem; font-size: var(--text-meta); }
+  .kn-dur-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .kn-dist-out {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+  }
+  .kn-dist-out div { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .kn-dist-out dt { color: var(--color-muted); }
+  .kn-dist-out dd { font-weight: 700; }
+  #speedo-wrap :global(svg) { width: 100%; max-width: 340px; height: auto; display: block; margin-inline: auto; }
+  #dist-error::before { content: '⚠ '; }
+</style>

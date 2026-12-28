@@ -33,14 +33,30 @@ const rows = {
     '21|2005|2004',
   ],
   patio: [
+    '1|25|16.67|12.5',
     '1.2|30|20|15',
+    '2|50|33.33|25',
     '2.4|60|40|30',
     '3|75|50|37.5',
     '3.6|90|60|45',
+    '4|100|66.67|50',
     '4.8|120|80|60',
+    '5|125|83.33|62.5',
     '6|150|100|75',
+    '7|175|116.67|87.5',
+    '8|200|133.33|100',
+    '9|225|150|112.5',
+    '10|250|166.67|125',
   ],
-  freezing: ['20|36|72', '50|90|181', '100|181|361', '200|361|723'],
+  freezing: [
+    '10 ml|36 min',
+    '15 ml|54 min',
+    '20 ml|1 hr 12 min',
+    '30 ml|1 hr 48 min',
+    '50 ml|3 hr 1 min',
+    '100 ml|6 hr 1 min',
+    '200 ml|12 hr 3 min',
+  ],
 };
 type Id = keyof typeof rows;
 function run(id: Id, v: Values = {}, time = now) {
@@ -131,7 +147,7 @@ it('rolls the London table forward and handles leap birthdays on 1 March', () =>
 it('pitch ratios, edge levels, signed grade, units and invalid runs', () => {
   const base = initial(forms.patio);
   expect(run('patio').main).toBe('50 mm');
-  expect(run('patio').detail).toContain('1.667%');
+  expect(run('patio').copy).toBe('50 mm (1 in 60)');
   expect(
     slope({ ...base, run: '4.8', amount: '80', high: '1200' }),
   ).toMatchObject({ drop: 60, low: 1140 });
@@ -143,26 +159,26 @@ it('pitch ratios, edge levels, signed grade, units and invalid runs', () => {
   expect(run('patio', { mode: 'rate', amount: '-20' }).main).toBe('-60 mm');
   expect(run('patio', { mode: 'percent', amount: '2' }).main).toBe('60 mm');
   expect(run('patio', { units: 'imperial', run: '10' }).main).toBe('2 in');
-  expect(run('patio', run('patio').swap).main).toBe('1.667%');
+  expect(run('patio', run('patio').swap).main).toBe('1.67%');
   for (const runLength of ['0', '-2', ''])
     expect(() => run('patio', { run: runLength })).toThrow();
   expect(() => run('patio', { amount: '0' })).toThrow();
 });
 it('models each cavity and calibrates with time to solid', () => {
-  expect(run('freezing').main).toBe('72 min');
-  expect(run('freezing', { amount: '100' }).main).toBe('361 min');
-  expect(run('freezing', { amount: '100', start: '5' }).main).toBe('326 min');
+  expect(run('freezing').main).toBe('1 hr 12 min');
+  expect(run('freezing', { amount: '100' }).main).toBe('6 hr 1 min');
+  expect(run('freezing', { amount: '100', start: '5' }).main).toBe('5 hr 26 min');
   expect(run('freezing', { count: '10' })).toMatchObject({
-    main: '72 min',
-    detail: expect.stringContaining('200 ml'),
+    main: '1 hr 12 min',
+    detail: expect.stringContaining('assumed heat transfer rate'),
   });
-  expect(run('freezing', { start: '68', startUnit: 'F' }).main).toBe('72 min');
+  expect(run('freezing', { start: '68', startUnit: 'F' }).main).toBe('1 hr 12 min');
   expect(freeze(20, 0, -18, 0.1).cooling).toBe(0);
   const k = calibrate(20, 20, -18, 75);
   expect(freeze(20, 20, -18, k).total).toBeCloseTo(4500);
   expect(
     run('freezing', { mode: 'timing', observed: '75' }).detail,
-  ).not.toContain('Illustrative');
+  ).toContain('Calibrated heat transfer rate');
   for (const v of [
     { count: '0' },
     { count: '1.2' },

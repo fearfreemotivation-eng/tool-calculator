@@ -1,0 +1,73 @@
+---
+import { linear } from '../lib/linear';
+import { initial } from '../lib/toolForm';
+import { spaced, quantities } from '../lib/display';
+const init = initial(linear);
+const result = linear.calculate(init, 0);
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/>Result
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="amount inches quantity" aria-live="off">{quantities(result.main).map(({ digits, unit }, i) => <>{i ? ' ' : ''}<span>{digits}<small>{'\u00a0' + unit}</small></span></>)}</output>
+  <div id="detail" class="text-meta text-muted">{spaced(result.detail)}</div>
+  <div class="ln-disclosures">
+    <div class="ln-panel">
+      <button type="button" id="calc-toggle" class="link text-meta" aria-expanded="false" aria-controls="calc-body">Show calculation</button>
+      <div id="calc-body" class="text-meta" hidden></div>
+    </div>
+    <div class="ln-panel">
+      <button type="button" id="plan-toggle" class="link text-meta" aria-expanded="false" aria-controls="plan-body">Show cutting plan</button>
+      <div id="plan-body" class="text-meta" hidden>
+        <label class="mt-1" for="kerf">Saw-cut allowance (mm)
+          <input id="kerf" inputmode="decimal" value="0" autocomplete="off" aria-describedby="error"/>
+        </label>
+        <p class="text-muted mt-1">Treated separately from extra material (%). Only subtracted where a cut is required.</p>
+        <div id="plan-diagrams" class="mt-2"></div>
+      </div>
+    </div>
+    <div class="ln-panel" id="room-panel" hidden>
+      <button type="button" id="room-toggle" class="link text-meta" aria-expanded="false" aria-controls="room-body">Show room diagram</button>
+      <div id="room-body" class="text-meta" hidden>
+        <div id="room-svg-wrap" class="mt-2"></div>
+        <p class="text-muted mt-1">Schematic diagram — doorway positions are illustrative. Enter individual wall segments in Individual lengths mode for an exact cutting plan.</p>
+      </div>
+    </div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer { container-type: inline-size; }
+  #result { font-size: clamp(1.85rem, 12cqi, 3.5rem); }
+  #result :global(small) { white-space: nowrap; }
+  #detail { white-space: pre-line; margin-block-start: 0.125rem; }
+  .ln-disclosures { margin-block-start: 0.25rem; }
+  .ln-panel { border-top: 1px solid var(--color-line); margin-block-start: 0.25rem; }
+  #calc-toggle, #plan-toggle, #room-toggle {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    text-align: left;
+  }
+  #calc-body, #plan-body, #room-body { padding-block-end: 0.5rem; font-variant-numeric: lining-nums tabular-nums; }
+  #kerf { height: 2.75rem; min-height: 2.75rem; font-size: var(--text-meta); max-width: 8rem; }
+  #plan-diagrams :global(.board-card) {
+    padding: 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-action);
+    background: var(--color-surface);
+    margin-top: 0.5rem;
+  }
+  #plan-diagrams :global(svg), #room-svg-wrap :global(svg) {
+    width: 100%;
+    height: auto;
+    display: block;
+    stroke: none;
+  }
+</style>

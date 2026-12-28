@@ -13,6 +13,7 @@ import AreaGuide from '../../components/AreaGuide.astro';
 import HeightGuide from '../../components/HeightGuide.astro';
 import HeightExample from '../../components/HeightExample.astro';
 import {heightRanges} from '../../lib/height';
+import {firstYear as heFirstYear, lastYear as heLastYear} from '../../lib/hebrewDates';
 import {measureGuides} from '../../lib/measureGuides';
 import {measureTools,type MeasureId} from '../../measureTools';
 import {reference,read,initialEntry,rowKey} from '../../lib/readings';
@@ -36,7 +37,7 @@ const {title,description,category,h1,name}=tool;
 const massChart=id==='weight'||id==='pounds'||id==='kilos';
 const dateTool=['birthday','birthDate','until','birthYear'].includes(id);
 const cupChart=id==='mlCups'||id==='gramCups';
-const related: ToolId[] = id==='tbToGb'?['terabytes','bytes','megabytes']:id==='terabytes'?['tbToGb','bytes','megabytes']:id==='bytes'?['megabytes','terabytes','tbToGb']:id==='megabytes'?['bytes','terabytes','tbToGb']:id==='pints'?['fluidOz','jug','mlCups','liquid']:id==='fluidOz'?['pints','jug','ounce','mlCups']:id==='gramCups'?['jug','mlCups','fluidOz','ounce']:id==='mlCups'?['gramCups','pints','fluidOz','jug']:dateTool?[]: id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
+const related: ToolId[] = id==='hebrew'?['birthDate','until','birthYear','birthday']:id==='freezing'?['heat','jug','pints','fluidOz']:id==='patio'?['linear','area','angle']:id==='power'||id==='linear'||id==='knots'||id==='mpg'?[]:id==='tbToGb'?['terabytes','bytes','megabytes']:id==='terabytes'?['tbToGb','bytes','megabytes']:id==='bytes'?['megabytes','terabytes','tbToGb']:id==='megabytes'?['bytes','terabytes','tbToGb']:id==='pints'?['fluidOz','jug','mlCups','liquid']:id==='fluidOz'?['pints','jug','ounce','mlCups']:id==='gramCups'?['jug','mlCups','fluidOz','ounce']:id==='mlCups'?['gramCups','pints','fluidOz','jug']:dateTool?[]: id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
   id==='pounds'?['weight','stone','kilos','ounce']:
   id==='ounce'?['jug','gramCups','fluidOz','pounds']:
   id==='stone'?['weight','kilos','pounds']:id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
@@ -65,11 +66,11 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
-    {id!=='birthDate' && <a class="link text-meta mt-2" id={id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb'||id==='pints'||id==='fluidOz'||cupChart||dateTool||massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb'||id==='pints'||id==='fluidOz'||cupChart||massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'||dateTool?sections[1][0]:'View reference table'} ↓</a>}
+    {id!=='birthDate' && <a class="link text-meta mt-2" id={id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='hebrew'||id==='freezing'||id==='exam'||id==='patio'||id==='pints'||id==='fluidOz'||cupChart||dateTool||massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{id==='hebrew'?'View Hebrew calendar for 5787':id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='freezing'||id==='exam'||id==='patio'||id==='pints'||id==='fluidOz'||cupChart||massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'||dateTool?sections[1][0]:'View reference table'} ↓</a>}
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section id={index===0?chartId:undefined} tabindex={(cupChart||massChart)&&index===0?-1:undefined}>
-        <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:id==='heat' && position===0?'guide':undefined}>{heading}</h2>
+        <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:id==='power'&&position===0?'how-to-convert-amps-to-watts':id==='knots'&&position===0?'how-to-convert-knots':id==='exam'&&position===0?'how-to-calc-extra':id==='heat' && position===0?'guide':undefined}>{heading}</h2>
         {position===0 && id==='mlCups' && <p class="mb-2">To convert millilitres to cups, divide the amount in ml by the number of millilitres your measuring cup holds.</p>}
         {position===0 && id==='gramCups' && <>
           <p>How many cups you need depends on the ingredient. For example, the same weight of flour and sugar will fill different amounts of a measuring cup.</p>
@@ -122,6 +123,57 @@ const schema={'@context':'https://schema.org','@graph':[
           <p>Imagine you're buying a 2 TB external hard drive and want to know its capacity in gigabytes.</p>
           <p class="my-2 font-semibold">2 × 1,000 = 2,000 GB</p>
           <p><strong>The drive has an advertised storage capacity of 2,000 GB.</strong></p>
+        </>:id==='power'?<>
+          <p class="mt-2">To convert amps to watts, you also need to know the voltage. For AC appliances, you'll usually need the power factor as well.</p>
+          <h3 class="mt-4 mb-1">DC power</h3>
+          <p class="font-semibold">Watts = Volts × Amps</p>
+          <h3 class="mt-4 mb-1">Single-phase AC power</h3>
+          <p class="font-semibold">Watts = Volts × Amps × Power factor</p>
+          <h3 class="mt-4 mb-1">Balanced three-phase AC power</h3>
+          <p class="font-semibold">Watts = √3 × Line-to-line voltage × Line current × Power factor</p>
+          <h3 class="mt-4 mb-1">Important safety note</h3>
+          <p class="text-muted">These formulas calculate electrical power only. Do not use this calculator to select cables, fuses, breakers or circuit ratings.</p>
+        </>:id==='linear'?<>
+          <p class="mt-2">Imagine you're buying two wooden boards. One is 6 inches wide and the other is 12 inches wide. Both are 8 feet long.</p>
+          <p>Even though one board is twice as wide, each measures <strong>8 linear feet</strong>.</p>
+          <p>That's why materials such as skirting boards, fencing and decorative trim are often sold by length.</p>
+        </>:id==='knots'?<>
+          <p class="mt-2">A knot measures one nautical mile per hour. A nautical mile is longer than the mile used for road distances.</p>
+          <h3 class="mt-4 mb-1">Formula</h3>
+          <p class="font-semibold">{formula}</p>
+          <p class="mt-2">For example, if a boat is travelling at 20 knots:</p>
+          <p class="my-2 font-semibold">20 × 1.15078 = 23.0156</p>
+          <p><strong>20 knots is approximately 23.02 mph.</strong></p>
+        </>:id==='mpg'?<>
+          <p class="mt-2">The difference comes from the size of the gallon used in each country.</p>
+          <p hidden class="scroll-hint text-meta text-muted mt-2">Scroll sideways to see all columns ↔</p>
+          <div class="reference-frame my-4">
+            <table aria-label="MPG to km/L formula factors" data-columns="2">
+              <thead><tr><th scope="col">Standard</th><th scope="col">Approximate formula</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">UK MPG</th><td>MPG × approximately 0.354006</td></tr>
+                <tr><th scope="row">US MPG</th><td>MPG × approximately 0.425144</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Suppose your car's dashboard shows 40 UK MPG.</p>
+          <p class="my-2 font-semibold">40 × 0.354006 ≈ 14.16 km/L</p>
+          <p><strong>This means your car can travel just over 14 kilometres on one litre of fuel at that average efficiency.</strong></p>
+        </>:id==='hebrew'?<>
+          <p>For example, imagine you’re checking the date of an event on <strong>Friday, 11 September 2026</strong>.</p>
+          <ul class="list-disc pl-5 my-2">
+            <li><strong>Before sunset</strong>, the Hebrew date is <strong>29 Elul 5786</strong>.</li>
+            <li><strong>After sunset</strong>, it becomes <strong>1 Tishri 5787</strong>.</li>
+          </ul>
+          <p>The calendar date on your phone still says Friday, but the Hebrew new year has already begun.</p>
+        </>:id==='freezing'?<>
+          <p>The starting temperature of the water, the size of your ice cubes and the temperature inside your freezer all affect how long it takes.</p>
+          <p class="text-muted">General household guidance (3–4 hours) differs from this calculator’s illustrative heat-transfer model (about 1 hr 12 min at K = 0.10 W/K), which estimates cooling and freezing for plain water under steady conditions.</p>
+        </>:id==='exam'?<>
+          <p>For example, if you have <strong>25% extra time</strong>, you get an additional <strong>15 minutes</strong> for every hour of your exam.</p>
+        </>:id==='patio'?<>
+          <p>For a 3-metre patio, that works out to a total drop of <strong>50 mm</strong> or <strong>37.5 mm</strong> respectively.</p>
+          <p>The right slope depends on your paving material, surface finish and drainage layout. Check your paving manufacturer’s installation instructions before setting the levels.</p>
         </>:<p class="mb-2 font-semibold">{formula}</p>)}
         {cupChart && position===0 && <h3>Example</h3>}
         {id==='stone' && position===0 && <h3 class="mt-4 mb-1">How to work it out in your head</h3>}
@@ -138,7 +190,7 @@ const schema={'@context':'https://schema.org','@graph':[
           <p><strong>20 + 273.15 = 293.15 K</strong></p>
           <p><strong>Your room temperature of 68°F is equal to 293.15 K.</strong></p>
           <p>The shorter formula in the FAQ gives the same result as these three steps.</p>
-        </> : body && !(position===0 && id==='bytes') && <p id={id==='stone' && index===0?'chart-help':undefined}>{body}</p>}
+        </> : body && !(position===0 && id==='bytes') && <p id={id==='power' && index===0?'power-chart-caption':id==='patio' && index===0?'pt-chart-caption':id==='stone' && index===0?'chart-help':undefined}>{body}</p>}
         {id==='angle' && position===0 && <>
           <p>Now measure that same distance along the curved edge of the circle. The angle formed at the centre is <strong>one radian</strong>, which is about <strong>57.3°</strong>.</p>
           <p class="mt-2">Degrees and radians are simply two different ways of measuring the same angle.</p>
@@ -219,6 +271,13 @@ const schema={'@context':'https://schema.org','@graph':[
             {weightRanges('kg').map(({first,last,label})=><option value={first} selected={tools.weight.initial>=first&&tools.weight.initial<=last}>{label}</option>)}
           </select>
         </label>}
+        {id==='hebrew'&&index===0&&<div class="he-table-nav mt-3 flex flex-wrap items-end gap-2">
+          <button type="button" class="action" id="he-prev-year" aria-label="Previous Hebrew year">← Previous</button>
+          <label for="he-table-year">Hebrew year
+            <select id="he-table-year">{Array.from({length:heLastYear-heFirstYear+1},(_,i)=>{const y=String(heFirstYear+i);return <option value={y} selected={y==='5787'}>{y}</option>;})}</select>
+          </label>
+          <button type="button" class="action" id="he-next-year" aria-label="Next Hebrew year">Next →</button>
+        </div>}
         {id==='birthYear' && index===0 && <label class="block mt-3">Age range<select id="year-range" class="block max-w-full w-48">{Array.from({length:10},(_,i)=><option selected={i===1} value={i*10}>{i*10}–{i===9?100:i*10+9}</option>)}</select></label>}
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
@@ -403,6 +462,250 @@ const schema={'@context':'https://schema.org','@graph':[
           <p>Check whether your storage value is labelled TB or TiB before converting it.</p>
         </section>
       </>}
+      {id==='power' && <>
+        <section>
+          <h2 id="watts-in-one-amp">How many watts are in 1 amp?</h2>
+          <p><strong>At 230 volts, 1 amp equals 230 watts for single-phase AC when the power factor is 1.</strong></p>
+          <p>The answer changes depending on the voltage and power factor.</p>
+          <p hidden class="scroll-hint text-meta text-muted">Scroll sideways to see all columns ↔</p>
+          <div class="reference-frame my-4">
+            <table aria-labelledby="watts-in-one-amp" data-columns="3">
+              <thead><tr><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Watts at PF 1 or DC</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">5 V</th><td>1 A</td><td>5 W</td></tr>
+                <tr><th scope="row">12 V</th><td>1 A</td><td>12 W</td></tr>
+                <tr><th scope="row">24 V</th><td>1 A</td><td>24 W</td></tr>
+                <tr><th scope="row">110 V</th><td>1 A</td><td>110 W</td></tr>
+                <tr><th scope="row">230 V</th><td>1 A</td><td>230 W</td></tr>
+                <tr><th scope="row">240 V</th><td>1 A</td><td>240 W</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>How many watts is 13 amps at 230 volts?</h2>
+          <p>Suppose an appliance draws 13 amps from a 230-volt single-phase supply and has a power factor of 1.</p>
+          <p class="my-2 font-semibold">230 × 13 = <strong>2,990 watts</strong></p>
+          <p>That's approximately <strong>3 kW</strong>.</p>
+          <p>If the same appliance draws 13 amps at a power factor of 0.8, the real power is lower.</p>
+          <p class="my-2 font-semibold">230 × 13 × 0.8 = <strong>2,392 watts</strong></p>
+        </section>
+      </>}
+      {id==='linear' && <>
+        <section>
+          <h2 id="how-to-measure">How to figure out linear feet</h2>
+          <p>To calculate linear feet, measure the length of each section in feet and add the measurements together. If your measurements are in inches, divide the total by 12.</p>
+          <p class="my-2 font-semibold">Linear feet = Length × Quantity</p>
+          <p>For sections of different lengths, add their individual lengths.</p>
+          <h3 class="mt-4 mb-1">Step 1 — Measure each section</h3>
+          <p>Suppose you're installing skirting boards along three walls of a room.</p>
+          <p hidden class="scroll-hint text-meta text-muted">Scroll sideways to see all columns ↔</p>
+          <div class="reference-frame my-4">
+            <table aria-label="Example wall lengths" data-columns="2">
+              <thead><tr><th scope="col">Wall</th><th scope="col">Length</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Wall 1</th><td>12 ft</td></tr>
+                <tr><th scope="row">Wall 2</th><td>10 ft</td></tr>
+                <tr><th scope="row">Wall 3</th><td>8 ft</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="mt-4 mb-1">Step 2 — Add the lengths together</h3>
+          <p class="font-semibold">12 + 10 + 8 = <strong>30 linear feet</strong></p>
+          <h3 class="mt-4 mb-1">Step 3 — Subtract any openings</h3>
+          <p>If your measurements include a 3-foot doorway where no skirting is needed, subtract its width.</p>
+          <p class="font-semibold">30 − 3 = <strong>27 linear feet</strong></p>
+          <h3 class="mt-4 mb-1">Step 4 — Allow for cutting waste</h3>
+          <p>If you want to allow an extra 10% for cuts and mistakes:</p>
+          <p class="font-semibold">27 × 1.10 = <strong>29.7 linear feet</strong></p>
+          <p>You'll need approximately <strong>30 linear feet</strong> of material. The number of boards to buy depends on their available lengths and how you plan your cuts.</p>
+        </section>
+        <section>
+          <h2 id="feet-to-lf">How to convert feet to linear feet</h2>
+          <p><strong>One foot equals one linear foot.</strong> The numerical value stays the same because both measure length.</p>
+          <p hidden class="scroll-hint text-meta text-muted">Scroll sideways to see all columns ↔</p>
+          <div class="reference-frame my-4">
+            <table aria-labelledby="feet-to-lf" data-columns="2">
+              <thead><tr><th scope="col">Feet</th><th scope="col">Linear feet</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">1 ft</th><td>1 LF</td></tr>
+                <tr><th scope="row">5 ft</th><td>5 LF</td></tr>
+                <tr><th scope="row">10 ft</th><td>10 LF</td></tr>
+                <tr><th scope="row">25 ft</th><td>25 LF</td></tr>
+                <tr><th scope="row">50 ft</th><td>50 LF</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>How to calculate linear feet with inches</h2>
+          <p>Imagine you have three pieces of timber, each measuring 5 feet 6 inches.</p>
+          <p>First, convert the extra inches into feet.</p>
+          <p class="font-semibold">6 ÷ 12 = 0.5 ft</p>
+          <p>Add this to the original length.</p>
+          <p class="font-semibold">5 + 0.5 = 5.5 ft</p>
+          <p>Multiply by the number of pieces.</p>
+          <p class="font-semibold">5.5 × 3 = <strong>16.5 linear feet</strong></p>
+        </section>
+        <section>
+          <h2 id="lf-vs-sqft">Linear feet vs square feet</h2>
+          <p hidden class="scroll-hint text-meta text-muted">Scroll sideways to see all columns ↔</p>
+          <div class="reference-frame my-4">
+            <table aria-labelledby="lf-vs-sqft" data-columns="2">
+              <thead><tr><th scope="col">Measure</th><th scope="col">Meaning &amp; formula</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Linear feet</th><td>Measures length — Total length</td></tr>
+                <tr><th scope="row">Square feet</th><td>Measures area — Length × Width</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A board measuring 10 feet long and 2 feet wide has <strong>10 linear feet of length</strong> and <strong>20 square feet of surface area</strong>.</p>
+          <figure class="my-4 lf-diagram">
+            <svg viewBox="0 0 360 120" role="img" aria-label="A 10 ft by 2 ft board: the top edge shows 10 linear feet of length, and the shaded surface shows 20 square feet of area.">
+              <rect x="30" y="34" width="280" height="52" rx="4" fill="var(--color-answer)" stroke="var(--color-control)" stroke-width="1.5"/>
+              <line x1="30" y1="34" x2="310" y2="34" stroke="var(--color-brand)" stroke-width="4"/>
+              <text x="170" y="22" text-anchor="middle" fill="var(--color-brand)" font-size="13" font-weight="700" stroke="none">10 linear feet (length along one edge)</text>
+              <text x="320" y="64" text-anchor="start" fill="var(--color-ink)" font-size="12" font-weight="600" stroke="none">2 ft</text>
+              <text x="170" y="65" text-anchor="middle" fill="var(--color-ink)" font-size="13" font-weight="700" stroke="none">20 sq ft (surface area: 10 × 2)</text>
+            </svg>
+          </figure>
+        </section>
+      </>}
+      {id==='knots' && <>
+        <section>
+          <h2 id="fifty-knots">How fast is 50 knots in mph?</h2>
+          <p><strong>50 knots is approximately 57.54 miles per hour, or 92.6 kilometres per hour.</strong></p>
+          <p hidden class="scroll-hint text-meta text-muted">Scroll sideways to see all columns ↔</p>
+          <div class="reference-frame my-4">
+            <table aria-labelledby="fifty-knots" data-columns="2">
+              <thead><tr><th scope="col">Unit</th><th scope="col">50 knots equivalent</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Knots</th><td>50 kn</td></tr>
+                <tr><th scope="row">Miles per hour</th><td>57.54 mph</td></tr>
+                <tr><th scope="row">Kilometres per hour</th><td>92.6 km/h</td></tr>
+                <tr><th scope="row">Metres per second</th><td>25.72 m/s</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>At a constant speed of 50 knots, a boat would travel approximately <strong>28.77 miles</strong> in 30 minutes.</p>
+        </section>
+        <section>
+          <h2>Why do ships and planes use knots?</h2>
+          <p>When you drive a car, you measure distance in miles or kilometres. Ships and aircraft use nautical miles because they're closely linked to the coordinates used on navigation charts.</p>
+          <p>One knot means travelling one nautical mile in one hour. The word knot already expresses speed, so saying “knots per hour” describes how quickly a speed changes.</p>
+          <p>For example, a boat travelling at 20 knots covers 20 nautical miles in an hour. That's about 23 road miles. This also explains why the same speed has a higher numerical value in mph than in knots.</p>
+          <p>Weather forecasts use <strong>kn</strong> or <strong>kts</strong> — both mean knots.</p>
+        </section>
+      </>}
+      {id==='mpg' && <>
+        <section>
+          <h2 id="forty-mpg">What does 40 MPG mean in km/L?</h2>
+          <p><strong>40 UK MPG is approximately 14.16 km/L, while 40 US MPG is approximately 17.01 km/L.</strong></p>
+          <p hidden class="scroll-hint text-meta text-muted">Scroll sideways to see all columns ↔</p>
+          <div class="reference-frame my-4">
+            <table aria-labelledby="forty-mpg" data-columns="3">
+              <thead><tr><th scope="col">MPG</th><th scope="col">UK km/L</th><th scope="col">US km/L</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">30</th><td>10.62</td><td>12.75</td></tr>
+                <tr><th scope="row">40</th><td>14.16</td><td>17.01</td></tr>
+                <tr><th scope="row">50</th><td>17.70</td><td>21.26</td></tr>
+                <tr><th scope="row">60</th><td>21.24</td><td>25.51</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Why are UK and US MPG different?</h2>
+          <p>Imagine two identical cars travelling the same distance using exactly the same amount of fuel. One dashboard displays UK MPG and the other displays US MPG.</p>
+          <p>The UK reading will be higher because a UK gallon contains more fuel.</p>
+          <p><strong>UK gallon</strong> = Approximately 4.55 litres</p>
+          <p><strong>US gallon</strong> = Approximately 3.79 litres</p>
+          <p>The cars are equally efficient. The difference is simply how the fuel is measured.</p>
+        </section>
+        <section>
+          <h2>Is a higher km/L better?</h2>
+          <p><strong>Yes.</strong> A higher km/L figure means your car travels further using the same amount of fuel.</p>
+          <p>For example, with 10 litres of fuel:</p>
+          <ul class="list-disc pl-5 my-2">
+            <li>A car averaging 12 km/L can travel <strong>120 km</strong>.</li>
+            <li>A car averaging 18 km/L can travel <strong>180 km</strong>.</li>
+          </ul>
+          <p>The second car travels <strong>60 km further</strong> using the same amount of fuel.</p>
+        </section>
+      </>}
+      {id==='hebrew' && <section>
+        <h2>How does the Hebrew year converter work?</h2>
+        <p>A Hebrew year usually overlaps two Gregorian years because the Jewish New Year falls in September or October.</p>
+        <p>For example, <strong>Hebrew year 5787</strong> begins at sunset on <strong>11 September 2026</strong> and ends at sunset on <strong>1 October 2027</strong>. It is a leap year with <strong>13 months</strong> (including Adar I and Adar II) and <strong>385 days</strong>.</p>
+        <p>That’s why you need the month and day as well as the year to convert a date accurately.</p>
+      </section>}
+      {id==='freezing' && <>
+        <section>
+          <details class="border-t pt-2">
+            <summary class="cursor-pointer py-2 text-meta">Technical conductance (K) comparison</summary>
+            <p class="text-meta text-muted mb-2">Model comparison at 20 °C starting temperature and −18 °C freezer (minutes, illustrative only):</p>
+            <div class="reference-frame">
+              <table aria-label="Conductance K comparison" data-columns="3">
+                <thead><tr><th scope="col">Volume (ml)</th><th scope="col">K = 0.20 W/K</th><th scope="col">K = 0.10 W/K</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">20</th><td>36 min</td><td>1 hr 12 min</td></tr>
+                  <tr><th scope="row">50</th><td>1 hr 30 min</td><td>3 hr 1 min</td></tr>
+                  <tr><th scope="row">100</th><td>3 hr 1 min</td><td>6 hr 1 min</td></tr>
+                  <tr><th scope="row">200</th><td>6 hr 1 min</td><td>12 hr 3 min</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section>
+          <h2>What happens when water freezes?</h2>
+          <p>Water turns into ice in two stages.</p>
+          <h3 class="mt-4 mb-1">1. The water cools down</h3>
+          <p>Your freezer removes heat from the water until it reaches its normal freezing point of <strong>0 °C (32 °F)</strong>.</p>
+          <h3 class="mt-4 mb-1">2. The water turns into ice</h3>
+          <p>Even at 0 °C, the water still needs to lose more heat before it becomes solid. That’s why an ice cube can look frozen on the outside while still containing liquid water in the middle.</p>
+        </section>
+        <section>
+          <h2>How to freeze water faster</h2>
+          <ul class="list-disc pl-5 my-2 space-y-1">
+            <li>Use smaller ice cube trays.</li>
+            <li>Start with chilled water.</li>
+            <li>Leave space around the tray for cold air to circulate.</li>
+            <li>Avoid opening the freezer door unnecessarily.</li>
+          </ul>
+          <details class="border-t mt-4 pt-2">
+            <summary class="cursor-pointer py-2 text-meta">How is freezing time calculated?</summary>
+            <p class="text-meta text-muted mt-2">The calculator uses a two-stage lumped-capacitance heat-transfer model: <code>Cooling (s) = m × 4,180 × ln((T − F) ÷ (−F)) ÷ K</code> and <code>Freezing (s) = m × 334,000 ÷ (K × (−F))</code>, where <em>m</em> is water mass in kg, <em>T</em> is starting temperature (°C), <em>F</em> is freezer temperature (°C) and <em>K</em> is heat transfer rate (W/K).</p>
+          </details>
+        </section>
+      </>}
+      {id==='exam' && <section>
+        <h2>How much is 25% extra time in an exam?</h2>
+        <p><strong>The easiest way to work out 25% extra time is to divide your exam length by four.</strong></p>
+        <ul class="list-disc pl-5 my-2 space-y-1">
+          <li>Always calculate from the <strong>original exam duration</strong> — avoid applying the allowance twice.</li>
+          <li>Keep supervised rest breaks separate from writing time.</li>
+          <li>Confirm any rounding rules (for example, half minutes) with your exam centre.</li>
+        </ul>
+      </section>}
+      {id==='patio' && <>
+        <section>
+          <h2>What does a 1 in 60 fall mean?</h2>
+          <p>Imagine laying a patio that extends 3 metres from your back door into the garden.</p>
+          <p>With a 1 in 60 fall, the garden edge would sit <strong>5 cm lower</strong> than the edge beside your house.</p>
+          <p>That small difference in height helps rainwater flow towards the intended drainage point.</p>
+        </section>
+        <section>
+          <h2>How to measure the slope of an existing patio</h2>
+          <ol class="list-decimal pl-5 my-2 space-y-1">
+            <li>Place a spirit level horizontally above your patio.</li>
+            <li>Raise the lower end until the bubble is centred.</li>
+            <li>Measure the gap underneath the raised end.</li>
+            <li>Enter the horizontal distance and measured drop into the calculator using Swap.</li>
+          </ol>
+          <p>For example, a 20 mm gap over a horizontal distance of 1 metre gives you a <strong>2% slope, or 1 in 50</strong>. Always measure both ends from the same reference height and take the horizontal distance between edges.</p>
+        </section>
+      </>}
       {furtherReading.map(({heading,paragraphs,topics})=><section>
         <h2 id={id==='heat' && heading==='How to convert kelvin back to Fahrenheit'?'reverse-example':undefined}>{heading}</h2>
         {paragraphs?.map(p=><p>{p}</p>)}
@@ -459,8 +762,53 @@ const schema={'@context':'https://schema.org','@graph':[
         <li><a class="link" href="/temperature/">Temperature converters</a></li>
       </ul>
     </nav>}
-    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='bytes'?{megabytes:'MB to Bytes',terabytes:'GB to TB',tbToGb:'TB to GB'}:id==='megabytes'?{bytes:'Bytes to MB',terabytes:'GB to TB',tbToGb:'TB to GB'}:id==='terabytes'?{tbToGb:'TB to GB',bytes:'Bytes to MB',megabytes:'MB to Bytes'}:id==='tbToGb'?{terabytes:'GB to TB',bytes:'Bytes to MB',megabytes:'MB to Bytes'}:id==='pints'?{fluidOz:'Ounces to ml',jug:'Grams to ml',mlCups:'ml to Cups',liquid:'Litres to kg'}:id==='fluidOz'?{pints:'Pints to Litres',jug:'Grams to ml',ounce:'Ounces to Grams',mlCups:'ml to Cups'}:id==='gramCups'?{jug:'Grams to ml',mlCups:'ml to Cups',fluidOz:'Ounces to ml',ounce:'Ounces to Grams'}:id==='mlCups'?{gramCups:'Grams to Cups',pints:'Pints to Litres',fluidOz:'Ounces to ml',jug:'Grams to ml'}:id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:id==='kilos'?{pounds:'kg to Pounds'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:undefined}/></>}
+    {id==='power' && <nav aria-label="Useful links" id="power-links">
+      <h2>Useful links</h2>
+      <ul>
+        <li><a class="link" href="#how-to-convert-amps-to-watts">How to convert amps to watts</a></li>
+        <li><a class="link" href="#caption-0">Amps to watts conversion chart</a></li>
+        <li><a class="link" href="#pf-guide">What is power factor?</a></li>
+        <li><a class="link" href="/electrical/">Electrical calculators</a></li>
+      </ul>
+    </nav>}
+    {id==='linear' && <nav aria-label="Useful links" id="linear-links">
+      <h2>Useful links</h2>
+      <ul>
+        <li><a class="link" href={path('area')}>Square Inches Calculator</a></li>
+        <li><a class="link" href={path('patio')}>Patio Slope Calculator</a></li>
+        <li><a class="link" href="#how-to-measure">How to Measure Linear Feet</a></li>
+        <li><a class="link" href="/length-height/">Length and Height Converters</a></li>
+      </ul>
+    </nav>}
+    {id==='knots' && <nav aria-label="Useful links" id="knots-links">
+      <h2>Useful links</h2>
+      <ul>
+        <li><a class="link" href="#how-to-convert-knots">How to convert knots to mph</a></li>
+        <li><a class="link" href="#caption-0">Knots to mph conversion chart</a></li>
+        <li><a class="link" href="#fifty-knots">How fast is 50 knots?</a></li>
+        <li><a class="link" href="/speed-pressure/">Speed and Pressure Converters</a></li>
+      </ul>
+    </nav>}
+    {id==='mpg' && <nav aria-label="Useful links" id="mpg-links">
+      <h2>Useful links</h2>
+      <ul>
+        <li><a class="link" href="#caption-0">MPG to km/L conversion chart</a></li>
+        <li><a class="link" href="#journey-cost">Journey fuel cost calculator</a></li>
+        <li><a class="link" href="/motoring/">Motoring calculators</a></li>
+      </ul>
+    </nav>}
+    {id==='exam' && <nav aria-label="Useful links" id="exam-links">
+      <h2>Useful links</h2>
+      <ul>
+        <li><a class="link" href="#how-to-calc-extra">How to calculate extra time</a></li>
+        <li><a class="link" href="#caption-0">Extra time conversion chart</a></li>
+        <li><a class="link" href="#ex-compare">Compare exam finish times</a></li>
+        <li><a class="link" href={path('until')}>How Many Days Until Calculator</a></li>
+      </ul>
+    </nav>}
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='hebrew'?{birthDate:'Birthday Calculator',until:'How Many Days Until Calculator',birthYear:'What Year Was I Born Calculator',birthday:'Half Birthday Calculator'}:id==='freezing'?{heat:'Fahrenheit to Kelvin Converter',jug:'Grams to ml Calculator',pints:'Pints to Litres Converter',fluidOz:'Ounces to ml Calculator'}:id==='patio'?{linear:'Linear Feet Calculator',area:'Square Inches Calculator',angle:'Degrees to Radians Converter'}:id==='bytes'?{megabytes:'MB to Bytes',terabytes:'GB to TB',tbToGb:'TB to GB'}:id==='megabytes'?{bytes:'Bytes to MB',terabytes:'GB to TB',tbToGb:'TB to GB'}:id==='terabytes'?{tbToGb:'TB to GB',bytes:'Bytes to MB',megabytes:'MB to Bytes'}:id==='tbToGb'?{terabytes:'GB to TB',bytes:'Bytes to MB',megabytes:'MB to Bytes'}:id==='pints'?{fluidOz:'Ounces to ml',jug:'Grams to ml',mlCups:'ml to Cups',liquid:'Litres to kg'}:id==='fluidOz'?{pints:'Pints to Litres',jug:'Grams to ml',ounce:'Ounces to Grams',mlCups:'ml to Cups'}:id==='gramCups'?{jug:'Grams to ml',mlCups:'ml to Cups',fluidOz:'Ounces to ml',ounce:'Ounces to Grams'}:id==='mlCups'?{gramCups:'Grams to Cups',pints:'Pints to Litres',fluidOz:'Ounces to ml',jug:'Grams to ml'}:id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:id==='kilos'?{pounds:'kg to Pounds'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:undefined}/></>}
     {(id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb') && <a class="link mt-2" href="/digital-storage/">All digital storage converters</a>}
+    {id==='patio' && <a class="link mt-2" href="/maths-geometry/">Maths &amp; Geometry</a>}
     {id==='stone' && <a class="link mt-2" href="/weight-mass/">All weight and mass converters</a>}
     {id==='area' && <a class="link mt-2" href={'/'+category+'/'}>Maths &amp; Geometry Hub</a>}
     {id==='height' && <nav aria-label="More height links" class="flex flex-wrap gap-x-4 mt-2">
@@ -504,6 +852,35 @@ const schema={'@context':'https://schema.org','@graph':[
   [data-tool="tbToGb"] .reference-frame table {min-inline-size: 0;table-layout:auto}
   [data-tool="tbToGb"] .reference-frame :global(tr > :first-child) {inline-size:48%;text-align:left}
   [data-tool="tbToGb"] article section p + p {margin-block-start:.65rem}
+  :is([data-tool="power"],[data-tool="linear"],[data-tool="knots"],[data-tool="mpg"]) .reference-frame table {min-inline-size:0;table-layout:auto}
+  :is([data-tool="power"],[data-tool="linear"],[data-tool="knots"],[data-tool="mpg"]) article section p + p {margin-block-start:.65rem}
+  :is([data-tool="power"],[data-tool="linear"],[data-tool="knots"],[data-tool="mpg"]) .reference-frame :global(tr > :first-child) {inline-size:auto;min-inline-size:6rem;text-align:left;white-space:nowrap}
+  [data-tool="mpg"] .reference-frame table[data-columns="2"] :global(tr > :first-child) {inline-size:38%}
+  [data-tool="linear"] .lf-diagram svg {width:100%;max-width:420px;height:auto;display:block}
+  [data-tool="mpg"] table[data-active-col="1"] :global(:is(th:nth-child(2), td:nth-child(2))),
+  [data-tool="mpg"] table[data-active-col="2"] :global(:is(th:nth-child(3), td:nth-child(3))) {
+    background: var(--color-answer);
+  }
+  [data-tool="mpg"] table[data-active-col] :global(tbody tr[aria-current="true"] > *) {
+    background: var(--color-pressed);
+    font-weight: 700;
+  }
+  :is(#power-links,#linear-links,#knots-links,#mpg-links,#exam-links) a {display:inline-flex;align-items:center;min-height:44px}
+  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"]) article section p + p {margin-block-start:.65rem}
+  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"]) .reference-frame table {min-inline-size:0;table-layout:auto}
+  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"]) .reference-frame :global(tr > :first-child) {inline-size:auto;min-inline-size:4.5rem;text-align:left}
+  .he-table-nav label {flex:0 0 8rem}
+  .he-table-nav select {height:2.75rem;min-height:2.75rem}
+  [data-tool="patio"] table[data-active-col="1"] :global(:is(th:nth-child(2), td:nth-child(2))),
+  [data-tool="patio"] table[data-active-col="2"] :global(:is(th:nth-child(3), td:nth-child(3))),
+  [data-tool="patio"] table[data-active-col="3"] :global(:is(th:nth-child(4), td:nth-child(4))),
+  [data-tool="patio"] table[data-active-col="4"] :global(:is(th:nth-child(5), td:nth-child(5))) {
+    background: var(--color-answer);
+  }
+  [data-tool="patio"] table[data-active-col] :global(tbody tr[aria-current="true"] > *) {
+    background: var(--color-pressed);
+    font-weight: 700;
+  }
   [data-tool="hebrew"] table tr > :first-child {inline-size:42%}
   [data-tool="hebrew"] table td{text-align:left}
   [data-tool="exam"] table tr > :first-child {inline-size:4.8rem}

@@ -12,6 +12,14 @@ import BytesAnswer from './BytesAnswer.astro';
 import MegabytesAnswer from './MegabytesAnswer.astro';
 import TerabytesAnswer from './TerabytesAnswer.astro';
 import TbToGbAnswer from './TbToGbAnswer.astro';
+import PowerAnswer from './PowerAnswer.astro';
+import LinearAnswer from './LinearAnswer.astro';
+import KnotsAnswer from './KnotsAnswer.astro';
+import MpgAnswer from './MpgAnswer.astro';
+import HebrewAnswer from './HebrewAnswer.astro';
+import FreezingAnswer from './FreezingAnswer.astro';
+import ExamAnswer from './ExamAnswer.astro';
+import PatioAnswer from './PatioAnswer.astro';
 import BytesExtras from './BytesExtras.astro';
 import Answer from './Answer.astro';
 import {spaced} from '../lib/display';
@@ -38,7 +46,8 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
     {id==='gramCups'&&<div class="preset-list ingredients" role="group" aria-label="Quick ingredients">
       {Object.entries(quickIngredients).map(([label,name])=><button type="button" data-ingredient={name} aria-pressed={name===values.ingredient}>{label}</button>)}
     </div>}
-    {form.rows.map((row,i)=>row[0].kind!=='tabs'&&<div class="fields">
+    {id==='exam'&&<span class="block text-meta font-semibold -mb-1">Exam duration</span>}
+    {form.rows.map((row,i)=>row[0].kind!=='tabs'&&!(id==='freezing'&&i===2)&&<div class="fields">
       {id==='fluidOz' && row[0].id==='ingredient' && <div hidden id="quick-foods" class="preset-list" role="group" aria-label="Quick ingredients">
         {Object.entries(quickFoods).map(([label,name])=><button type="button" data-ingredient={name} aria-pressed={values.ingredient===name}>{label}</button>)}
       </div>}
@@ -55,6 +64,7 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
           :f.kind==='date'||f.kind==='time'?<input id={f.id} type={f.kind} value={f.value} autocomplete="off" aria-describedby="amount-help error"/>
           :<span class="number"><input id={f.id} value={f.value} placeholder={f.placeholder} autocomplete="off" inputmode={f.kind==='numeric'?'numeric':f.kind==='fraction'?'text':'decimal'} aria-describedby="amount-help error"/></span>}
       </label>)}
+      {id==='hebrew'&&i===2&&<button type="button" class="action" id="he-today">Today</button>}
       {id==='freezing'&&i===1&&<button id="negative" class="action icon" aria-label="Change freezer sign">+/−</button>}
       {id==='patio'&&i===2&&<button id="negative" hidden class="action icon" aria-label="Change fall sign">+/−</button>}
       {id!=='exam'&&!dated&&id!=='freezing'&&id!=='linear'&&i===form.rows.length-1&&<button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
@@ -71,10 +81,10 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
       <p class="text-meta text-muted">For 29 February, we count down to the next actual leap day.</p>
     </div>}
     {id==='birthDate'&&<p id="rule-help" class="text-meta" hidden></p>}
-    {id!=='megabytes'&&id!=='terabytes'&&id!=='tbToGb'&&<p class="text-meta text-muted" id="amount-help">{form.helper}</p>}
+    {id!=='megabytes'&&id!=='terabytes'&&id!=='tbToGb'&&id!=='linear'&&id!=='knots'&&<p class="text-meta text-muted" id="amount-help">{form.helper}</p>}
     <p hidden id="error" role="alert"></p>
   </div>
-  {id==='fluidOz'?<OunceAnswer/>:id==='bytes'?<BytesAnswer/>:id==='megabytes'?<MegabytesAnswer/>:id==='terabytes'?<TerabytesAnswer/>:id==='tbToGb'?<TbToGbAnswer/>:<Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool||id==='exam'||id==='hebrew'} result={id==='pounds'?{...result,detail:support}:result} {label}>
+  {id==='fluidOz'?<OunceAnswer/>:id==='bytes'?<BytesAnswer/>:id==='megabytes'?<MegabytesAnswer/>:id==='terabytes'?<TerabytesAnswer/>:id==='tbToGb'?<TbToGbAnswer/>:id==='power'?<PowerAnswer/>:id==='linear'?<LinearAnswer/>:id==='knots'?<KnotsAnswer/>:id==='mpg'?<MpgAnswer/>:id==='hebrew'?<HebrewAnswer/>:id==='freezing'?<FreezingAnswer/>:id==='exam'?<ExamAnswer/>:id==='patio'?<PatioAnswer/>:<Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool} result={id==='pounds'?{...result,detail:support}:result} {label}>
     <Fragment slot="after-detail">
       {id==='mlCups' && <CupMeasures/>}
       {id==='gramCups' && <CupMeasures grams={Number(gramReading(values).cups.times(100).show(10,false))}/>}
@@ -97,7 +107,38 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
     {id==='patio'&&<FallDiagram/>}
     {id==='bytes'&&<BytesExtras/>}
     {id==='linear'&&<RunOptions/>}
+    {id==='power'&&<div class="volt-presets-wrap w-full">
+      <button type="button" id="volt-presets-toggle" class="link text-meta" aria-expanded="false" aria-controls="volt-presets">Example voltages ↓</button>
+      <div id="volt-presets" class="preset-list" role="group" aria-label="Example voltages" hidden>
+        {[110,120,230,240].map(v=><button type="button" data-volts={v} aria-pressed={v===230}>{v}&nbsp;V</button>)}
+      </div>
+    </div>}
+    {id==='freezing'&&<div class="fz-presets-wrap w-full">
+      <div class="preset-list" role="group" aria-label="Water temperature presets">
+        <button type="button" data-fz-water="5" aria-pressed="false">Chilled · 5°C</button>
+        <button type="button" data-fz-water="20" aria-pressed="true">Room temp · 20°C</button>
+      </div>
+      <div class="preset-list mt-1" role="group" aria-label="Freezer temperature presets">
+        <button type="button" data-fz-freezer="-12" aria-pressed="false">−12°C</button>
+        <button type="button" data-fz-freezer="-18" aria-pressed="true">−18°C</button>
+        <button type="button" data-fz-freezer="-24" aria-pressed="false">−24°C</button>
+      </div>
+    </div>}
+    {id==='exam'&&<div class="preset-list w-full" id="ex-dur-presets" role="group" aria-label="Exam duration presets">
+      {[['30 min','0:30'],['45 min','0:45'],['1 hr','1:0'],['1 hr 30 min','1:30'],['2 hrs','2:0'],['3 hrs','3:0']].map(([lbl,val])=><button type="button" data-ex-dur={val} aria-pressed={val==='1:30'}>{lbl}</button>)}
+    </div>}
     {form.presets&&<div class="preset-list" id="presets">{Object.entries(form.presets).sort((a,b)=>Number(a[1])-Number(b[1])).map(([name,value])=><button data-preset={value}>{name}</button>)}</div>}
+    {id==='freezing'&&<details id="fz-advanced" class="fz-adv w-full">
+      <summary class="text-meta">Advanced settings</summary>
+      <div class="fields mt-2">
+        {form.rows[2].map(f=><label hidden={!!f.when&&!Object.entries(f.when).every(([k,v])=>v.split(' ').includes(values[k]))}>
+          <span id={f.id+'-label'}>{f.label}</span>
+          {f.options?<select id={f.id} aria-describedby="error">{Object.entries(f.options).map(([key,text])=><option value={key} selected={key===f.value}>{text}</option>)}</select>
+            :<span class="number"><input id={f.id} value={f.value} autocomplete="off" inputmode="decimal" aria-describedby="error"/></span>}
+        </label>)}
+      </div>
+      <p class="text-meta text-muted mt-1">Default heat transfer rate is 0.10 W/K (illustrative only — how fast heat leaves one cube). Do not enter your freezer’s wattage rating here.</p>
+    </details>}
     {calendarTool&&<button class="action" id="calendar">{id==='birthday'?'Add to calendar (.ics)':'Add to Calendar'}</button>}
     <button class="action" id="reset"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>Reset</button>
   </div>
@@ -221,12 +262,24 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
 
 #calculator:is([data-id=gramCups],[data-id=mlCups],[data-id=patio],[data-id=freezing]) :global(#detail){white-space:pre-line;overflow-wrap:anywhere}
 #calculator[data-id=freezing] .fields .number {padding-inline:.375rem}
-.fields label:has(#startUnit){flex:0 0 3.75rem}
-.fields label:has(#startUnit) select {padding-inline:.375rem}
-.fields label:has(#freezer){flex:1.25}
-.fields label:has(#start) {min-width:3.75rem}
-#calculator[data-id=freezing] .fields:has(#startUnit) .number{padding-inline:.25rem}
+#calculator[data-id=freezing] .fields:has(#startUnit){flex-wrap:wrap}
+#calculator[data-id=freezing] .fields label:has(#start){flex:1 1 calc(100% - 5rem);min-width:0}
+#calculator[data-id=freezing] .fields label:has(#startUnit){flex:0 0 4.25rem}
+#calculator[data-id=freezing] .fields label:has(#freezer){flex:1 1 calc(100% - 3.5rem);min-width:0}
+#calculator[data-id=freezing] .fields:has(#startUnit) .number{padding-inline:.375rem}
 #calculator[data-id=freezing] .fields:has(#startUnit) .number input{min-width:2.75rem}
+@media (min-width: 34rem){
+  #calculator[data-id=freezing] .fields:has(#startUnit){flex-wrap:nowrap}
+  #calculator[data-id=freezing] .fields label:has(#start){flex:1 1 auto;min-width:3.75rem}
+  #calculator[data-id=freezing] .fields label:has(#startUnit){flex:0 0 3.75rem}
+  #calculator[data-id=freezing] .fields label:has(#freezer){flex:1.25 1 auto}
+}
+@media (max-width: 47.99rem) and (max-height: 42rem){
+  #calculator[data-id=freezing]{margin-top:.25rem;padding-block:.5rem}
+  #calculator[data-id=freezing] .converter-fields{row-gap:.25rem}
+  #calculator[data-id=freezing] .fields :is(input,select){height:2.75rem;min-height:2.75rem}
+  #calculator[data-id=freezing] #amount-help{font-size:.8125rem;line-height:1.125rem}
+}
 #ingredient {padding-inline:.75rem}
 #calculator[data-id=birthYear] .fields:has(>label[hidden]):not(:has(>label:not([hidden]))){display:none}
 #calculator[data-id=birthYear] :global(#result){font-size:clamp(2rem,9vw,2.75rem)}
@@ -257,6 +310,48 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
 @container (width >= 380px){
   #calculator[data-id=tbToGb] #presets:not([hidden]){grid-template-columns:repeat(6,minmax(44px,1fr))}
 }
+#calculator[data-id=power] .actions,
+#calculator[data-id=knots] .actions,
+#calculator[data-id=mpg] .actions{container-type:inline-size;width:100%}
+:is(#calculator[data-id=power],#calculator[data-id=knots],#calculator[data-id=mpg]) #presets:not([hidden]){
+  display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))
+}
+:is(#calculator[data-id=power],#calculator[data-id=knots],#calculator[data-id=mpg]) #presets button{padding-inline:.25rem;margin:0}
+@container (width >= 380px){
+  :is(#calculator[data-id=power],#calculator[data-id=knots],#calculator[data-id=mpg]) #presets:not([hidden]){grid-template-columns:repeat(6,minmax(44px,1fr))}
+}
+.volt-presets-wrap{display:grid;gap:.25rem}
+#volt-presets-toggle{justify-self:start;min-height:2.75rem;min-width:2.75rem;padding-inline:0;background:transparent;border:0;display:inline-flex;align-items:center}
+#volt-presets:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:.375rem;width:100%}
+#volt-presets button{padding-inline:.25rem;margin:0}
+#calculator[data-id=linear] .fields:not(:has(> label:not([hidden]))){display:none}
+#calculator[data-id=power] .converter-fields,#calculator[data-id=linear] .converter-fields{row-gap:.375rem}
+#calculator[data-id=linear] .entry-panel[role=tabpanel]{gap:.375rem}
+@media (max-width: 39.999rem){
+  #calculator:is([data-id=power],[data-id=linear]){margin-top:.25rem;padding-block:.75rem}
+  #calculator:is([data-id=power],[data-id=linear]) .converter-fields,#calculator[data-id=linear] .entry-panel[role=tabpanel]{row-gap:.25rem}
+  #calculator[data-id=power] #amount-help{font-size:.8125rem;line-height:1.125rem}
+}
+#calculator[data-id=power] label:has(#amount),
+#calculator[data-id=knots] label:has(#amount),
+#calculator[data-id=mpg] label:has(#amount){flex:1}
+#calculator[data-id=linear] label:has(#unit),
+#calculator[data-id=linear] label:has(#roomUnit){flex:1}
+#calculator:is([data-id=freezing],[data-id=exam],[data-id=patio]) .actions{container-type:inline-size;width:100%}
+#calculator[data-id=freezing] #presets:not([hidden]){display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))}
+#calculator[data-id=freezing] #presets button{padding-inline:.25rem;margin:0}
+@container (width >= 420px){#calculator[data-id=freezing] #presets:not([hidden]){grid-template-columns:repeat(6,minmax(44px,1fr))}}
+#calculator[data-id=freezing] .fz-adv{border-top:1px solid var(--color-line);padding-top:.25rem}
+#calculator[data-id=freezing] .fz-adv summary{min-height:2.75rem;color:var(--color-brand)}
+#calculator[data-id=freezing] .fz-presets-wrap .preset-list{display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))}
+#calculator[data-id=freezing] .fz-presets-wrap .preset-list[aria-label="Water temperature presets"]{grid-template-columns:repeat(2,minmax(44px,1fr))}
+#calculator[data-id=freezing] .fz-presets-wrap button{padding-inline:.375rem;margin:0}
+#calculator[data-id=exam] #ex-dur-presets{display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))}
+#calculator[data-id=exam] #presets:not([hidden]){display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(5,minmax(44px,1fr))}
+#calculator[data-id=exam] :is(#ex-dur-presets,#presets) button{padding-inline:.25rem;margin:0;white-space:normal}
+#calculator[data-id=patio] #presets:not([hidden]){display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(5,minmax(44px,1fr))}
+#calculator[data-id=patio] #presets button{padding-inline:.25rem;margin:0}
+#calculator[data-id=hebrew] #he-today{margin-bottom:.25rem;padding-inline:.75rem;flex:none}
 #calculator[data-id=megabytes] .actions{container-type:inline-size;width:100%}
 #calculator[data-id=megabytes] #presets:not([hidden]){
   display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))

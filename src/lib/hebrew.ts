@@ -1,31 +1,21 @@
 import { today, ukDate } from './calendar';
 import {
-  toHebrew,
-  toGregorian,
-  yearRange,
   hebrewLabel,
+  hebrewScriptDate,
   months,
   supported,
+  toGregorian,
+  toHebrew,
   unavailable,
+  yearInfo,
+  yearRange,
 } from './hebrewDates';
-import type { ToolForm, Answer } from './toolForm';
-const dates = [
-  '11/09/2026',
-  '12/09/2026',
-  '22/12/2026',
-  '08/02/2027',
-  '10/03/2027',
-  '01/10/2027',
-  '02/10/2027',
-];
+import type { Answer, ToolForm } from './toolForm';
+
 const date = ukDate(today(Date.now()));
-const initial = supported ? toHebrew(date) : { year: '', month: '', day: '' };
-const display = (date: string, after = false) =>
-  supported ? hebrewLabel(toHebrew(date, after)) : '';
-const range = supported ? yearRange('5787') : { first: '', last: '' };
-const adar = supported
-  ? toGregorian('1', 'Adar II', '5787')
-  : { date: '', evening: '' };
+const initial = supported ? toHebrew(date) : { year: '5787', month: 'Tishri', day: '1' };
+const table5787 = supported ? yearInfo('5787').monthRows : [];
+
 export const hebrew: ToolForm = {
   rows: [
     [
@@ -37,7 +27,7 @@ export const hebrew: ToolForm = {
         options: {
           civil: 'Gregorian to Hebrew',
           hebrew: 'Hebrew to Gregorian',
-          range: 'Year range',
+          range: 'Hebrew Year',
         },
       },
     ],
@@ -77,113 +67,64 @@ export const hebrew: ToolForm = {
         label: 'Month',
         value: initial.month,
         options: supported
-          ? Object.fromEntries(
-              [...months(initial.year).keys()].map((m) => [m, m]),
-            )
+          ? Object.fromEntries([...months(initial.year).keys()].map((m) => [m, m]))
           : {},
         when: { mode: 'hebrew' },
       },
     ],
   ],
-  helper: 'Today uses London time. Choose after sunset manually.',
+  helper: 'Choose ‘After sunset’ if the sun had already set when the event took place.',
   calculate(v): Answer {
     if (!supported) throw Error(unavailable);
     if (v.mode === 'range') {
-      const r = yearRange(v.year);
+      const info = yearInfo(v.year);
       return {
-        main: r.first + ' to ' + r.last,
-        detail: 'First and last daytime dates of Hebrew year ' + v.year,
+        main: 'Hebrew year ' + info.year,
+        copy: `Hebrew year ${info.year}: ${info.firstLong} to ${info.lastLong} (${info.isLeap ? 'Leap year' : 'Ordinary year'}, ${info.monthCount} months, ${info.totalDays} days)`,
+        detail: `Begins at sunset on ${info.firstEvening}.`,
       };
     }
     if (v.mode === 'hebrew') {
       const r = toGregorian(v.day, v.month, v.year);
+      const label = hebrewLabel({ day: v.day, month: v.month, year: v.year });
       return {
         main: r.date,
-        detail: 'Daytime date · Began the evening of ' + r.evening,
+        copy: r.date,
+        detail: `${r.longDate}\n${label}\nBegins at sunset on ${r.eveningShort}.`,
         swap: { amount: r.date, mode: 'civil', sunset: 'before' },
       };
     }
-    const after = v.sunset === 'after',
-      p = toHebrew(v.amount, after);
+    const after = v.sunset === 'after';
+    const p = toHebrew(v.amount, after);
+    const g = toGregorian(p.day, p.month, p.year);
+    const script = hebrewScriptDate(p.day, p.month, p.year);
     return {
       main: hebrewLabel(p),
-      detail: after
-        ? 'After sunset · Following Hebrew day'
-        : 'Before sunset · Daytime date',
-      key: after ? undefined : toGregorian(p.day, p.month, p.year).date,
+      copy: `${hebrewLabel(p)} (${script})`,
+      detail: `${g.longDate}\nBegins at sunset on ${g.eveningShort}.`,
+      key: `${p.year}|${p.month}`,
       swap: { ...p, mode: 'hebrew' },
     };
   },
   table: {
-    headers: ['UK date (daytime)', 'Hebrew date'],
-    rows: dates.map((d) => [d, display(d)]),
+    headers: ['Hebrew month', 'First daytime date'],
+    rows: table5787.map((m) => [m.name, m.firstLong]),
   },
   guide: {
-    formula:
-      'Daytime date for conversion = UK date + 1 day after sunset, or + 0 days before sunset.',
+    formula: 'Hebrew day begins at sunset the evening before.',
     sections: [
+      ['How to convert dates to the Hebrew calendar', ''],
       [
-        'Choosing the right day',
-        'A Hebrew day starts the previous evening. Choose After sunset if the sun had set on the UK date you enter. The calculator uses your choice and does not estimate local sunset.',
-      ],
-      [
-        'Daytime dates around Hebrew year 5787',
-        'The converter supports Hebrew years 5700 to 5900, covering daytime dates from ' +
+        'Hebrew calendar for 5787',
+        'Supports Hebrew years 5700 to 5900 (' +
           (supported ? yearRange('5700').first : '') +
           ' to ' +
           (supported ? yearRange('5900').last : '') +
-          ' inclusive.',
+          ' inclusive). Browsing the table does not overwrite your entered date.',
         0,
       ],
     ],
-    furtherReading: [
-      {
-        heading: 'Worked examples',
-        topics: [
-          [
-            'The evening before the new year',
-            'After sunset on 11/09/2026 the Hebrew date is ' +
-              display(dates[0], true) +
-              '.',
-          ],
-          [
-            'The second Adar',
-            '1 Adar II 5787 falls on ' +
-              adar.date +
-              ' by day. It began on the evening of ' +
-              adar.evening +
-              '.',
-          ],
-          [
-            'A full Hebrew year',
-            'The daytime dates of 5787 run from ' +
-              range.first +
-              ' to ' +
-              range.last +
-              '.',
-          ],
-        ],
-      },
-      {
-        heading: 'Finding the UK date',
-        paragraphs: [
-          'Choose Hebrew to Gregorian. Enter the year, select a month available in that year and enter the day. The answer gives both the civil date and the evening on which the Hebrew day began.',
-        ],
-      },
-      {
-        heading: 'Common mistakes',
-        topics: [
-          [
-            'Using midnight as the boundary',
-            'An evening event after sunset belongs to the next Hebrew date, even before the civil date changes.',
-          ],
-          [
-            'Choosing the wrong Adar',
-            'Check the year first. A leap year has Adar I and Adar II. An ordinary year has one Adar.',
-          ],
-        ],
-      },
-    ],
+    furtherReading: [],
     faq: [
       [
         'How do I convert a date to the Hebrew calendar?',
@@ -198,8 +139,8 @@ export const hebrew: ToolForm = {
         'Hebrew leap years add a month to keep the lunar months aligned with the seasons. In those years you’ll see Adar I and Adar II. Check which one the original record specifies.',
       ],
       [
-        'When does Hebrew year 5787 start and end?',
-        'Its daytime dates run from 12/09/2026 to 01/10/2027 inclusive. The Hebrew year starts in autumn, so the civil year changes in January while the Hebrew year continues.',
+        'When does the Hebrew new year begin?',
+        'The Hebrew new year begins on 1 Tishri, usually in September or October. The exact Gregorian date changes each year, and celebrations begin at sunset the evening before.',
       ],
       [
         'How far back does the Hebrew calendar converter go?',
@@ -208,10 +149,21 @@ export const hebrew: ToolForm = {
     ],
     sources: [
       [
+        'Hebcal · Jewish calendar date converter',
+        'https://www.hebcal.com/converter',
+      ],
+      [
+        'Chabad · Jewish / Hebrew Date Converter',
+        'https://www.chabad.org/calendar/converter_cdo/aid/6225/jewish/Jewish-Hebrew-Date-Converter.htm',
+      ],
+      [
         'Hebcal · Jewish calendar for 5787',
         'https://www.hebcal.com/holidays/2026-2027',
       ],
-      ['Hebcal · Start of 5788', 'https://www.hebcal.com/holidays/2027-2028'],
+      [
+        'Hebcal · Start of 5788',
+        'https://www.hebcal.com/holidays/2027-2028',
+      ],
     ],
   },
 };

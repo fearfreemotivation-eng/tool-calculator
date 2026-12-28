@@ -1,0 +1,157 @@
+---
+import { drivingRange, journeyCost, mpg, mpgCalculation, mpgComparison } from '../lib/mpg';
+import { initial } from '../lib/toolForm';
+import { spaced, quantities } from '../lib/display';
+const init = { direction: 'forward', ...initial(mpg) };
+const result = mpg.calculate(init, 0);
+const comp = mpgComparison(init);
+const calc = mpgCalculation(init);
+const cost = journeyCost(init, '100', 'miles', '145', false);
+const range = drivingRange(init, '50');
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/>Result
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="gallon amount places" aria-live="off">{quantities(result.main).map(({ digits, unit }, i) => <>{i ? ' ' : ''}<span>{digits}<small>{'\u00a0' + unit}</small></span></>)}</output>
+  <div id="detail" class="text-meta text-muted">{spaced(result.detail)}</div>
+  <div class="mpg-disclosures">
+    <div class="mpg-panel">
+      <button type="button" id="cmp-toggle" class="link text-meta" aria-expanded="false" aria-controls="cmp-body">Compare UK and US MPG</button>
+      <div id="cmp-body" class="text-meta" hidden>
+        <p class="font-semibold" id="cmp-a-title">{comp.sameNumTitle}</p>
+        <p id="cmp-a-1">{comp.sameNumA}</p>
+        <p id="cmp-a-2">{comp.sameNumB}</p>
+        <p class="font-semibold mt-2" id="cmp-b-title">{comp.samePhysTitle}</p>
+        <p id="cmp-b">{comp.samePhys}</p>
+      </div>
+    </div>
+    <div class="mpg-panel">
+      <button type="button" id="calc-toggle" class="link text-meta" aria-expanded="false" aria-controls="calc-body">Show calculation</button>
+      <div id="calc-body" class="text-meta" hidden>
+        <p class="font-semibold" id="calc-heading">{calc.heading}</p>
+        <div id="calc-steps">
+          {calc.steps.map((s) => (
+            <div class="mt-2">
+              <p class="font-semibold">{s.title}</p>
+              {s.note && <p class="text-muted">{s.note}</p>}
+              <p class="font-semibold">{s.eq}</p>
+            </div>
+          ))}
+        </div>
+        <p class="font-bold mt-2" id="calc-result">{calc.result}</p>
+      </div>
+    </div>
+    <div class="mpg-panel" id="journey-cost">
+      <button type="button" id="cost-toggle" class="link text-meta" aria-expanded="false" aria-controls="cost-body">How much will my journey cost?</button>
+      <div id="cost-body" class="text-meta" hidden>
+        <p id="jcost-unavailable" class="text-muted" hidden>Enter a fuel economy above zero to estimate journey fuel costs.</p>
+        <div id="jcost-controls">
+          <div class="mpg-grid mt-1">
+            <label for="j-dist">Journey distance
+              <input id="j-dist" inputmode="decimal" value="100" autocomplete="off" aria-describedby="j-error"/>
+            </label>
+            <label for="j-unit">Unit
+              <select id="j-unit">
+                <option value="miles" selected>Miles</option>
+                <option value="km">Kilometres</option>
+              </select>
+            </label>
+          </div>
+          <div class="mpg-grid mt-2">
+            <label for="j-price">Fuel price (p per L)
+              <input id="j-price" inputmode="decimal" value="145" autocomplete="off" aria-describedby="j-error"/>
+            </label>
+            <label for="j-trip">Trip
+              <select id="j-trip">
+                <option value="one" selected>One-way</option>
+                <option value="return">Return</option>
+              </select>
+            </label>
+          </div>
+          <p class="text-muted mt-1">145p per litre is an editable example, not a current UK petrol or diesel price.</p>
+          <p id="j-error" role="alert" class="text-error mt-2" hidden></p>
+          <dl id="j-output" class="mpg-out mt-2">
+            <div><dt>Fuel required</dt><dd id="j-litres">{cost.litresText}</dd></div>
+            <div><dt id="j-cost-label">Estimated journey cost</dt><dd id="j-cost">{cost.costText}</dd></div>
+            <div><dt>Cost per mile</dt><dd id="j-mile">{cost.perMileText}</dd></div>
+            <div><dt>Cost per kilometre</dt><dd id="j-km">{cost.perKmText}</dd></div>
+            <div id="j-return-row"><dt>Return journey</dt><dd id="j-return">{cost.returnCostText}</dd></div>
+          </dl>
+          <p class="text-muted mt-2">Assumes constant average fuel economy. Actual fuel consumption varies with speed, traffic, load and driving conditions.</p>
+        </div>
+      </div>
+    </div>
+    <div class="mpg-panel">
+      <button type="button" id="range-toggle" class="link text-meta" aria-expanded="false" aria-controls="range-body">How far can I drive?</button>
+      <div id="range-body" class="text-meta" hidden>
+        <label class="mt-1" for="r-litres">Fuel available (litres)
+          <input id="r-litres" inputmode="decimal" value="50" autocomplete="off" aria-describedby="r-error"/>
+        </label>
+        <div class="mpg-fuel-presets mt-2" role="group" aria-label="Quick fuel quantities">
+          {[5, 10, 20, 40, 50, 60].map((l) => (
+            <button type="button" data-fuel={l} aria-pressed={l === 50}>{l}&nbsp;L</button>
+          ))}
+        </div>
+        <p id="r-error" role="alert" class="text-error mt-2" hidden></p>
+        <dl id="r-output" class="mpg-out mt-2">
+          <div><dt>Estimated range (km)</dt><dd id="r-km">{range.kmText}</dd></div>
+          <div><dt>Estimated range (miles)</dt><dd id="r-miles">{range.milesText}</dd></div>
+        </dl>
+        <p class="text-muted mt-2">Estimate based on the entered average fuel economy. The entire rated capacity of a fuel tank is not always usable.</p>
+      </div>
+    </div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer { container-type: inline-size; }
+  #result { font-size: clamp(1.85rem, 12cqi, 3.5rem); }
+  #result :global(small) { white-space: nowrap; }
+  #detail { white-space: pre-line; margin-block-start: 0.125rem; }
+  .mpg-disclosures { margin-block-start: 0.25rem; }
+  .mpg-panel { border-top: 1px solid var(--color-line); margin-block-start: 0.25rem; }
+  #cmp-toggle, #calc-toggle, #cost-toggle, #range-toggle {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    text-align: left;
+  }
+  #cmp-body, #calc-body, #cost-body, #range-body { padding-block-end: 0.5rem; font-variant-numeric: lining-nums tabular-nums; }
+  .mpg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .mpg-grid :is(input, select), #r-litres { height: 2.75rem; min-height: 2.75rem; font-size: var(--text-meta); }
+  .mpg-out {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+  }
+  .mpg-out div { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .mpg-out dt { color: var(--color-muted); }
+  .mpg-out dd { font-weight: 700; text-align: end; }
+  .mpg-fuel-presets { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); gap: 0.375rem; }
+  .mpg-fuel-presets button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-action);
+    background: var(--color-surface);
+    color: var(--color-brand);
+    font-size: var(--text-meta);
+    font-weight: 600;
+  }
+  .mpg-fuel-presets button[aria-pressed='true'] {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: var(--color-surface);
+  }
+  #j-error::before, #r-error::before { content: '⚠ '; }
+</style>

@@ -1,0 +1,117 @@
+---
+import { fmtSmall, patio, patioCalculationSteps, patioMarkers, slope } from '../lib/patio';
+import { initial } from '../lib/toolForm';
+const init = { direction: 'forward', ...initial(patio) };
+const result = patio.calculate(init, 0);
+const p = slope(init);
+const calc = patioCalculationSteps(init);
+const markers = patioMarkers(init, '1');
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/><span id="pt-ans-label">Total drop</span>
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="units mode run high amount" aria-live="off">{result.main}</output>
+  <div id="detail" class="text-meta text-muted">{result.detail}</div>
+  <dl id="pt-summary" class="pt-summary text-meta mt-2">
+    <div id="pt-row-rate"><dt id="pt-lbl-rate">Fall per metre</dt><dd id="pt-val-rate">{fmtSmall(p.grade * 10, 2)} mm</dd></div>
+    <div><dt id="pt-lbl-grade">Gradient</dt><dd id="pt-val-grade">{fmtSmall(p.grade, 2)}%</dd></div>
+    <div><dt>Fall ratio</dt><dd id="pt-val-ratio">1 in {fmtSmall(Math.abs(p.n), 2)}</dd></div>
+    <div id="pt-row-high" hidden><dt>High edge</dt><dd id="pt-val-high"></dd></div>
+    <div id="pt-row-low" hidden><dt>Low edge</dt><dd id="pt-val-low"></dd></div>
+  </dl>
+  <div class="pt-disclosures">
+    <div class="pt-panel">
+      <button type="button" id="pt-more-toggle" class="link text-meta" aria-expanded="false" aria-controls="pt-more-body">More details ↓</button>
+      <div id="pt-more-body" class="text-meta" hidden>
+        <dl class="pt-summary">
+          <div><dt>Slope angle</dt><dd id="pt-val-angle">{fmtSmall(p.angle, 3)}°</dd></div>
+          <div><dt>Exact drop (mm)</dt><dd id="pt-val-mm">{fmtSmall(p.drop, 4)} mm</dd></div>
+          <div><dt>Horizontal run (mm)</dt><dd id="pt-val-run-mm">{fmtSmall(p.run, 2)} mm</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="pt-panel">
+      <button type="button" id="pt-calc-toggle" class="link text-meta" aria-expanded="false" aria-controls="pt-calc-body">Show calculation ↓</button>
+      <div id="pt-calc-body" class="text-meta" hidden>
+        <p class="font-semibold">How we calculated your patio fall</p>
+        <p class="mt-1" id="pt-calc-intro">{calc.intro}</p>
+        <div id="pt-calc-steps"></div>
+        <p class="font-bold mt-2" id="pt-calc-conclusion">{calc.conclusion}</p>
+      </div>
+    </div>
+    <div class="pt-panel">
+      <button type="button" id="pt-mark-toggle" class="link text-meta" aria-expanded="false" aria-controls="pt-mark-body">Patio level markers</button>
+      <div id="pt-mark-body" class="text-meta" hidden>
+        <p class="text-muted mt-1">See how much lower each point should be as you move along your patio.</p>
+        <div class="pt-mark-controls mt-2">
+          <label for="pt-spacing-sel">Marker spacing
+            <select id="pt-spacing-sel">
+              <option value="0.5">0.5 m</option>
+              <option value="1" selected>1 m</option>
+              <option value="2">2 m</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <label for="pt-spacing-custom" id="pt-spacing-wrap" hidden>Custom spacing
+            <input id="pt-spacing-custom" inputmode="decimal" value="1" autocomplete="off" aria-describedby="pt-mark-error"/>
+          </label>
+        </div>
+        <p id="pt-mark-error" role="alert" class="text-error mt-1" hidden></p>
+        <div class="reference-frame mt-2" id="pt-mark-frame">
+          <table id="pt-mark-table" aria-label="Patio level markers" data-columns="2">
+            <thead>
+              <tr id="pt-mark-head">
+                <th scope="col">Distance</th>
+                <th scope="col">Required drop</th>
+              </tr>
+            </thead>
+            <tbody>
+              {markers.rows.map((r) => (
+                <tr><th scope="row">{r.distLabel}</th><td>{r.dropLabel}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer { container-type: inline-size; }
+  #result { font-size: clamp(1.75rem, 11cqi, 3.25rem); line-height: 1.15; min-height: 0; padding-block: 0.25rem; }
+  .pt-summary {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .pt-summary div { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .pt-summary dt { color: var(--color-muted); }
+  .pt-summary dd { font-weight: 700; text-align: end; }
+  .pt-disclosures { margin-block-start: 0.25rem; }
+  .pt-panel { border-top: 1px solid var(--color-line); margin-block-start: 0.25rem; }
+  #pt-more-toggle, #pt-calc-toggle, #pt-mark-toggle {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    text-align: left;
+  }
+  #pt-more-body, #pt-calc-body, #pt-mark-body { padding-block-end: 0.5rem; font-variant-numeric: lining-nums tabular-nums; }
+  .pt-mark-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .pt-mark-controls :is(select, input) { height: 2.75rem; min-height: 2.75rem; font-size: var(--text-meta); }
+  #pt-mark-table { min-inline-size: 0; table-layout: auto; font-size: var(--text-meta); }
+  #pt-mark-table :global(:is(th, td)) { padding: 0.5rem 0.375rem; }
+  #pt-mark-table :global(tr > :first-child) { inline-size: auto; text-align: left; }
+  #pt-mark-error::before { content: '⚠ '; }
+</style>

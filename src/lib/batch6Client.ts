@@ -43,7 +43,7 @@ export function calendarMonths(v: Values) {
 export function batch6Fields(
   id: string,
   v: Values,
-  result: Answer | undefined,
+  _result: Answer | undefined,
 ) {
   if (tabs.length) {
     for (const tab of tabs) {
@@ -59,47 +59,18 @@ export function batch6Fields(
         ? 'Enter a Hebrew year from 5700 to 5900.'
         : v.mode === 'hebrew'
           ? 'Choose the year first to see its months.'
-          : 'Today uses London time. Choose after sunset manually.';
+          : 'Choose ‘After sunset’ if the sun had already set when the event took place.';
     return;
   }
-  if (!['mpg', 'knots', 'exam', 'terabytes'].includes(id)) return;
+  if (id !== 'terabytes') return;
   const reverse = v.direction === 'reverse';
   const [small, big] = storageUnits(v.mode);
-  const unit = id === 'mpg' ? v.gallon + ' mpg' : id === 'knots' ? 'kn' : small;
-  if (id === 'mpg')
-    get('amount-label').textContent = reverse
-      ? 'Kilometres per litre (km/L)'
-      : 'Miles per gallon (mpg)';
-  if (id === 'knots')
-    get('amount-label').textContent = reverse
-      ? 'Miles per hour (mph)'
-      : 'Knots (kn)';
-  if (id === 'terabytes') {
-    const names: Record<string, string> = {
-      GB: 'Gigabytes',
-      TB: 'Terabytes',
-      GiB: 'Gibibytes',
-      TiB: 'Tebibytes',
-    };
-    const u = reverse ? big : small;
-    get('amount-label').textContent = names[u] + ' (' + u + ')';
-    return;
-  }
-  get('presets').hidden = reverse;
-  for (const button of document.querySelectorAll<HTMLButtonElement>(
-    '[data-preset]',
-  )) {
-    const key = button.dataset.preset!;
-    const raw = id === 'exam' ? v.rate : v.amount;
-    button.setAttribute(
-      'aria-pressed',
-      String(
-        !!result && !reverse && Number(raw.replaceAll(',', '')) === Number(key),
-      ),
-    );
-    button.setAttribute(
-      'aria-label',
-      id === 'exam' ? 'Set allowance to 25%' : key + ' ' + unit,
-    );
-  }
+  const names: Record<string, string> = {
+    GB: 'Gigabytes',
+    TB: 'Terabytes',
+    GiB: 'Gibibytes',
+    TiB: 'Tebibytes',
+  };
+  const u = reverse ? big : small;
+  get('amount-label').textContent = names[u] + ' (' + u + ')';
 }

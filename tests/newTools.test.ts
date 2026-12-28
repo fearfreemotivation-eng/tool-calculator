@@ -40,12 +40,21 @@ const cases = {
     '25/12/2026|25/06/2027',
   ],
   power: [
+    '0.5|115|92',
     '1|230|184',
+    '2|460|368',
     '3|690|552',
-    '5|1150|920',
-    '10|2300|1840',
-    '13|2990|2392',
-    '16|3680|2944',
+    '5|1,150|920',
+    '6|1,380|1,104',
+    '8|1,840|1,472',
+    '10|2,300|1,840',
+    '13|2,990|2,392',
+    '16|3,680|2,944',
+    '20|4,600|3,680',
+    '25|5,750|4,600',
+    '32|7,360|5,888',
+    '40|9,200|7,360',
+    '50|11,500|9,200',
   ],
   until: [
    'New Year’s Day|1 Jan 2027|5 days','Valentine’s Day|14 Feb 2027|49 days','Halloween|31 Oct 2027|308 days','Christmas|25 Dec 2027|363 days',
@@ -193,12 +202,12 @@ it('leap dates, calendar clamping, newborn and same day', () => {
 });
 it('DC, single and balanced AC, VA and reverse', () => {
   expect(run('power', { mode: 'dc', volts: '12' }).main).toBe('60 W');
-  expect(run('power', { amount: '13' }).main).toBe('2990 W');
+  expect(run('power', { amount: '13' }).main).toBe('2,990 W');
   const v = { mode: 'three', volts: '400', amount: '10', factor: '0.8' };
-  expect(run('power', v).main).toBe('5542.56 W');
+  expect(run('power', v).main).toBe('5,542.56 W');
   expect(run('power', { ...v, ...run('power', v).swap }).main).toBe('10 A');
   expect(powerAt(5, 230, 0.8)).toEqual({ va: 1150, watts: 920 });
-  expect(run('power', { factor: '' }).main).toBe('1150 VA');
+  expect(run('power', { factor: '' }).main).toBe('1,150 VA');
   expect(run('power', { factor: '0' }).swap).toBeUndefined();
   expect(run('power', { amount: '0' }).main).toBe('0 W');
   for (const v of [

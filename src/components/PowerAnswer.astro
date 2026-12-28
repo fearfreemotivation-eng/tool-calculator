@@ -1,0 +1,112 @@
+---
+import { power, powerCalculation, powerCost, readPower } from '../lib/power';
+import { initial } from '../lib/toolForm';
+import { spaced, quantities } from '../lib/display';
+const init = { direction: 'forward', ...initial(power) };
+const result = power.calculate(init, 0);
+const state = readPower(init);
+const calc = powerCalculation(state);
+const cost = powerCost(state.watts, '2', '25');
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/>Result
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="mode volts factor amount" aria-live="off">{quantities(result.main).map(({ digits, unit }, i) => <>{i ? ' ' : ''}<span>{digits}<small>{'\u00a0' + unit}</small></span></>)}</output>
+  <div id="detail" class="text-meta text-muted">{spaced(result.detail)}</div>
+  <div class="pw-disclosures">
+    <div class="pw-panel" id="pf-guide">
+      <button type="button" id="pf-toggle" class="link text-meta" aria-expanded="false" aria-controls="pf-body">What is power factor?</button>
+      <div id="pf-body" class="text-meta" hidden>
+        <p>Power factor tells you how real power compares with apparent power. A power factor of 1 means the watts and volt-amperes have the same numerical value.</p>
+        <p class="mt-2">For example, at 230 volts and 5 amps, the apparent power is 1,150 VA. With a power factor of 0.8, the real power is 920 watts.</p>
+      </div>
+    </div>
+    <div class="pw-panel">
+      <button type="button" id="calc-toggle" class="link text-meta" aria-expanded="false" aria-controls="calc-body">Show calculation</button>
+      <div id="calc-body" class="text-meta" hidden>
+        <p class="font-semibold" id="calc-heading">{calc.heading}</p>
+        <p class="font-semibold mt-1" id="calc-formula">{calc.formula}</p>
+        <div id="calc-steps" class="mt-2">
+          {calc.steps.map((step) => (
+            <div class="mt-2">
+              <p class="font-semibold">{step.title}</p>
+              {step.note && <p class="text-muted">{step.note}</p>}
+              <p class="calc-eq">{step.equation}</p>
+            </div>
+          ))}
+        </div>
+        <p class="font-bold mt-2" id="calc-result">{calc.result}</p>
+      </div>
+    </div>
+    <div class="pw-panel">
+      <button type="button" id="cost-toggle" class="link text-meta" aria-expanded="false" aria-controls="cost-body">How much does it cost to run?</button>
+      <div id="cost-body" class="text-meta" hidden>
+        <p id="cost-unavailable" class="text-muted" hidden>Enter a valid power factor to calculate running costs. Electricity costs cannot be estimated from apparent power (VA) alone.</p>
+        <div id="cost-controls">
+          <div class="pw-cost-grid mt-1">
+            <label for="cost-hours">Daily usage (hours)
+              <input id="cost-hours" inputmode="decimal" value="2" autocomplete="off" aria-describedby="cost-error"/>
+            </label>
+            <label for="cost-rate">Rate (p per kWh)
+              <input id="cost-rate" inputmode="decimal" value="25" autocomplete="off" aria-describedby="cost-error"/>
+            </label>
+          </div>
+          <p class="text-muted mt-1">25p per kWh is an editable example, not a current UK electricity tariff.</p>
+          <p id="cost-error" role="alert" class="text-error mt-2" hidden></p>
+          <dl id="cost-output" class="pw-cost-out mt-2">
+            <div><dt>Hourly cost</dt><dd id="cost-hour">{cost.hourlyText}</dd></div>
+            <div><dt>Daily cost</dt><dd id="cost-day">{cost.dailyText}</dd></div>
+            <div><dt>30-day cost</dt><dd id="cost-month">{cost.month30Text}</dd></div>
+            <div><dt>Annual cost</dt><dd id="cost-year">{cost.annualText}</dd></div>
+            <div><dt>Daily energy</dt><dd id="cost-kwh">{cost.dailyKwhText}</dd></div>
+          </dl>
+          <p class="text-muted mt-2">This estimate assumes constant power consumption during the selected hours. Actual costs depend on your tariff and how the appliance operates. Standing charges are excluded.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer { container-type: inline-size; }
+  #result { font-size: clamp(1.85rem, 12cqi, 3.5rem); }
+  #result :global(small) { white-space: nowrap; }
+  #detail { white-space: pre-line; margin-block-start: 0.125rem; }
+  .pw-disclosures { margin-block-start: 0.25rem; }
+  .pw-panel { border-top: 1px solid var(--color-line); margin-block-start: 0.25rem; }
+  #pf-toggle, #calc-toggle, #cost-toggle {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    text-align: left;
+  }
+  #pf-body, #calc-body, #cost-body {
+    padding-block-end: 0.5rem;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .pw-cost-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .pw-cost-grid input { height: 2.75rem; min-height: 2.75rem; font-size: var(--text-meta); }
+  .pw-cost-out {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+  }
+  .pw-cost-out div { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .pw-cost-out dt { color: var(--color-muted); }
+  .pw-cost-out dd { font-weight: 700; }
+  #cost-error::before { content: '⚠ '; }
+</style>

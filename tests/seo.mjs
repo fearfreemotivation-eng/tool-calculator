@@ -82,7 +82,7 @@ export async function checkSeo(browser, urls) {
             ),
             guide: words('article'),
             hub: words('.intro,article p'),
-            questions: all('article details').map(el => [
+            questions: all('article > details').map(el => [
               el.querySelector('summary').textContent.trim(),
               el.querySelector('p').textContent.trim(),
             ]),
@@ -204,7 +204,7 @@ const figures = {
   pints: [[0.56826125, 0.473176473], [0.56826125, 0.473176473, 2.273045], [2, 3, 5, 3.52, 5.28, 8.8, 4.23, 6.34, 10.57], [284.13, 236.59], [1.7598, 0.56826125]],
   birthDate:[[],[],[],[18,15,2005,18,15,2023],[29,28,1,29],[]],
   birthday: [[],  [], [365, 182, 12, 183], [31, 28, 29], [29]],
-  power: [[3], [13, 230, 2990, 1, 2392, 0.8], [60, 12, 5, 3], [0, 1], [3]],
+  power: [[3], [13, 230, 2990, 1, 2392, 0.8], [60, 12, 5, 3], [], [3]],
   until: [[], [0, 0], [31], [23, 25], []],
   bytes: [[1000000, 1048576], [1000000, 48576], [1000000, 1048576], [0.000001], []],
   megabytes: [[1000000, 1048576], [1000000, 2.5, 2500000], [1000, 1, 1, 1024], [], []],
@@ -214,14 +214,14 @@ const figures = {
   gramCups: [[], [200, 1.67, 120, 236.59], [90, 148.5, 236.59], [250, 236.59], []],
   mlCups: [[250, 236.5882365, 240], [250, 1, 3], [100, 0.4, 250, 236.59, 0.423], [500, 2, 250, 2.113, 236.59], [0.32, 250, 83.33, 80, 240]],
   birthYear: [[], [15, 15, 17, 17, 21, 21], [], [], [18]],
-  patio: [[100, 1, 60, 3, 3000, 60, 50], [], [], [], []],
-  freezing: [[72, 20, 20, -18, 0.1], [0], [], [], [0, -273.15, 0]],
-  mpg: [[1.609344, 4.54609, 3.785411784], [40, 14.1602, 14], [3.785411784], [], [100]],
-  exam: [[100], [22, 30, 112.5], [90, 9, 0, 25, 10, 52, 30, 24], [], []],
-  knots: [[1.151, 15, 1], [1.852, 1.609344, 50, 57.54], [], [1.609344, 1.852], []],
+  patio: [[1, 60, 3, 3000, 60, 50], [1, 80, 12.5, 1, 60, 16.7], [], [], [], [1, 80, 12.5, 4, 50], [2, 20, 1, 50]],
+  freezing: [[3, 4, 20, 20, -18, 0.1, 72, 1, 12], [0, 32], [], [], [0, -273.15, 0], [], [-18, 3, 4]],
+  mpg: [[1.609344, 4.54609, 3.785411784], [40, 14.16, 7.06, 100, 14], [4.54609, 3.785411784], [1.609344], [100, 100, 100]],
+  exam: [[100], [25, 22, 30, 90, 1, 52, 30, 112.5], [90, 9, 0, 25, 10, 52, 30], [], [22, 30, 23], [25, 15, 1, 15, 2, 30]],
+  knots: [[1.15, 15, 1], [1.852, 1.609344, 1.15078, 50, 57.54], [], [1.609344, 1.852], []],
   terabytes: [[1000, 1024, 1024, 1.024], [1000, 0.25, 0.00025], [1000, 1024], [1000, 1024], [1, 1000000000000, 931.32]],
   tbToGb: [[1000, 1000], [1000, 1024, 1024], [0.5, 500, 1000, 500], [512, 1024, 24, 1, 1, 488, 512], [1, 931.32]],
-  hebrew: [[], [], [], [12, 9, 2026, 1, 10, 2027], [5700, 5900, 14, 9, 1939, 11, 9, 2140, 30]],
+  hebrew: [[], [], [], [1], [5700, 5900, 14, 9, 1939, 11, 9, 2140, 30]],
 };
 
 const leadingQuestions = {
@@ -250,7 +250,7 @@ const leadingQuestions = {
   birthYear: ["How do I work out what year I was born?", "What year was I born if I’m 15, 17 or 21?"],
   patio: ["How do I calculate the slope of a patio?", "How much fall does a patio need?"],
   freezing: ["How long does it take for water to freeze?", "What temperature does water freeze at?"],
-  mpg: ["How do I convert mpg to km per litre?", "What is 40 UK mpg in km per litre?"],
+  mpg: ["How do I convert MPG to km per litre?", "What is 40 UK MPG in km per litre?"],
   exam: ["How do I calculate extra time in an exam?", "How much is 25% extra time on a 90-minute exam?"],
   knots: ["How many mph is one knot?", "How do I convert knots to mph?"],
   terabytes: ["How many GB are in 1 TB?", "How do I convert GB to TB?"],
@@ -259,10 +259,11 @@ const leadingQuestions = {
 };
 
 export const toolFaqCount = 5;
+export const toolFaqCounts = { birthDate: 6, freezing: 7, exam: 6, patio: 7 };
 
 function checkAnswers(id, questions) {
   if (!id) return;
-  assert.equal(questions.length, id==='birthDate'?6:toolFaqCount, id);
+  assert.equal(questions.length, toolFaqCounts[id] ?? toolFaqCount, id);
   if(id==='birthDate')assert.deepEqual(questions,[["When is my birthday this year?","Enter your birth day and month to see which day of the week your birthday falls on. If it has already passed, the calculator will show your next birthday."],["How many days until my birthday?","Enter your birthday to see exactly how many days are left. The live countdown also shows the remaining hours, minutes and seconds."],["How old am I based on my date of birth?","Enter your full date of birth, including the year, to see your age in years, months and days. You’ll also see how old you’ll be on your next birthday."],["When was my 18th birthday?","Add 18 years to your date of birth. For example, if you were born on 15 June 2005, your 18th birthday was on 15 June 2023."],["How do I calculate my birthday in a non-leap year?","If you were born on 29 February, you can choose to celebrate on 28 February or 1 March in a non-leap year. You can also check when your next 29 February birthday falls."],["When is my half birthday?","Your half birthday is six months after your birthday. Use our Half Birthday Calculator to find the exact date."]]);
   const first = leadingQuestions[id];
   assert.deepEqual(questions.slice(0, first.length).map(([name]) => name), first, id);

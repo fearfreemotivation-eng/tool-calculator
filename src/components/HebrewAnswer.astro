@@ -1,0 +1,55 @@
+---
+import { hebrew } from '../lib/hebrew';
+import { hebrewScriptDate, supported, toHebrew } from '../lib/hebrewDates';
+import { today, ukDate } from '../lib/calendar';
+import { initial } from '../lib/toolForm';
+const init = { ...initial(hebrew), mode: 'civil', sunset: 'before' };
+const result = supported ? hebrew.calculate(init, Date.now()) : { main: '', detail: '' };
+const script = supported ? (() => {
+  const p = toHebrew(ukDate(today(Date.now())));
+  return hebrewScriptDate(p.day, p.month, p.year);
+})() : '';
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/>Result
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="mode sunset amount year day month" aria-live="off">{result.main}</output>
+  <p id="he-script" lang="he" dir="rtl" class="he-script" hidden={!script}>{script}</p>
+  <div id="detail" class="text-meta text-muted">{result.detail}</div>
+  <dl id="he-year-summary" class="he-year-summary text-meta mt-2" hidden>
+    <div><dt>First daytime date</dt><dd id="he-y-first"></dd></div>
+    <div><dt>Last daytime date</dt><dd id="he-y-last"></dd></div>
+    <div><dt>Year type</dt><dd id="he-y-type"></dd></div>
+    <div><dt>Months</dt><dd id="he-y-months"></dd></div>
+    <div><dt>Total days</dt><dd id="he-y-days"></dd></div>
+  </dl>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer { container-type: inline-size; }
+  #result { font-size: clamp(1.75rem, 7.8vw, 2.5rem); line-height: 1.15; min-height: 0; padding-block: 0.375rem; }
+  .he-script {
+    font-size: 1.375rem;
+    line-height: 1.6;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-align: right;
+    margin-block: 0.125rem 0.25rem;
+  }
+  #detail { white-space: pre-line; }
+  .he-year-summary {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .he-year-summary div { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .he-year-summary dt { color: var(--color-muted); }
+  .he-year-summary dd { font-weight: 700; text-align: end; }
+</style>

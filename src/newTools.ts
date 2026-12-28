@@ -41,15 +41,15 @@ export const newTools = {
   power: {
     category: 'electrical',
     slug: 'amps-to-watts',
-    title: 'Amperes to Watts Calculator - DC and AC Power',
+    title: 'Amperage to Watts Calculator – AC & DC Power',
     h1: 'Amps to Watts Calculator',
     lead:
-      'Choose the type of supply and enter the voltage. On DC, one amp at 12 V gives 12 W, while the same current at 24 V gives 24 W.',
+      'Amps tell you how much electric current is flowing, while watts tell you how much power a device uses.',
     description:
-      'Convert amperes to watts with the voltage and current. Choose DC, single-phase AC or balanced three-phase AC and include the power factor where needed.',
+      'Convert amps to watts instantly with our free calculator. Enter the amperage and voltage to calculate power in watts and kilowatts for AC or DC circuits.',
     name: 'Amps to watts',
-    keywords: 'ampere watt volts voltage current power factor ac dc kw',
-    intro: 'Calculate power from current and voltage.',
+    keywords: 'ampere watt volts voltage current power factor ac dc kw va kva electricity cost',
+    intro: 'Enter the current and voltage to find out how many watts your appliance uses.',
   },
   until: {
     category: 'date-time',
@@ -118,15 +118,15 @@ export const newTools = {
   linear: {
     category: 'length-height',
     slug: 'linear-feet',
-    title: 'How to Figure Out Linear Feet - Free Online Calculator',
+    title: 'Linear Feet Calculator – How to Measure & Calculate Length',
     h1: 'Linear Feet Calculator',
     lead:
-      'Sketch each wall and mark any doorways. Subtract the width of each gap from the length of skirting you need.',
+      'A linear foot is simply one foot of length, or 12 inches. It doesn’t matter how wide or thick the material is.',
     description:
-      'See how to figure out linear feet of skirting, trim or fencing. Add runs, deduct openings and allow for waste to estimate the number of boards to buy.',
+      'Get your total linear feet in seconds. Enter your measurements to calculate the exact length you need and see how much material to buy for your project.',
     name: 'Linear feet calculator',
-    keywords: 'runs metres ft inches boards skirting fencing trim waste stock',
-    intro: 'Measure the length of skirting, fencing or trim.',
+    keywords: 'runs metres ft inches boards skirting fencing trim waste stock cutting plan room perimeter',
+    intro: 'Enter your measurements to find out how much material you need.',
   },
   gramCups: {
     category: 'kitchen-cooking',
@@ -169,70 +169,70 @@ export const newTools = {
   patio: {
     category: 'maths-geometry',
     slug: 'patio-slope-calculator',
-    title: 'Patio Pitch Calculator - Slope, Fall and Edge Levels',
+    title: 'Patio Pitch Calculator – How Much Fall Do You Need?',
     h1: 'Patio Slope Calculator',
     lead:
-      'Measure the horizontal distance in the direction the water will flow. On a patio or concrete slab, this may be the shorter side.',
+      'A fall of 1 in 60 means your patio drops by about 16.7 mm for every metre. A gentler fall of 1 in 80 gives you a drop of 12.5 mm per metre.',
     description:
-      'Use the patio pitch calculator to find the drop across a patio, the level at the low edge and the slope as a percentage or angle. Check a 1 in 60 fall.',
+      'How much fall does your patio need? Enter the length and slope to instantly see the total drop, fall per metre and height of the lower edge.',
     name: 'Patio pitch calculator',
     keywords:
-      'slope fall gradient ratio drop paving concrete slab percentage drainage',
-    intro: 'Find the drop between the two edges of your patio.',
+      'slope fall gradient ratio drop paving concrete slab percentage drainage level markers 1:60 1:80',
+    intro: 'Enter your patio length to see how much lower one end needs to be.',
   },
   freezing: {
     category: 'kitchen-cooking',
     slug: 'freezing-time-calculator',
-    title: 'How Long Does Water Take to Freeze? Ice Tray Calculator',
+    title: 'How Long Does It Take for Water to Freeze? Calculator',
     h1: 'Water Freezing Time Calculator',
     lead:
-      'Enter the amount of water in one compartment of the tray. If 12 equal compartments hold 240 ml altogether, enter 20 ml per cavity.',
+      'Water usually takes around 3 to 4 hours to freeze into ice cubes in a standard household freezer. Smaller cubes may freeze sooner, while larger amounts of water can take longer.',
     description:
-      'How long does it take for water to freeze in an ice tray? Estimate the time from the water volume, starting temperature and freezer setting.',
+      'How long does it take for water to freeze? Get an instant estimate based on how much water you use, its starting temperature and your freezer setting.',
     name: 'Water freezing time',
-    keywords: 'ice cubes freeze freezer tray temperature cooling calculator',
-    intro: 'Estimate freezing time for an ice tray.',
+    keywords: 'ice cubes freeze freezer tray temperature cooling ready time calculator',
+    intro: 'Find out how long it could take to turn water into ice in your freezer.',
   },
   mpg: {
     category: 'motoring',
     slug: 'mpg-to-km-per-litre',
-    title: 'MPG to KML Converter - UK and US Miles per Gallon',
+    title: 'MPG to KML Converter – Calculate Your Fuel Economy',
     h1: 'MPG to KM/L Converter',
     lead:
-      'Check whether the mileage figure uses UK or US gallons. A UK gallon holds more fuel, so the same car has a higher UK mpg figure.',
+      'To convert UK MPG to km/L, multiply your MPG figure by approximately 0.354. For US MPG, multiply it by approximately 0.425.',
     description:
-      'Use the MPG to KML converter to compare UK and US fuel economy in km/L. See litres per 100 km alongside the result and check which gallon to use.',
+      'Convert MPG to km/L instantly with our free calculator. Find out how many kilometres your car can travel on a single litre of petrol or diesel.',
     name: 'MPG to km/L',
     keywords:
-      'mpg fuel economy miles gallon litres kilometres kmpl kml km l 100 UK US',
-    intro: 'Compare UK and US mileage in kilometres per litre.',
+      'mpg fuel economy miles gallon litres kilometres kmpl kml km l 100 UK US journey cost driving range',
+    intro: 'Enter your MPG to see how far your car travels on one litre of fuel.',
   },
   exam: {
     category: 'date-time',
     slug: 'exam-extra-time-calculator',
-    title: 'Extra Time Calculator for Exams - UK Finish Time',
+    title: 'Extra Time Calculator for Exams – Find Your Finish Time',
     h1: 'Extra Time Calculator for Exams',
     lead:
-      'Enter the standard length of the paper and select your allowance. If the timetable already includes extra time, check the original duration first.',
+      'To calculate extra time, multiply your original exam duration by your approved percentage and divide by 100.',
     description:
-      'Use this extra time calculator for exams to add an approved allowance such as 25%. Check extra minutes, total writing time and the UK finish time.',
+      'Calculate your extra exam time in seconds. Enter your exam duration and extra time percentage to find out how many additional minutes you get and when you’ll finish.',
     name: 'Exam extra time calculator',
     keywords:
-      'exam exams minutes paper finish approved percentage 25 allowance',
-    intro: 'Find your writing time and UK exam finish time.',
+      'exam exams minutes paper finish approved percentage 25 allowance rest breaks',
+    intro: 'Enter your exam length to see how much extra time you get and when you’ll finish.',
   },
   knots: {
     category: 'speed-pressure',
     slug: 'knots-to-mph',
-    title: 'Knots to MPH Converter - Knots to Miles per Hour',
+    title: 'Knots to MPH Converter – Instant Speed Conversion',
     h1: 'Knots to MPH Converter',
     lead:
-      'Look for kn or kts on the forecast. Both mean knots, so for a wind speed of 50 kts, enter 50.',
+      'To convert knots to miles per hour, multiply the speed in knots by approximately 1.15078.',
     description:
-      'Check the conversion from knots to miles per hour for wind or travel speeds. Compare 50 kts to mph, km/h and metres per second in the results.',
+      'Convert knots to mph instantly with our free calculator. Enter your speed in knots to see how fast that is in miles per hour. 50 knots is about 57.54 mph.',
     name: 'Knots to mph',
-    keywords: 'knot kn kts miles per hour mph wind speed km/h',
-    intro: 'Convert a wind or travel speed from knots to miles per hour.',
+    keywords: 'knot kn kts miles per hour mph wind speed km/h speedometer travel distance',
+    intro: 'Enter a speed in knots to see how fast it is in miles per hour.',
   },
   terabytes: {
     category: 'digital-storage',
@@ -265,15 +265,15 @@ export const newTools = {
   hebrew: {
     category: 'date-time',
     slug: 'hebrew-calendar-converter',
-    title: 'Convert Hebrew Calendar Dates - Jewish Calendar Converter',
+    title: 'Convert Hebrew Calendar Dates – Jewish Calendar Converter',
     h1: 'Hebrew Calendar Converter',
     lead:
-      'Check the civil date and whether the event starts after sunset. A Friday evening and the following Saturday morning can share a Hebrew date.',
+      'The Hebrew calendar follows a different system from the Gregorian calendar. Its months follow the phases of the moon, and each new day begins at sunset.',
     description:
-      'Convert Hebrew calendar dates to Gregorian dates or look up a UK date in the Jewish calendar. Check the Hebrew year and choose before or after sunset.',
+      'Convert Hebrew calendar dates to Gregorian dates or find the Hebrew date for any given day. Get the corresponding day, month and year instantly.',
     name: 'Hebrew calendar converter',
-    keywords: 'Jewish dates year Gregorian sunset Adar Hebrew calendar date',
-    intro: 'Convert a UK date or check a Hebrew year.',
+    keywords: 'Jewish dates year Gregorian sunset Adar Hebrew calendar date script',
+    intro: 'Enter a date to find its Hebrew or Gregorian equivalent.',
   },
   birthDate: {
     category: 'date-time',

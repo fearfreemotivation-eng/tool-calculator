@@ -5,6 +5,14 @@ import { bindBytesEvents, formatLoadedFileStatus, renderBytes, resetBytesUI, set
 import { renderMegabytes } from './megabytesClient';
 import { bindTerabytesDisclosures, renderTerabytes, resetTerabytesDisclosures } from './terabytesClient';
 import { bindTbToGbDisclosures, renderTbToGb, resetTbToGbUI } from './tbToGbClient';
+import { bindPowerUI, renderPower, resetPowerUI } from './powerClient';
+import { bindLinearUI, convertPrimaryLinearUnit, readLinearDynamicRows, renderLinear, resetLinearUI } from './linearClient';
+import { bindKnotsUI, renderKnots, resetKnotsUI } from './knotsClient';
+import { bindMpgUI, renderMpg, resetMpgUI } from './mpgClient';
+import { bindHebrewUI, renderHebrew, resetHebrewTable } from './hebrewClient';
+import { bindFreezingUI, renderFreezing, resetFreezingUI } from './freezingClient';
+import { bindExamUI, renderExam, resetExamUI } from './examClient';
+import { bindPatioUI, renderPatio, resetPatioUI } from './patioClient';
 import { batch6Fields, bindTabs, calendarMonths } from './batch6Client';
 import { ukDate } from './calendar';
 import {gramReading} from './gramCups';
@@ -79,12 +87,7 @@ function render(tick = false,followRange=true) {
     return;
   }
   if (id === 'linear') {
-    for (const key of Object.keys(values))
-      if (/^(run|opening)\d/.test(key)) delete values[key];
-    for (const f of root.querySelectorAll<HTMLInputElement>(
-      '.runs input,.runs select',
-    ))
-      values[f.id] = f.value;
+    readLinearDynamicRows(root, values);
     input('extraWaste').closest('label')!.hidden = values.waste !== 'custom';
     get('stock-row').hidden = values.stock !== 'custom';
   }
@@ -168,12 +171,9 @@ function render(tick = false,followRange=true) {
       : values.mode === 'three'
         ? 'Line amps (A)'
         : 'Amps (A)';
-    get('amount-help').textContent =
-      values.mode === 'dc'
-        ? 'Enter the DC voltage and ' + (reverse ? 'power.' : 'current.')
-        : reverse
-          ? 'Use RMS voltage and a positive power factor.'
-          : 'Example settings. Use RMS values and leave unknown power factor blank.';
+  }
+  if (id === 'knots') {
+    get('amount-label').textContent = reverse ? 'Miles per hour (mph)' : 'Knots (kn)';
   }
   if (id === 'pints') {
     get('amount-label').textContent = reverse
@@ -290,12 +290,37 @@ function render(tick = false,followRange=true) {
         result.append(i ? ' ' : '', span);
       });
   }
-  if (id === 'terabytes' || id === 'tbToGb') input('amount').setAttribute('aria-describedby', 'error');
+  if (id === 'terabytes' || id === 'tbToGb' || id === 'linear' || id === 'knots') input('amount').setAttribute('aria-describedby', 'error');
   if (id === 'fluidOz') renderOunces(values, ounces);
   else if (id === 'bytes') renderBytes(values, answer);
   else if (id === 'megabytes') renderMegabytes(values, answer);
   else if (id === 'terabytes') renderTerabytes(values, answer);
   else if (id === 'tbToGb') renderTbToGb(values, answer);
+  else if (id === 'power') {
+    get('detail').textContent = spaced(answer?.detail ?? '');
+    renderPower(values, answer);
+  } else if (id === 'linear') {
+    get('detail').textContent = spaced(answer?.detail ?? '');
+    renderLinear(values, answer);
+  } else if (id === 'knots') {
+    get('detail').textContent = spaced(answer?.detail ?? '');
+    renderKnots(values, answer);
+  } else if (id === 'mpg') {
+    get('detail').textContent = spaced(answer?.detail ?? '');
+    renderMpg(values, answer);
+  } else if (id === 'hebrew') {
+    get('detail').textContent = answer?.detail ?? '';
+    renderHebrew(values, answer);
+  } else if (id === 'freezing') {
+    get('detail').textContent = answer?.detail ?? '';
+    renderFreezing(values, answer);
+  } else if (id === 'exam') {
+    get('detail').textContent = answer?.detail ?? '';
+    renderExam(values, answer);
+  } else if (id === 'patio') {
+    get('detail').textContent = answer?.detail ?? '';
+    renderPatio(values, answer);
+  }
   else if (id === 'pounds') {
     const [support, ...extra] = (answer?.detail ?? '').split('\n');
     get('detail').textContent = spaced(support);
@@ -319,7 +344,7 @@ function render(tick = false,followRange=true) {
   if(id==='gramCups')renderGramCups(values,gramsAnswer);
   else if(id==='mlCups')renderCups(values,cupAnswer);
   else if(kilosChart)kilosChart.render(values,stoneResult,followRange);
-  else if (!date && id !== 'pounds' && id !== 'fluidOz' && id !== 'bytes' && id !== 'megabytes' && id !== 'terabytes' && id !== 'tbToGb') document.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((row, i) => {
+  else if (!date && id !== 'pounds' && id !== 'fluidOz' && id !== 'bytes' && id !== 'megabytes' && id !== 'terabytes' && id !== 'tbToGb' && id !== 'power' && id !== 'linear' && id !== 'knots' && id !== 'mpg' && id !== 'hebrew' && id !== 'freezing' && id !== 'exam' && id !== 'patio') document.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((row, i) => {
     if (
       answer?.key === (id === 'pints' ? row.cells[0].textContent : form.table.rows[i][0])
     )
@@ -354,8 +379,15 @@ function reset() {
   values = initial(form);
   if (id === 'terabytes') resetTerabytesDisclosures();
   if (id === 'tbToGb') resetTbToGbUI();
+  if (id === 'power') resetPowerUI();
+  if (id === 'knots') resetKnotsUI();
+  if (id === 'mpg') resetMpgUI();
+  if (id === 'freezing') resetFreezingUI();
+  if (id === 'exam') resetExamUI();
+  if (id === 'patio') resetPatioUI();
   if (id === 'bytes') resetBytesUI();
   if (id === 'linear') {
+    resetLinearUI();
     get('pieces').replaceChildren();
     for (const field of root.querySelectorAll<
       HTMLInputElement | HTMLSelectElement
@@ -368,6 +400,7 @@ function reset() {
   if (id === 'hebrew') {
     lastDay = today(Date.now());
     values.amount = ukDate(lastDay);
+    resetHebrewTable();
   }
   if (id === 'until') {values.preset='midnight';values.amount = targetDate('midnight', Date.now());}
   sync();
@@ -400,6 +433,18 @@ if(id==='gramCups'||id==='fluidOz') for(const button of root.querySelectorAll<HT
 }
 if (id === 'terabytes') bindTerabytesDisclosures();
 if (id === 'tbToGb') bindTbToGbDisclosures();
+if (id === 'power') bindPowerUI();
+if (id === 'linear') bindLinearUI();
+if (id === 'knots') bindKnotsUI();
+if (id === 'mpg') bindMpgUI();
+if (id === 'hebrew') bindHebrewUI((d) => {
+  values.amount = input('amount').value = d;
+  previous = undefined;
+  render();
+});
+if (id === 'freezing') bindFreezingUI();
+if (id === 'exam') bindExamUI();
+if (id === 'patio') bindPatioUI();
 if (id === 'bytes') bindBytesEvents((size, multiple) => {
   values.amount = input('amount').value = size.toLocaleString('en-GB');
   input('file').value = '';
@@ -428,6 +473,12 @@ root.oninput = (e) => {
   else if (field.id === 'places' && previous) previous.places = field.value;
   else previous = undefined;
   if ((id === 'fluidOz' || id === 'pints') && field.id === 'amount') generated = false;
+  if (id === 'linear' && field.id === 'unit') {
+    convertPrimaryLinearUnit(values, field.value);
+    values.unit = field.value;
+    render();
+    return;
+  }
   values[field.id] = field.value;
   if(id==='birthYear'&&field.id==='amount'&&values.direction==='reverse'){
     generated=false;date?.example(false);remembered=field.value;

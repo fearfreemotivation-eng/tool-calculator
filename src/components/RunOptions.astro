@@ -1,5 +1,13 @@
 ---
-const units=['ft','m','mm','yd'];
+const units = ['ftin', 'ft', 'm', 'cm', 'mm', 'yd'];
+const labels: Record<string, string> = {
+  ftin: 'ft & in',
+  ft: 'ft',
+  m: 'm',
+  cm: 'cm',
+  mm: 'mm',
+  yd: 'yd',
+};
 ---
 <div class="runs">
   <div id="pieces"></div>
@@ -7,39 +15,41 @@ const units=['ft','m','mm','yd'];
     <div class="piece">
       <div class="flex items-center justify-between">
         <strong></strong>
-        <button class="action">Remove</button>
+        <button type="button" class="action">Remove</button>
       </div>
       <div class="row">
         <label>Length<input data-key="" inputmode="decimal" autocomplete="off" aria-describedby="error"/></label>
-        <label>Unit<select data-key="Unit">{units.map(u=><option>{u}</option>)}</select></label>
+        <label data-in-wrap hidden>Inches<input data-key="In" inputmode="decimal" value="0" autocomplete="off" aria-describedby="error"/></label>
+        <label>Unit<select data-key="Unit">{units.map(u => <option value={u} selected={u === 'ft'}>{labels[u]}</option>)}</select></label>
         <label>Quantity<input data-key="Qty" inputmode="numeric" value="1" aria-describedby="error"/></label>
       </div>
     </div>
   </template>
   <div class="flex flex-wrap gap-2">
-    <button class="action" id="add-run">Add run</button>
-    <button class="action" id="add-opening">Add opening</button>
+    <button type="button" class="action" id="add-run">+ Add another length</button>
+    <button type="button" class="action" id="add-opening">− Subtract a gap</button>
   </div>
   <div class="row">
-    <label>Waste<select id="waste">{[0,5,10,15].map(n=><option value={n}>{n}%</option>)}<option value="custom">Custom</option></select></label>
-    <label>Stock length<select id="stock"><option value="2.4">2.4 m</option><option value="3">3 m</option><option value="8ft">8 ft</option><option value="custom">Custom</option></select></label>
+    <label for="waste">Extra material (%)<select id="waste">{[0, 5, 10, 15].map(n => <option value={n}>{n}%</option>)}<option value="custom">Custom</option></select></label>
+    <label for="stock">Length per board<select id="stock"><option value="2.4">2.4 m</option><option value="3">3 m</option><option value="8ft">8 ft</option><option value="custom">Custom</option></select></label>
   </div>
-  <label hidden>Custom waste (%)<input id="extraWaste" inputmode="decimal" aria-describedby="error"/></label>
+  <label hidden for="extraWaste">Custom extra material (%)<input id="extraWaste" inputmode="decimal" aria-describedby="error"/></label>
   <div id="stock-row" class="row" hidden>
-    <label>Custom length<input id="customStock" inputmode="decimal" aria-describedby="error"/></label>
-    <label>Unit<select id="stockUnit">{units.map(u=><option selected={u==='m'}>{u}</option>)}</select></label>
+    <label for="customStock">Custom board length<input id="customStock" inputmode="decimal" aria-describedby="error"/></label>
+    <label for="stockUnit">Unit<select id="stockUnit">{['ft', 'm', 'cm', 'mm', 'yd'].map(u => <option selected={u === 'm'}>{u}</option>)}</select></label>
   </div>
-  <label>Joints<select id="joints"><option value="yes">Joints allowed</option><option value="no">No joints</option></select></label>
+  <label for="joints">Piece fitting<select id="joints"><option value="yes">Allow joined pieces</option><option value="no">Use whole pieces only</option></select></label>
+  <p id="joints-note" class="text-meta text-muted" hidden>Whole pieces means each required length must be continuous.</p>
   <div class="row">
-    <label>Price (£, optional)<input id="price" inputmode="decimal" aria-describedby="error"/></label>
-    <label>Price basis<select id="basis"><option value="metre">Per metre</option><option value="board">Per board</option></select></label>
+    <label for="price">Price (£, optional)<input id="price" inputmode="decimal" aria-describedby="error"/></label>
+    <label for="basis">Price per<select id="basis"><option value="metre">Per metre</option><option value="board">Per board</option></select></label>
   </div>
-  <p class="text-meta text-muted">The count based on total length is a minimum, not a cutting plan.</p>
 </div>
 <style>
-.runs,.piece {width:100%;display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}
-.piece{border-top:1px solid var(--color-line);padding-block:.5rem}
-.row:not([hidden]){display:flex;gap:.5rem;align-items:end}
-.row label{flex:1;min-width:0}
-.piece :is(input,select){padding-inline:.375rem}
+  .runs, .piece { width: 100%; display: grid; gap: 0.5rem; grid-template-columns: minmax(0, 1fr); }
+  .piece { border-top: 1px solid var(--color-line); padding-block: 0.5rem; }
+  .row:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
+  .row label { flex: 1 1 5rem; min-width: 0; }
+  .piece :is(input, select) { padding-inline: 0.375rem; height: 2.75rem; min-height: 2.75rem; }
+  .runs select, .runs input { height: 2.75rem; min-height: 2.75rem; }
 </style>
