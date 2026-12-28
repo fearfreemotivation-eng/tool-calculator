@@ -287,5 +287,53 @@ export const newTools = {
     name: 'Birthday calculator',
     keywords: 'dob date of birth next birthday weekday golden milestones',
   },
+  hoursToDays: {
+    category: 'date-time',
+    slug: 'hours-to-days',
+    intro: 'Enter your hours to see how many full days and hours they add up to.',
+    title: 'Hours to Days Calculator – How Many Days Is That?',
+    h1: 'Hours to Days Calculator',
+    lead: 'To convert hours to days, divide the number of hours by 24. For example, 48 hours equals 2 days because each day contains 24 hours.',
+    description:
+      'Convert hours to days instantly with our free calculator. Enter any number of hours to find out how many full days and hours are left over.',
+    name: 'Hours to days',
+    keywords: 'hours to day hours and days hrs to days 10 hours 5 days 150 hours working hours future time',
+  },
+  weeksBetween: {
+    category: 'date-time',
+    slug: 'weeks-between-dates',
+    intro: 'Pick two dates to see how many weeks and days are between them.',
+    title: 'Week Calculator – How Many Weeks Between Two Dates?',
+    h1: 'Weeks Between Dates Calculator',
+    lead: 'To find the number of weeks between two dates, count the days between them and divide by seven.',
+    description:
+      'How many weeks are between two dates? Enter your start and end dates to find out exactly how many weeks and days apart they are.',
+    name: 'Weeks between dates',
+    keywords: 'week calculator weeks calculator weeks between two dates week calculator from date inclusive breakdown',
+  },
+  daysToWeeks: {
+    category: 'date-time',
+    slug: 'days-to-weeks',
+    intro: 'Enter the number of days to see how many weeks and days that makes.',
+    title: 'Days to Weeks Calculator – Weeks & Days Converter',
+    h1: 'Days to Weeks Calculator',
+    lead: 'To convert days to weeks, divide the number of days by seven. Each complete group of seven days makes one full week.',
+    description:
+      'Convert days to weeks in seconds. See how many full weeks and extra days you have, or switch to find out how many days are in any number of weeks.',
+    name: 'Days to weeks',
+    keywords: 'calculate weeks how many weeks 25 days 20 days days to week calculator week to week calculator',
+  },
+  graduation: {
+    category: 'date-time',
+    slug: 'graduation-date-calculator',
+    intro: 'Enter when you started your course and how long it lasts to estimate when you’ll graduate.',
+    title: 'Graduation Date Calculator – When Will I Graduate?',
+    h1: 'Graduation Date Calculator',
+    lead: 'Your expected graduation date depends on when you started your course, how long it lasts and when your final academic year ends.',
+    description:
+      'When will you graduate? Enter your course start date and duration to find your expected graduation month and year and see how much time you have left.',
+    name: 'Graduation date calculator',
+    keywords: 'when will i graduate university degree academic year placement foundation course end date',
+  },
 } as const;
 export type NewId = keyof typeof newTools;

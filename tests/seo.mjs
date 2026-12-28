@@ -222,6 +222,10 @@ const figures = {
   terabytes: [[1000, 1024, 1024, 1.024], [1000, 0.25, 0.00025], [1000, 1024], [1000, 1024], [1, 1000000000000, 931.32]],
   tbToGb: [[1000, 1000], [1000, 1024, 1024], [0.5, 500, 1000, 500], [512, 1024, 24, 1, 1, 488, 512], [1, 931.32]],
   hebrew: [[], [], [], [1], [5700, 5900, 14, 9, 1939, 11, 9, 2140, 30]],
+  hoursToDays: [[24, 1440, 86400, 23, 25], [72, 3, 72, 24, 3], [100, 4, 4, 4.17, 96, 4], [24, 6.25, 0.25, 24, 6, 6.25, 6, 6], [8, 40, 5, 7.5, 40, 5, 2, 30], [168, 7, 7, 24, 168]],
+  weeksBetween: [[365, 52, 1, 52.14, 366, 52, 2, 52.29], [28, 4, 29, 30, 4, 2, 31, 4, 3], [30, 4, 2, 4.29], [29, 365, 52, 1, 366, 52, 2], [], []],
+  daysToWeeks: [[7, 168, 10080], [10, 1, 3, 1.43], [30, 4, 2, 4.29], [100, 14, 2, 14.29], [28, 29, 30, 31], [52, 364, 52, 7, 364, 1, 365, 2]],
+  graduation: [[], [2024, 2027, 2027, 3], [], [], [], []],
 };
 
 const leadingQuestions = {
@@ -256,10 +260,14 @@ const leadingQuestions = {
   terabytes: ["How many GB are in 1 TB?", "How do I convert GB to TB?"],
   tbToGb: ["How many gigabytes are in 1 TB?", "Is 1 TB equal to 1,000 GB or 1,024 GB?"],
   hebrew: ["How do I convert a date to the Hebrew calendar?", "How do I convert a Hebrew date to a Gregorian date?"],
+  hoursToDays: ["How many hours are in a day?", "How many days is 72 hours?"],
+  weeksBetween: ["How many weeks are there in a year?", "How many weeks are in a month?"],
+  daysToWeeks: ["How many days are in a week?", "How many weeks is 10 days?"],
+  graduation: ["How do I work out what year I will graduate?", "When will I graduate from a three-year course?"],
 };
 
 export const toolFaqCount = 5;
-export const toolFaqCounts = { birthDate: 6, freezing: 7, exam: 6, patio: 7 };
+export const toolFaqCounts = { birthDate: 6, freezing: 7, exam: 6, patio: 7, hoursToDays: 6, weeksBetween: 6, daysToWeeks: 6, graduation: 6 };
 
 function checkAnswers(id, questions) {
   if (!id) return;

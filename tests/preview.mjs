@@ -25,7 +25,9 @@ const errors = [],
 const batch4={bytes:15,megabytes:15,fluidOz:13,pounds:8,linear:15}
 const batch5={gramCups:13,mlCups:16,birthYear:10,patio:14,freezing:7}
 const batch6={mpg:15,exam:16,knots:15,terabytes:15,tbToGb:15,hebrew:13}
+const batch8={hoursToDays:25,weeksBetween:18,daysToWeeks:31,graduation:6}
 const expected = {
+  hoursToDays:'6 days 6 hours',weeksBetween:'4 weeks 2 days',daysToWeeks:'3 weeks 4 days',graduation:'June 2027',
   mpg:'14.16 km/L',exam:'22 min 30 sec',knots:'57.54 mph',terabytes:'1 TB',tbToGb:'1,000 GB',hebrew:'19 Adar II 5787',
   gramCups:'0.9464 cups',mlCups:'0.32 cups',birthYear:'2008 or 2009',patio:'50 mm',freezing:'1 hr 12 min',
   bytes:'1 MB',megabytes:'1,000,000 bytes',fluidOz:'28.41 ml',pounds:'0.440925 lb',linear:'10 ft',
@@ -56,11 +58,15 @@ try {
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) =>
     m[1].replace(SITE_URL, ''),
   );
-  assert.equal(new Set(urls).size, 46);
+  assert.equal(new Set(urls).size, 50);
   await checkSeo(browser, urls);
   // Check each guide's answers and examples on its own route. Allow the
   // questions to be phrased naturally, including spaces between values and units.
   const guideChecks = {
+    hoursToDays:[/10 hours is approximately 0\.42 days/,/150 hours equals 6 days and 6 hours/,/5 × 24 = 120 hours/],
+    weeksBetween:[/7 days \(1 week\)/,/8 days \(1 week and 1 day\)/,/End: Today/],
+    daysToWeeks:[/20 days is 2 weeks and 6 days/,/25 days equals 3 weeks and 4 days/,/4 × 7 = 28/],
+    graduation:[/June 2027/,/September 2027/,/Placement years/],
     mpg:[/40 × 0\.354006 ≈ 14\.16 km\/L/,/14\.16 km\/L, while 40 US MPG is approximately 17\.01 km\/L/],exam:[/22 min 30 sec/,/112\.5 minutes/,/10:52:30/],
     knots:[/20 × 1\.15078 = 23\.0156/,/50 knots is approximately 57\.54 miles per hour/],terabytes:[/0\.00025 TB/,/1,024 GiB/],tbToGb:[/2,000 − 750 = 1,250 GB/,/931\.32 GiB/],hebrew:[/1 Tishri 5787/,/11 September 2026/,/1 October 2027/,/385 days/],
     gramCups:[/0.8333 cup/,/0.5051 cup/],mlCups:[/83.33 ml/,/3.33 ml/],
@@ -206,7 +212,7 @@ try {
         }
         await el('#search').fill('milk');
         assert.equal(await el('[data-search]:visible').count(), 3);
-        for(const [term,key] of [['mpg','mpg'],['exam extra time','exam'],['knots to mph','knots'],['gb to tb','terabytes'],['tb to gb','tbToGb'],['hebrew calendar','hebrew'],['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['dob','birthDate'],['amps','power'],['days until','until']]){
+        for(const [term,key] of [['hours to days','hoursToDays'],['weeks between dates','weeksBetween'],['days to weeks','daysToWeeks'],['graduation date','graduation'],['mpg','mpg'],['exam extra time','exam'],['knots to mph','knots'],['gb to tb','terabytes'],['tb to gb','tbToGb'],['hebrew calendar','hebrew'],['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['dob','birthDate'],['amps','power'],['days until','until']]){
           await el('#search').fill(term)
           assert(await el('[data-search]:visible a[href="'+path(key)+'"]').isVisible())
         }
@@ -227,7 +233,7 @@ try {
       await visible('#amount');
       await visible('#result');
       const dated=['birthday','birthDate','until'].includes(id);
-      const fresh=id in batch6||id in batch5||id in batch4||['kilos','pints','birthday','birthDate','power','until'].includes(id);
+      const fresh=id in batch8||id in batch6||id in batch5||id in batch4||['kilos','pints','birthday','birthDate','power','until'].includes(id);
       assert.equal(title, tools[id].title);
       assert.equal(desc, tools[id].description);
       assert.equal(await el('h1').innerText(), tools[id].h1);
@@ -235,7 +241,7 @@ try {
         assert.deepEqual(await page.evaluate(html=>{
           const doc=new DOMParser().parseFromString(html,'text/html')
           return [doc.querySelectorAll('article > details p').length,doc.querySelectorAll('tbody tr').length]
-        },await res.text()),[toolFaqCounts[id]??toolFaqCount,id==='bytes'?17:id==='megabytes'?19:id==='terabytes'?22:id==='tbToGb'?18:id==='power'?21:id==='linear'?25:id==='knots'?19:id==='mpg'?21:id==='freezing'?11:id==='exam'?22:id==='patio'?18:batch6[id]??batch5[id]??batch4[id]??(id==='pints'?13:id==='kilos'?26:id==='until'?4:id==='birthDate'?0:6)])
+        },await res.text()),[toolFaqCounts[id]??toolFaqCount,id==='bytes'?17:id==='megabytes'?19:id==='terabytes'?22:id==='tbToGb'?18:id==='power'?21:id==='linear'?25:id==='knots'?19:id==='mpg'?21:id==='freezing'?11:id==='exam'?22:id==='patio'?18:batch8[id]??batch6[id]??batch5[id]??batch4[id]??(id==='pints'?13:id==='kilos'?26:id==='until'?4:id==='birthDate'?0:6)])
 
       }
       if(id==='birthDate'){assert.equal(await el('#result').textContent(),'');assert(await el('#copy').isDisabled());assert(await el('#calendar').isDisabled())}else await result(expected[id]);
@@ -252,7 +258,7 @@ try {
           )),
       );
       assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
-      const questions = await el(id==='area'||id==='height'||id==='angle'||id==='birthday'||id==='birthYear'||id==='mlCups'||id==='gramCups'||id==='megabytes'||id==='freezing'||id==='exam'||id==='patio'||id==='hebrew'?'article > details summary':'details summary').allTextContents();
+      const questions = await el(id==='area'||id==='height'||id==='angle'||id==='birthday'||id==='birthYear'||id==='mlCups'||id==='gramCups'||id==='megabytes'||id==='freezing'||id==='exam'||id==='patio'||id==='hebrew'||id in batch8?'article > details summary':'details summary').allTextContents();
       assert.equal(questions.length, toolFaqCounts[id]??toolFaqCount, id);
       assert.equal(new Set(questions).size, questions.length);
       const guide = await el(
@@ -285,7 +291,10 @@ try {
         await el('#calculator :is(input,button,select):visible').evaluateAll(
           (nodes) =>
             nodes
-              .filter((n) => n.offsetHeight < 44 || n.offsetWidth < 44)
+              .filter((n) => {
+                const target = n.type === 'checkbox' ? n.closest('label') ?? n : n;
+                return target.offsetHeight < 44 || target.offsetWidth < 44;
+              })
               .map((n) => n.outerHTML),
         ),
         [],
@@ -307,11 +316,11 @@ try {
         );
       for (const excluded of ['suggested next step', 'cite or embed'])
         assert(!copy.includes(excluded), url + ' ' + excluded);
-      assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone'||id==='birthDate'||id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='hebrew'||id==='freezing'||id==='exam'||id==='patio' ? 0 : 1, url);
+      assert.equal(copy.match(/common mistakes/g)?.length ?? 0, id === 'stone'||id==='birthDate'||id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='hebrew'||id==='freezing'||id==='exam'||id==='patio'||id in batch8 ? 0 : 1, url);
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
       const datePeers={birthday:['until','birthYear','birthDate'],birthDate:['birthday','birthYear','until'],birthYear:['birthday','until','birthDate'],until:['birthday','birthYear']};
       if(id in datePeers)assert.deepEqual(await el('#date-links a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),[...datePeers[id].map(path),'/date-time/',...(id==='until'?['#caption-0']:[])]);
-      const peers = id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='exam'?[]:id==='hebrew'?['birthDate','until','birthYear','birthday'].map(path):id==='freezing'?['heat','jug','pints','fluidOz'].map(path):id==='patio'?['linear','area','angle'].map(path):id==='tbToGb'?['terabytes','bytes','megabytes'].map(path):id==='terabytes'?['tbToGb','bytes','megabytes'].map(path):id==='bytes'?['megabytes','terabytes','tbToGb'].map(path):id==='megabytes'?['bytes','terabytes','tbToGb'].map(path):id==='pints'?['fluidOz','jug','mlCups','liquid'].map(path):id==='fluidOz'?['pints','jug','ounce','mlCups'].map(path):id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
+      const peers = id==='hoursToDays'?['daysToWeeks','weeksBetween','until','exam'].map(path):id==='weeksBetween'?['daysToWeeks','until','hoursToDays','birthday'].map(path):id==='daysToWeeks'?['weeksBetween','hoursToDays','until','graduation'].map(path):id==='graduation'?['until','weeksBetween','exam','birthYear'].map(path):id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='exam'?[]:id==='hebrew'?['birthDate','until','birthYear','birthday'].map(path):id==='freezing'?['heat','jug','pints','fluidOz'].map(path):id==='patio'?['linear','area','angle'].map(path):id==='tbToGb'?['terabytes','bytes','megabytes'].map(path):id==='terabytes'?['tbToGb','bytes','megabytes'].map(path):id==='bytes'?['megabytes','terabytes','tbToGb'].map(path):id==='megabytes'?['bytes','terabytes','tbToGb'].map(path):id==='pints'?['fluidOz','jug','mlCups','liquid'].map(path):id==='fluidOz'?['pints','jug','ounce','mlCups'].map(path):id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
         id==='pounds'?['weight','stone','kilos','ounce'].map(path):id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
         id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
@@ -368,12 +377,12 @@ try {
           assert.equal(examples, 0);
           assert.doesNotMatch(guide, /Worked examples/i);
           assert.equal(await topics('How to convert Fahrenheit to kelvin').count(), 3);
-        } else if(id==='gramCups'){assert.equal(examples,0);assert.equal(await topics('How to convert grams to cups').count(),1);assert.match(guide,/180 ÷ 120 = 1½ cups/)} else if(id==='mlCups'){assert.equal(examples,0);assert.equal(await topics('How to convert ml to cups').count(),1);assert.match(guide,/125 ÷ 250 = 0.5 cups/)} else if(id==='birthYear'){assert.equal(examples,0);assert.equal(await el('#age-example strong').count(),6)} else if(id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='hebrew'||id==='freezing'||id==='exam'||id==='patio'){assert.equal(examples,0);assert.equal(mistakes,0)} else assert(examples > 0 && examples <= 3);
-        if(id!=='tbToGb'&&id!=='power'&&id!=='linear'&&id!=='knots'&&id!=='mpg'&&id!=='hebrew'&&id!=='freezing'&&id!=='exam'&&id!=='patio') assert(mistakes > 0 && mistakes <= 2);
+        } else if(id==='gramCups'){assert.equal(examples,0);assert.equal(await topics('How to convert grams to cups').count(),1);assert.match(guide,/180 ÷ 120 = 1½ cups/)} else if(id==='mlCups'){assert.equal(examples,0);assert.equal(await topics('How to convert ml to cups').count(),1);assert.match(guide,/125 ÷ 250 = 0.5 cups/)} else if(id==='birthYear'){assert.equal(examples,0);assert.equal(await el('#age-example strong').count(),6)} else if(id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='hebrew'||id==='freezing'||id==='exam'||id==='patio'||id in batch8){assert.equal(examples,0);assert.equal(mistakes,0)} else assert(examples > 0 && examples <= 3);
+        if(id!=='tbToGb'&&id!=='power'&&id!=='linear'&&id!=='knots'&&id!=='mpg'&&id!=='hebrew'&&id!=='freezing'&&id!=='exam'&&id!=='patio'&&!(id in batch8)) assert(mistakes > 0 && mistakes <= 2);
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
-          ...Object.fromEntries(Object.entries({...batch4,...batch5,...batch6}).map(([id,n])=>[id,[n]])),
-          bytes:[15,2],megabytes:[15,4],terabytes:[15,5,2],tbToGb:[15,3],mlCups:[13,3],kilos:[26],pints:[13],birthday:[3,6],power:[15,6],linear:[15,3,5,2],knots:[15,4],mpg:[2,15,4],until:[4],freezing:[7,4],exam:[6,16],patio:[4,14],
+          ...Object.fromEntries(Object.entries({...batch4,...batch5,...batch6,...batch8}).map(([id,n])=>[id,[n]])),
+          bytes:[15,2],megabytes:[15,4],terabytes:[15,5,2],tbToGb:[15,3],mlCups:[13,3],kilos:[26],pints:[13],birthday:[3,6],power:[15,6],linear:[15,3,5,2],knots:[15,4],mpg:[2,15,4],until:[4],freezing:[7,4],exam:[6,16],patio:[4,14],weeksBetween:[0,18],
           weight: [10],
           height: [10, 2],
           angle: [20],
@@ -416,9 +425,39 @@ try {
       );
       assert.equal(
         (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n','\n'),
-        id==='exam'?'Extra time · 22 min 30 sec\nTotal exam time · 1 hr 52 min 30 sec\nFinish time · 10:52:30':id==='freezing'?'1 hr 12 min · Assumed K 0.10 W/K':id==='patio'?'50 mm (1 in 60)':id==='hebrew'?'19 Adar II 5787 (י״ט באדר ב׳ תשפ״ז)':id==='megabytes'?'1000000':id==='tbToGb'?'1000 GB':id==='knots'?'57.538972 mph':id==='mpg'?'14.1602 km/L':id==='birthday'?'Thursday, 1 July 2027':id==='birthYear'?"2008 or 2009 · As of 28 March 2027 · London time\n2009 — You've already had your birthday this year.\n2008 — Your birthday is still coming up.":id==='until'?'11 hours left · Until midnight · 29/03/2027 00:00 London time · 0d 11h 0m 0s left':expected[id],
+        id==='hoursToDays'?'6 days 6 hours (6.25 days)':id==='weeksBetween'?'4 weeks 2 days (30 days, 4.29 weeks)':id==='daysToWeeks'?'3 weeks 4 days (3.57 weeks)':id==='graduation'?'June 2027 (3-year course starting September 2024)':id==='exam'?'Extra time · 22 min 30 sec\nTotal exam time · 1 hr 52 min 30 sec\nFinish time · 10:52:30':id==='freezing'?'1 hr 12 min · Assumed K 0.10 W/K':id==='patio'?'50 mm (1 in 60)':id==='hebrew'?'19 Adar II 5787 (י״ט באדר ב׳ תשפ״ז)':id==='megabytes'?'1000000':id==='tbToGb'?'1000 GB':id==='knots'?'57.538972 mph':id==='mpg'?'14.1602 km/L':id==='birthday'?'Thursday, 1 July 2027':id==='birthYear'?"2008 or 2009 · As of 28 March 2027 · London time\n2009 — You've already had your birthday this year.\n2008 — Your birthday is still coming up.":id==='until'?'11 hours left · Until midnight · 29/03/2027 00:00 London time · 0d 11h 0m 0s left':expected[id],
       );
       if (fresh) {
+        if(id==='hoursToDays'){
+          await el('#h2d-work-toggle').click()
+          assert.match(await el('#h2d-work-text').innerText(),/18 working days and 6 hours/)
+          await click('swap');await result('150 hours')
+          assert.equal(await el('#caption-0').innerText(),'Days to hours conversion chart')
+          await el('[data-preset="5"]').click();await result('120 hours')
+          await click('swap');await result('5 days')
+          await fill('10');await result('0.42 days')
+          await click('reset')
+        }
+        if(id==='weeksBetween'){
+          await fill('01/01/2026');await el('#endDate').fill('08/01/2026');await result('1 week')
+          await el('#wb-inclusive').check();await result('1 week 1 day')
+          await click('swap');assert(await el('#wb-reversed').isVisible())
+          await el('#wb-break-toggle').click();assert.equal(await el('#wb-break-table tbody tr').count(),2)
+          await click('reset')
+        }
+        if(id==='daysToWeeks'){
+          await el('#d2w-more-toggle').click();assert.match(await el('#d2w-u-hours').innerText(),/600 hours/)
+          await fill('10.5');await result('1 week 3 days 12 hours')
+          await click('swap');await result('10.5 days')
+          assert.equal(await el('#caption-0').innerText(),'Weeks to days conversion chart')
+          await el('[data-preset="52"]').click();await result('364 days')
+          await click('reset')
+        }
+        if(id==='graduation'){
+          await click('tab-calendar');await result('September 2027')
+          await el('#gr-adjust summary').click();await el('#gr-placement').fill('12');await result('September 2028')
+          await click('reset');await result('June 2027')
+        }
         if(id==='mpg'){
           await select('gallon','US');await result('17.01 km/L')
           await select('gallon','UK');await click('swap');await fill('15');await result('42.37 UK MPG')

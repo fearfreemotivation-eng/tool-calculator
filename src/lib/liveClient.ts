@@ -8,11 +8,19 @@ import { bindTbToGbDisclosures, renderTbToGb, resetTbToGbUI } from './tbToGbClie
 import { bindPowerUI, renderPower, resetPowerUI } from './powerClient';
 import { bindLinearUI, convertPrimaryLinearUnit, readLinearDynamicRows, renderLinear, resetLinearUI } from './linearClient';
 import { bindKnotsUI, renderKnots, resetKnotsUI } from './knotsClient';
+import { knotsReading } from './knots';
 import { bindMpgUI, renderMpg, resetMpgUI } from './mpgClient';
+import { mpgReading } from './mpg';
 import { bindHebrewUI, renderHebrew, resetHebrewTable } from './hebrewClient';
 import { bindFreezingUI, renderFreezing, resetFreezingUI } from './freezingClient';
 import { bindExamUI, renderExam, resetExamUI } from './examClient';
 import { bindPatioUI, renderPatio, resetPatioUI } from './patioClient';
+import { bindHoursToDaysUI, renderHoursToDays, resetHoursToDaysUI } from './hoursToDaysClient';
+import { bindWeeksBetweenUI, renderWeeksBetween, resetWeeksBetweenUI } from './weeksBetweenClient';
+import { bindDaysToWeeksUI, renderDaysToWeeks, resetDaysToWeeksUI } from './daysToWeeksClient';
+import { bindGraduationUI, readGraduationOpts, renderGraduation, resetGraduationUI } from './graduationClient';
+import { computeGraduation } from './graduation';
+import { shift } from './civil';
 import { batch6Fields, bindTabs, calendarMonths } from './batch6Client';
 import { ukDate } from './calendar';
 import {gramReading} from './gramCups';
@@ -126,8 +134,25 @@ function render(tick = false,followRange=true) {
       const reading = poundsReading(values, previous.amount);
       values.amount = input('amount').value = reading.generated;
       answer = reading;
+    } else if (id === 'knots' && previous) {
+      const reading = knotsReading(values, previous.amount);
+      values.amount = input('amount').value = reading.generated;
+      answer = reading;
+    } else if (id === 'mpg' && previous) {
+      const reading = mpgReading(values, previous.amount);
+      values.amount = input('amount').value = reading.generated;
+      answer = reading;
     } else if (id === 'bytes') {
       answer = form.calculate({ ...values, limit: '' }, now);
+    } else if (id === 'graduation') {
+      const opts = readGraduationOpts(values.mode);
+      const g = computeGraduation(values, now, opts);
+      answer = {
+        main: g.endLabel,
+        copy: `${g.endLabel} (${g.courseBadge} starting ${g.startLabel})`,
+        detail: `${g.courseBadge} · ${g.remainingText}`,
+        key: g.extraMonths === 0 && g.adjustMonths === 0 ? `${g.years} ${g.years === 1 ? 'year' : 'years'}` : undefined,
+      };
     } else answer = form.calculate(values, now);
   } catch (e) {
     const partial=id==='birthDate'&&(!values.amount||!values.month||/^\d{1,3}$/.test(values.year));
@@ -277,6 +302,10 @@ function render(tick = false,followRange=true) {
       id === 'fluidOz' ||
       id === 'exam' ||
       id === 'hebrew' ||
+      id === 'hoursToDays' ||
+      id === 'weeksBetween' ||
+      id === 'daysToWeeks' ||
+      id === 'graduation' ||
       date ||
       (id === 'patio' && reverse)
     )
@@ -320,6 +349,17 @@ function render(tick = false,followRange=true) {
   } else if (id === 'patio') {
     get('detail').textContent = answer?.detail ?? '';
     renderPatio(values, answer);
+  } else if (id === 'hoursToDays') {
+    get('detail').textContent = answer?.detail ?? '';
+    renderHoursToDays(values, answer);
+  } else if (id === 'weeksBetween') {
+    get('detail').textContent = answer?.detail ?? '';
+    renderWeeksBetween(values, answer);
+  } else if (id === 'daysToWeeks') {
+    get('detail').textContent = answer?.detail ?? '';
+    renderDaysToWeeks(values, answer);
+  } else if (id === 'graduation') {
+    renderGraduation(values, answer);
   }
   else if (id === 'pounds') {
     const [support, ...extra] = (answer?.detail ?? '').split('\n');
@@ -344,7 +384,7 @@ function render(tick = false,followRange=true) {
   if(id==='gramCups')renderGramCups(values,gramsAnswer);
   else if(id==='mlCups')renderCups(values,cupAnswer);
   else if(kilosChart)kilosChart.render(values,stoneResult,followRange);
-  else if (!date && id !== 'pounds' && id !== 'fluidOz' && id !== 'bytes' && id !== 'megabytes' && id !== 'terabytes' && id !== 'tbToGb' && id !== 'power' && id !== 'linear' && id !== 'knots' && id !== 'mpg' && id !== 'hebrew' && id !== 'freezing' && id !== 'exam' && id !== 'patio') document.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((row, i) => {
+  else if (!date && id !== 'pounds' && id !== 'fluidOz' && id !== 'bytes' && id !== 'megabytes' && id !== 'terabytes' && id !== 'tbToGb' && id !== 'power' && id !== 'linear' && id !== 'knots' && id !== 'mpg' && id !== 'hebrew' && id !== 'freezing' && id !== 'exam' && id !== 'patio' && id !== 'hoursToDays' && id !== 'weeksBetween' && id !== 'daysToWeeks' && id !== 'graduation') document.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((row, i) => {
     if (
       answer?.key === (id === 'pints' ? row.cells[0].textContent : form.table.rows[i][0])
     )
@@ -385,6 +425,16 @@ function reset() {
   if (id === 'freezing') resetFreezingUI();
   if (id === 'exam') resetExamUI();
   if (id === 'patio') resetPatioUI();
+  if (id === 'hoursToDays') resetHoursToDaysUI();
+  if (id === 'weeksBetween') {
+    resetWeeksBetweenUI();
+    lastDay = today(Date.now());
+    values.amount = ukDate(lastDay);
+    values.endDate = ukDate(shift(lastDay, 30));
+    values.inclusive = 'no';
+  }
+  if (id === 'daysToWeeks') resetDaysToWeeksUI();
+  if (id === 'graduation') resetGraduationUI();
   if (id === 'bytes') resetBytesUI();
   if (id === 'linear') {
     resetLinearUI();
@@ -445,6 +495,19 @@ if (id === 'hebrew') bindHebrewUI((d) => {
 if (id === 'freezing') bindFreezingUI();
 if (id === 'exam') bindExamUI();
 if (id === 'patio') bindPatioUI();
+if (id === 'hoursToDays') bindHoursToDaysUI();
+if (id === 'weeksBetween') bindWeeksBetweenUI(
+  (startUk, endUk, inclusive) => {
+    if (startUk !== undefined) values.amount = input('amount').value = startUk;
+    if (endUk !== undefined) values.endDate = input('endDate').value = endUk;
+    if (inclusive !== undefined) values.inclusive = inclusive;
+    previous = undefined;
+    render();
+  },
+  () => swap?.click(),
+);
+if (id === 'daysToWeeks') bindDaysToWeeksUI(() => render());
+if (id === 'graduation') bindGraduationUI(() => render());
 if (id === 'bytes') bindBytesEvents((size, multiple) => {
   values.amount = input('amount').value = size.toLocaleString('en-GB');
   input('file').value = '';
@@ -493,11 +556,13 @@ root.oninput = (e) => {
 get('reset').onclick = reset;
 if (swap)
   swap.onclick = () => {
-    if ((id === 'fluidOz' || id === 'pints') && answer?.swap) {
-      generated = true;
-      Object.assign(values, answer.swap);
-      sync();
-      return;
+    if (id === 'fluidOz' || id === 'pints' || id === 'hoursToDays' || id === 'daysToWeeks') {
+      if (answer?.swap) {
+        generated = id === 'fluidOz' || id === 'pints';
+        Object.assign(values, answer.swap);
+        sync();
+        return;
+      }
     }
     if(id==='birthYear'){
       const reverse=values.direction==='reverse';
@@ -540,6 +605,9 @@ for (const b of buttons)
     if(id==='birthYear')date?.followAge();
     if(id==='until'){date!.selectEvent(key);return;}
     else if (id === 'exam') values.rate = key;
+    else if (id === 'hoursToDays') { values.amount = key; values.extraHours = ''; }
+    else if (id === 'daysToWeeks') { values.amount = key; values.extraDays = ''; }
+    else if (id === 'graduation') { values.years = key; values.extraMonths = '0'; }
     else if (id === 'megabytes') {
       values.amount = values.direction === 'reverse' ? Number(key).toLocaleString('en-GB') : key;
     } else if (id === 'bytes') {

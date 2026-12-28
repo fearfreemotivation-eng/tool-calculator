@@ -20,6 +20,10 @@ import HebrewAnswer from './HebrewAnswer.astro';
 import FreezingAnswer from './FreezingAnswer.astro';
 import ExamAnswer from './ExamAnswer.astro';
 import PatioAnswer from './PatioAnswer.astro';
+import HoursToDaysAnswer from './HoursToDaysAnswer.astro';
+import WeeksBetweenAnswer from './WeeksBetweenAnswer.astro';
+import DaysToWeeksAnswer from './DaysToWeeksAnswer.astro';
+import GraduationAnswer from './GraduationAnswer.astro';
 import BytesExtras from './BytesExtras.astro';
 import Answer from './Answer.astro';
 import {spaced} from '../lib/display';
@@ -67,8 +71,17 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
       {id==='hebrew'&&i===2&&<button type="button" class="action" id="he-today">Today</button>}
       {id==='freezing'&&i===1&&<button id="negative" class="action icon" aria-label="Change freezer sign">+/−</button>}
       {id==='patio'&&i===2&&<button id="negative" hidden class="action icon" aria-label="Change fall sign">+/−</button>}
-      {id!=='exam'&&!dated&&id!=='freezing'&&id!=='linear'&&i===form.rows.length-1&&<button class="action icon" id="swap" aria-label="Swap direction" title="Swap direction"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
+      {id!=='exam'&&!dated&&id!=='freezing'&&id!=='linear'&&id!=='graduation'&&i===form.rows.length-1&&<button class="action icon" id="swap" aria-label={id==='weeksBetween'?'Swap dates':'Swap direction'} title={id==='weeksBetween'?'Swap dates':'Swap direction'}><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6h15l-4-4M18 14H3l4 4"/></svg></button>}
     </div>)}
+    {id==='graduation'&&<div id="gr-exact-wrap" class="gr-exact" hidden>
+      <label class="wb-check" for="gr-use-exact">
+        <input id="gr-use-exact" type="checkbox"/>
+        <span>Use an exact start date instead</span>
+      </label>
+      <label id="gr-exact-input-wrap" class="mt-1" hidden for="gr-exact-date">Exact start date (DD/MM/YYYY)
+        <span class="number"><input id="gr-exact-date" value="23/09/2024" inputmode="numeric" autocomplete="off" aria-describedby="gr-adj-error"/></span>
+      </label>
+    </div>}
     </div>
     {id==='birthYear'&&<>
       <p id="example-date" class="text-meta" hidden>Example date · Replace it with your own.</p>
@@ -84,7 +97,7 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
     {id!=='megabytes'&&id!=='terabytes'&&id!=='tbToGb'&&id!=='linear'&&id!=='knots'&&<p class="text-meta text-muted" id="amount-help">{form.helper}</p>}
     <p hidden id="error" role="alert"></p>
   </div>
-  {id==='fluidOz'?<OunceAnswer/>:id==='bytes'?<BytesAnswer/>:id==='megabytes'?<MegabytesAnswer/>:id==='terabytes'?<TerabytesAnswer/>:id==='tbToGb'?<TbToGbAnswer/>:id==='power'?<PowerAnswer/>:id==='linear'?<LinearAnswer/>:id==='knots'?<KnotsAnswer/>:id==='mpg'?<MpgAnswer/>:id==='hebrew'?<HebrewAnswer/>:id==='freezing'?<FreezingAnswer/>:id==='exam'?<ExamAnswer/>:id==='patio'?<PatioAnswer/>:<Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool} result={id==='pounds'?{...result,detail:support}:result} {label}>
+  {id==='fluidOz'?<OunceAnswer/>:id==='bytes'?<BytesAnswer/>:id==='megabytes'?<MegabytesAnswer/>:id==='terabytes'?<TerabytesAnswer/>:id==='tbToGb'?<TbToGbAnswer/>:id==='power'?<PowerAnswer/>:id==='linear'?<LinearAnswer/>:id==='knots'?<KnotsAnswer/>:id==='mpg'?<MpgAnswer/>:id==='hebrew'?<HebrewAnswer/>:id==='freezing'?<FreezingAnswer/>:id==='exam'?<ExamAnswer/>:id==='patio'?<PatioAnswer/>:id==='hoursToDays'?<HoursToDaysAnswer/>:id==='weeksBetween'?<WeeksBetweenAnswer/>:id==='daysToWeeks'?<DaysToWeeksAnswer/>:id==='graduation'?<GraduationAnswer/>:<Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool} result={id==='pounds'?{...result,detail:support}:result} {label}>
     <Fragment slot="after-detail">
       {id==='mlCups' && <CupMeasures/>}
       {id==='gramCups' && <CupMeasures grams={Number(gramReading(values).cups.times(100).show(10,false))}/>}
@@ -124,10 +137,42 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
         <button type="button" data-fz-freezer="-24" aria-pressed="false">−24°C</button>
       </div>
     </div>}
+    {id==='weeksBetween'&&<>
+      <div class="wb-controls w-full">
+        <div class="wb-today-row">
+          <button type="button" class="action" id="wb-start-today">Start: Today</button>
+          <button type="button" class="action" id="wb-end-today">End: Today</button>
+        </div>
+        <label class="wb-check" for="wb-inclusive">
+          <input id="wb-inclusive" type="checkbox"/>
+          <span>Include end date</span>
+        </label>
+        <p class="text-meta text-muted">Adds 1 day so both the start and end calendar dates are counted.</p>
+      </div>
+      <div class="preset-list w-full" id="wb-shortcuts" role="group" aria-label="Quick date ranges from start date">
+        {[7,14,30,90].map(d=><button type="button" data-wb-days={d}>{d} days</button>)}
+      </div>
+    </>}
     {id==='exam'&&<div class="preset-list w-full" id="ex-dur-presets" role="group" aria-label="Exam duration presets">
       {[['30 min','0:30'],['45 min','0:45'],['1 hr','1:0'],['1 hr 30 min','1:30'],['2 hrs','2:0'],['3 hrs','3:0']].map(([lbl,val])=><button type="button" data-ex-dur={val} aria-pressed={val==='1:30'}>{lbl}</button>)}
     </div>}
     {form.presets&&<div class="preset-list" id="presets">{Object.entries(form.presets).sort((a,b)=>Number(a[1])-Number(b[1])).map(([name,value])=><button data-preset={value}>{name}</button>)}</div>}
+    {id==='graduation'&&<details id="gr-adjust" class="gr-adv w-full">
+      <summary class="text-meta">Adjust your course duration</summary>
+      <p class="text-meta text-muted mt-1">Add months only if they are not already included in your course duration above. Leave at 0 if unused.</p>
+      <div class="gr-adv-grid mt-2">
+        <label for="gr-placement">Placement year (months)
+          <span class="number"><input id="gr-placement" value="0" inputmode="numeric" autocomplete="off" aria-describedby="gr-adj-error"/></span>
+        </label>
+        <label for="gr-foundation">Foundation year (months)
+          <span class="number"><input id="gr-foundation" value="0" inputmode="numeric" autocomplete="off" aria-describedby="gr-adj-error"/></span>
+        </label>
+        <label for="gr-break">Study break (months)
+          <span class="number"><input id="gr-break" value="0" inputmode="numeric" autocomplete="off" aria-describedby="gr-adj-error"/></span>
+        </label>
+      </div>
+      <p id="gr-adj-error" role="alert" class="text-error text-meta mt-1" hidden></p>
+    </details>}
     {id==='freezing'&&<details id="fz-advanced" class="fz-adv w-full">
       <summary class="text-meta">Advanced settings</summary>
       <div class="fields mt-2">
@@ -280,6 +325,12 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
   #calculator[data-id=freezing] .fields :is(input,select){height:2.75rem;min-height:2.75rem}
   #calculator[data-id=freezing] #amount-help{font-size:.8125rem;line-height:1.125rem}
 }
+@media (max-width: 22rem){
+  #calculator[data-id=freezing]{margin-top:0;padding-block:.375rem}
+  #calculator[data-id=freezing] .fields label span{font-size:.8125rem;line-height:1rem}
+  #calculator[data-id=freezing] #amount-help{font-size:.75rem;line-height:1rem}
+  #calculator[data-id=freezing] :global(.answer){padding:.5rem .625rem}
+}
 #ingredient {padding-inline:.75rem}
 #calculator[data-id=birthYear] .fields:has(>label[hidden]):not(:has(>label:not([hidden]))){display:none}
 #calculator[data-id=birthYear] :global(#result){font-size:clamp(2rem,9vw,2.75rem)}
@@ -352,6 +403,43 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
 #calculator[data-id=patio] #presets:not([hidden]){display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(5,minmax(44px,1fr))}
 #calculator[data-id=patio] #presets button{padding-inline:.25rem;margin:0}
 #calculator[data-id=hebrew] #he-today{margin-bottom:.25rem;padding-inline:.75rem;flex:none}
+#calculator:is([data-id=hoursToDays],[data-id=daysToWeeks],[data-id=weeksBetween],[data-id=graduation]) .actions{container-type:inline-size;width:100%}
+:is(#calculator[data-id=hoursToDays],#calculator[data-id=daysToWeeks],#calculator[data-id=graduation]) #presets:not([hidden]){
+  display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))
+}
+:is(#calculator[data-id=hoursToDays],#calculator[data-id=daysToWeeks],#calculator[data-id=graduation]) #presets button{padding-inline:.25rem;margin:0;white-space:normal}
+@container (width >= 420px){
+  :is(#calculator[data-id=hoursToDays],#calculator[data-id=daysToWeeks],#calculator[data-id=graduation]) #presets:not([hidden]){grid-template-columns:repeat(6,minmax(44px,1fr))}
+}
+#calculator[data-id=weeksBetween] .fields{display:grid;grid-template-columns:minmax(0,1fr) 2.75rem;gap:.5rem;align-items:end}
+#calculator[data-id=weeksBetween] .fields label:first-child{grid-column:1 / -1}
+@media (min-width: 48rem){
+  #calculator[data-id=weeksBetween] .fields{display:flex;flex-wrap:nowrap}
+  #calculator[data-id=weeksBetween] .fields label{flex:1 1 0;min-width:0}
+  #calculator[data-id=weeksBetween] .fields label:first-child{grid-column:auto}
+}
+#calculator[data-id=weeksBetween] #wb-shortcuts{display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(4,minmax(44px,1fr))}
+#calculator[data-id=weeksBetween] #wb-shortcuts button{padding-inline:.25rem;margin:0}
+.wb-controls{display:grid;gap:.375rem}
+.wb-today-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.wb-today-row button{min-height:2.75rem;width:100%}
+.wb-check{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;cursor:pointer;font-size:var(--text-meta);font-weight:600}
+.wb-check input[type=checkbox]{width:1.25rem;height:1.25rem;min-width:1.25rem;accent-color:var(--color-brand)}
+#calculator[data-id=graduation] .fields:has(#years){flex-wrap:wrap}
+#calculator[data-id=graduation] .fields:has(#years) label{flex:1 1 6.5rem;min-width:6rem}
+#calculator[data-id=graduation] .gr-adv{border-top:1px solid var(--color-line);padding-top:.25rem}
+#calculator[data-id=graduation] .gr-adv summary{min-height:2.75rem;color:var(--color-brand)}
+#calculator[data-id=graduation] .gr-adv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+#calculator[data-id=graduation] .gr-adv-grid input{height:2.75rem;min-height:2.75rem}
+@media (max-width: 30rem){
+  #calculator[data-id=graduation] .gr-adv-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width: 47.99rem) and (max-height: 42rem){
+  #calculator:is([data-id=weeksBetween],[data-id=graduation]){margin-top:.25rem;padding-block:.5rem}
+  #calculator:is([data-id=weeksBetween],[data-id=graduation]) .converter-fields{row-gap:.25rem}
+  #calculator:is([data-id=weeksBetween],[data-id=graduation]) .fields :is(input,select){height:2.75rem;min-height:2.75rem}
+  #calculator:is([data-id=weeksBetween],[data-id=graduation]) #amount-help{font-size:.8125rem;line-height:1.125rem}
+}
 #calculator[data-id=megabytes] .actions{container-type:inline-size;width:100%}
 #calculator[data-id=megabytes] #presets:not([hidden]){
   display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(3,minmax(44px,1fr))

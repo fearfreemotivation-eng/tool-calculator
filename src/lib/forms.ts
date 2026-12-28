@@ -1,4 +1,8 @@
 import {birthDate} from './birthDate';
+import {hoursToDays} from './hoursToDays';
+import {weeksBetween} from './weeksBetween';
+import {daysToWeeks} from './daysToWeeks';
+import {graduation} from './graduation';
 import { mpg } from './mpg';
 import { exam } from './exam';
 import { knots } from './knots';
@@ -43,4 +47,8 @@ export const forms = {
   tbToGb,
   hebrew,
   birthDate,
+  hoursToDays,
+  weeksBetween,
+  daysToWeeks,
+  graduation,
 };

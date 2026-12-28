@@ -7,8 +7,8 @@ const result = freezing.calculate(init, 0);
 const s = readFreezing(init);
 ---
 <div class="answer">
-  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
-    <img width="20" height="20" src="/logo.svg" alt=""/>Estimated freezing time
+  <div class="fz-head flex items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/><span class="fz-title">Estimated freezing time</span>
     <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
   </div>
   <output id="result" for="amount count start startUnit freezer k observed" aria-live="off">{result.main}</output>
@@ -44,7 +44,15 @@ const s = readFreezing(init);
 </div>
 <style>
   .answer { container-type: inline-size; }
+  .fz-head { flex-wrap: nowrap; min-width: 0; }
+  .fz-head img { flex: 0 0 auto; }
+  .fz-title { min-width: 0; line-height: 1.15; }
+  .fz-head :global(#copy) { flex: 0 0 auto; padding-inline: 0.625rem; }
   #result { font-size: clamp(1.75rem, 11cqi, 3rem); line-height: 1.15; min-height: 0; padding-block: 0.25rem; }
+  @media (max-width: 22rem) {
+    .fz-title { font-size: 0.875rem; }
+    #result { padding-block: 0.125rem; }
+  }
   .fz-breakdown, .fz-ready-out {
     display: grid;
     gap: 0.25rem;

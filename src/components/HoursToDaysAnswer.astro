@@ -1,0 +1,115 @@
+---
+import { hoursMoreUnits, hoursToDays, readHoursToDays } from '../lib/hoursToDays';
+import { initial } from '../lib/toolForm';
+const init = { direction: 'forward', ...initial(hoursToDays) };
+const result = hoursToDays.calculate(init, 0);
+const r = readHoursToDays(init);
+const more = hoursMoreUnits(r.totalHours);
+---
+<div class="answer">
+  <div class="flex flex-wrap items-center gap-2 text-meta font-semibold">
+    <img width="20" height="20" src="/logo.svg" alt=""/><span id="h2d-ans-label">Result</span>
+    <button class="action ml-auto" id="copy"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2h11v2"/></svg><span>Copy</span><span id="status" role="status"></span></button>
+  </div>
+  <output id="result" for="amount extraHours places" aria-live="off">{result.main}</output>
+  <div id="detail" class="text-meta font-semibold text-ink">{result.detail}</div>
+  <div class="h2d-disclosures">
+    <div class="h2d-panel">
+      <button type="button" id="h2d-more-toggle" class="link text-meta" aria-expanded="false" aria-controls="h2d-more-body">More units ↓</button>
+      <div id="h2d-more-body" class="text-meta" hidden>
+        <dl class="h2d-summary">
+          <div><dt>Weeks</dt><dd id="h2d-u-weeks">{more.weeks}</dd></div>
+          <div><dt>Minutes</dt><dd id="h2d-u-mins">{more.minutes}</dd></div>
+          <div><dt>Seconds</dt><dd id="h2d-u-secs">{more.seconds}</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="h2d-panel">
+      <button type="button" id="h2d-calc-toggle" class="link text-meta" aria-expanded="false" aria-controls="h2d-calc-body">Show calculation ↓</button>
+      <div id="h2d-calc-body" class="text-meta" hidden></div>
+    </div>
+    <div class="h2d-panel">
+      <button type="button" id="h2d-work-toggle" class="link text-meta" aria-expanded="false" aria-controls="h2d-work-body">Convert working hours to days</button>
+      <div id="h2d-work-body" class="text-meta" hidden>
+        <div class="h2d-work-controls mt-2">
+          <label for="h2d-work-sel">Hours per working day
+            <select id="h2d-work-sel">
+              <option value="7.5">7.5 hours</option>
+              <option value="8" selected>8 hours</option>
+              <option value="10">10 hours</option>
+              <option value="12">12 hours</option>
+              <option value="custom">Custom hours</option>
+            </select>
+          </label>
+          <label for="h2d-work-custom" id="h2d-work-custom-wrap" hidden>Custom hours/day
+            <input id="h2d-work-custom" inputmode="decimal" value="8" autocomplete="off" aria-describedby="h2d-work-error"/>
+          </label>
+        </div>
+        <p id="h2d-work-error" role="alert" class="text-error mt-1" hidden></p>
+        <dl id="h2d-work-out" class="h2d-summary mt-2">
+          <div><dt>Working-day breakdown</dt><dd id="h2d-work-text">18 working days and 6 hours</dd></div>
+          <div><dt>Decimal working days</dt><dd id="h2d-work-dec">18.75 working days</dd></div>
+        </dl>
+        <p class="text-muted mt-1">Based solely on the selected hours per day. Weekends, public holidays and employment terms are not inferred.</p>
+      </div>
+    </div>
+    <div class="h2d-panel">
+      <button type="button" id="h2d-future-toggle" class="link text-meta" aria-expanded="false" aria-controls="h2d-future-body">What time will it be in 150 hours?</button>
+      <div id="h2d-future-body" class="text-meta" hidden>
+        <div class="h2d-future-controls mt-2">
+          <label for="h2d-f-date">Starting date
+            <input id="h2d-f-date" type="date" aria-describedby="h2d-f-error"/>
+          </label>
+          <label for="h2d-f-time">Starting time
+            <input id="h2d-f-time" type="time" aria-describedby="h2d-f-error"/>
+          </label>
+        </div>
+        <button type="button" id="h2d-f-now" class="action mt-2">Use current time</button>
+        <p id="h2d-f-error" role="alert" class="text-error mt-1" hidden></p>
+        <dl id="h2d-f-out" class="h2d-summary mt-2" hidden>
+          <div><dt>Finishing date</dt><dd id="h2d-f-res-date"></dd></div>
+          <div><dt>Finishing time</dt><dd id="h2d-f-res-time"></dd></div>
+          <div><dt>Local timezone</dt><dd id="h2d-f-res-tz"></dd></div>
+        </dl>
+        <p id="h2d-f-dst" class="text-muted mt-1" hidden>Includes a daylight-saving clock change — calculated using actual elapsed hours.</p>
+      </div>
+    </div>
+  </div>
+  <p id="fallback" role="status" class="text-meta"></p>
+  <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+  .answer { container-type: inline-size; }
+  #result { font-size: clamp(1.75rem, 10cqi, 2.75rem); line-height: 1.15; min-height: 0; padding-block: 0.25rem; }
+  .h2d-summary {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .h2d-summary div { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .h2d-summary dt { color: var(--color-muted); }
+  .h2d-summary dd { font-weight: 700; text-align: end; }
+  .h2d-disclosures { margin-block-start: 0.375rem; }
+  .h2d-panel { border-top: 1px solid var(--color-line); margin-block-start: 0.25rem; }
+  .h2d-panel > button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    text-align: left;
+  }
+  .h2d-panel > div { padding-block-end: 0.5rem; font-variant-numeric: lining-nums tabular-nums; }
+  .h2d-work-controls, .h2d-future-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .h2d-work-controls :is(select, input), .h2d-future-controls input { height: 2.75rem; min-height: 2.75rem; font-size: var(--text-meta); }
+  #h2d-work-error::before, #h2d-f-error::before { content: '⚠ '; }
+  @media (max-width: 23rem) {
+    .h2d-work-controls, .h2d-future-controls { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -221,6 +221,41 @@ const digits = places(6, 2);
 delete digits.options!['0'];
 delete digits.options!['1'];
 
+export function mpgReading(v: Values, sourceAmount?: string) {
+  const reverse = v.direction === 'reverse';
+  const galName = v.gallon || 'UK';
+  const isUk = galName === 'UK';
+  const galVal = isUk ? ukGallon : usGallon;
+  const convert = reverse ? mileage : efficiency;
+  const p = Number(v.places ?? 2);
+  const inputVal =
+    sourceAmount !== undefined
+      ? reverse
+        ? efficiency(exact(sourceAmount), galVal)
+        : mileage(exact(sourceAmount), galVal)
+      : exact(v.amount);
+  const main = convert(inputVal, galVal);
+  const kml = reverse ? inputVal : main;
+  const consumption = kml.n ? fixed(exact(100).over(kml), p) + ' L/100 km' : 'Not defined at 0';
+  const result = fixed(main, p) + (reverse ? ` ${galName} MPG` : ' km/L');
+  const summary = reverse
+    ? kml.n
+      ? `${fixed(inputVal, p)} km/L is about ${fixed(main, p)} ${galName} MPG.`
+      : 'Enter a fuel economy above zero to calculate consumption.'
+    : `Your car can travel about ${fixed(main, p)} km on one litre of fuel.`;
+  return {
+    main: result,
+    copy: fixed(main, Math.max(p, 4)) + (reverse ? ` ${galName} MPG` : ' km/L'),
+    detail: `${consumption}\n${summary}`,
+    key: inputVal.full(),
+    generated: fixed(inputVal, p),
+    swap: {
+      direction: reverse ? 'forward' : 'reverse',
+      amount: fixed(main, p),
+    },
+  };
+}
+
 export const mpg: ToolForm = {
   rows: [
     [
@@ -236,32 +271,8 @@ export const mpg: ToolForm = {
   ],
   helper: 'Choose UK MPG for a British fuel economy figure or US MPG for an American one.',
   presets: Object.fromEntries(mpgForwardPresets),
-  calculate({ amount, places: dp, gallon, direction }) {
-    const inputVal = exact(amount);
-    const reverse = direction === 'reverse';
-    const isUk = (gallon || 'UK') === 'UK';
-    const galVal = isUk ? ukGallon : usGallon;
-    const convert = reverse ? mileage : efficiency;
-    const main = convert(inputVal, galVal);
-    const p = Number(dp ?? 2);
-    const kml = reverse ? inputVal : main;
-    const consumption = kml.n ? fixed(exact(100).over(kml), p) + ' L/100 km' : 'Not defined at 0';
-    const result = fixed(main, p) + (reverse ? ` ${gallon || 'UK'} MPG` : ' km/L');
-    const summary = reverse
-      ? kml.n
-        ? `${inputVal.full()} km/L is about ${fixed(main, p)} ${gallon || 'UK'} MPG.`
-        : 'Enter a fuel economy above zero to calculate consumption.'
-      : `Your car can travel about ${fixed(main, p)} km on one litre of fuel.`;
-    return {
-      main: result,
-      copy: fixed(main, Math.max(p, 4)) + (reverse ? ` ${gallon || 'UK'} MPG` : ' km/L'),
-      detail: `${consumption}\n${summary}`,
-      key: inputVal.full(),
-      swap: {
-        direction: reverse ? 'forward' : 'reverse',
-        amount: main.show(6, false),
-      },
-    };
+  calculate(v) {
+    return mpgReading(v);
   },
   table: {
     headers: ['MPG', 'UK km/L', 'US km/L'],

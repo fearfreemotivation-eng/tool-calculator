@@ -104,6 +104,30 @@ export function travelDistance(v: Values, minutesTotal: number) {
 
 const wind = 50;
 
+export function knotsReading(v: Values, sourceAmount?: string) {
+  const reverse = v.direction === 'reverse';
+  const p = Number(v.places ?? 2);
+  const inputVal =
+    sourceAmount !== undefined
+      ? reverse
+        ? knotsToMphExact(sourceAmount)
+        : mphToKnotsExact(sourceAmount)
+      : exact(v.amount);
+  const kmh = inputVal.times(reverse ? mile : nautical);
+  const value = kmh.over(reverse ? nautical : mile);
+  return {
+    main: value.show(p) + (reverse ? ' kn' : ' mph'),
+    copy: value.show(Math.max(p, 6), false) + (reverse ? ' kn' : ' mph'),
+    detail: `${kmh.show(p)} km/h · ${kmh.over('3.6').show(p)} m/s`,
+    key: inputVal.full(),
+    generated: inputVal.show(p, false),
+    swap: {
+      amount: value.show(p, false),
+      direction: reverse ? 'forward' : 'reverse',
+    },
+  };
+}
+
 export const knots: ToolForm = {
   rows: [
     [places(6, 2)],
@@ -111,22 +135,8 @@ export const knots: ToolForm = {
   ],
   presets: Object.fromEntries(knotsForwardPresets),
   helper: '',
-  calculate({ amount, places: dp, direction }) {
-    const inputVal = exact(amount);
-    const reverse = direction === 'reverse';
-    const kmh = inputVal.times(reverse ? mile : nautical);
-    const value = kmh.over(reverse ? nautical : mile);
-    const p = Number(dp ?? 2);
-    return {
-      main: value.show(p) + (reverse ? ' kn' : ' mph'),
-      copy: value.show(Math.max(p, 6), false) + (reverse ? ' kn' : ' mph'),
-      detail: `${kmh.show(p)} km/h · ${kmh.over('3.6').show(p)} m/s`,
-      key: inputVal.full(),
-      swap: {
-        amount: value.show(6, false),
-        direction: reverse ? 'forward' : 'reverse',
-      },
-    };
+  calculate(v) {
+    return knotsReading(v);
   },
   table: {
     headers: ['Knots', 'MPH', 'km/h'],

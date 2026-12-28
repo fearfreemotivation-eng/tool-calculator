@@ -37,7 +37,7 @@ const {title,description,category,h1,name}=tool;
 const massChart=id==='weight'||id==='pounds'||id==='kilos';
 const dateTool=['birthday','birthDate','until','birthYear'].includes(id);
 const cupChart=id==='mlCups'||id==='gramCups';
-const related: ToolId[] = id==='hebrew'?['birthDate','until','birthYear','birthday']:id==='freezing'?['heat','jug','pints','fluidOz']:id==='patio'?['linear','area','angle']:id==='power'||id==='linear'||id==='knots'||id==='mpg'?[]:id==='tbToGb'?['terabytes','bytes','megabytes']:id==='terabytes'?['tbToGb','bytes','megabytes']:id==='bytes'?['megabytes','terabytes','tbToGb']:id==='megabytes'?['bytes','terabytes','tbToGb']:id==='pints'?['fluidOz','jug','mlCups','liquid']:id==='fluidOz'?['pints','jug','ounce','mlCups']:id==='gramCups'?['jug','mlCups','fluidOz','ounce']:id==='mlCups'?['gramCups','pints','fluidOz','jug']:dateTool?[]: id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
+const related: ToolId[] = id==='hoursToDays'?['daysToWeeks','weeksBetween','until','exam']:id==='weeksBetween'?['daysToWeeks','until','hoursToDays','birthday']:id==='daysToWeeks'?['weeksBetween','hoursToDays','until','graduation']:id==='graduation'?['until','weeksBetween','exam','birthYear']:id==='hebrew'?['birthDate','until','birthYear','birthday']:id==='freezing'?['heat','jug','pints','fluidOz']:id==='patio'?['linear','area','angle']:id==='power'||id==='linear'||id==='knots'||id==='mpg'?[]:id==='tbToGb'?['terabytes','bytes','megabytes']:id==='terabytes'?['tbToGb','bytes','megabytes']:id==='bytes'?['megabytes','terabytes','tbToGb']:id==='megabytes'?['bytes','terabytes','tbToGb']:id==='pints'?['fluidOz','jug','mlCups','liquid']:id==='fluidOz'?['pints','jug','ounce','mlCups']:id==='gramCups'?['jug','mlCups','fluidOz','ounce']:id==='mlCups'?['gramCups','pints','fluidOz','jug']:dateTool?[]: id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
   id==='pounds'?['weight','stone','kilos','ounce']:
   id==='ounce'?['jug','gramCups','fluidOz','pounds']:
   id==='stone'?['weight','kilos','pounds']:id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
@@ -66,7 +66,7 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
-    {id!=='birthDate' && <a class="link text-meta mt-2" id={id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='hebrew'||id==='freezing'||id==='exam'||id==='patio'||id==='pints'||id==='fluidOz'||cupChart||dateTool||massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{id==='hebrew'?'View Hebrew calendar for 5787':id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='freezing'||id==='exam'||id==='patio'||id==='pints'||id==='fluidOz'||cupChart||massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'||dateTool?sections[1][0]:'View reference table'} ↓</a>}
+    {id!=='birthDate' && <a class="link text-meta mt-2" id={id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='hebrew'||id==='freezing'||id==='exam'||id==='patio'||id==='hoursToDays'||id==='weeksBetween'||id==='daysToWeeks'||id==='graduation'||id==='pints'||id==='fluidOz'||cupChart||dateTool||massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{id==='hebrew'?'View Hebrew calendar for 5787':id==='exam'?'Extra time conversion chart':id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb'||id==='power'||id==='linear'||id==='knots'||id==='mpg'||id==='freezing'||id==='patio'||id==='hoursToDays'||id==='weeksBetween'||id==='daysToWeeks'||id==='graduation'||id==='pints'||id==='fluidOz'||cupChart||massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'||dateTool?sections[1][0]:'View reference table'} ↓</a>}
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
       {sections.map(([heading,body,index],position)=><section id={index===0?chartId:undefined} tabindex={(cupChart||massChart)&&index===0?-1:undefined}>
@@ -278,6 +278,13 @@ const schema={'@context':'https://schema.org','@graph':[
           </label>
           <button type="button" class="action" id="he-next-year" aria-label="Next Hebrew year">Next →</button>
         </div>}
+        {id==='daysToWeeks' && index===0 && <label id="d2w-band-wrap" class="block mt-3 max-w-full w-48">Day range
+          <select id="d2w-band">
+            <option value="all" selected>All days (1–366)</option>
+            <option value="short">Short (1–31 days)</option>
+            <option value="year">Longer (35–366 days)</option>
+          </select>
+        </label>}
         {id==='birthYear' && index===0 && <label class="block mt-3">Age range<select id="year-range" class="block max-w-full w-48">{Array.from({length:10},(_,i)=><option selected={i===1} value={i*10}>{i*10}–{i===9?100:i*10+9}</option>)}</select></label>}
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
@@ -706,6 +713,78 @@ const schema={'@context':'https://schema.org','@graph':[
           <p>For example, a 20 mm gap over a horizontal distance of 1 metre gives you a <strong>2% slope, or 1 in 50</strong>. Always measure both ends from the same reference height and take the horizontal distance between edges.</p>
         </section>
       </>}
+      {id==='hoursToDays' && <>
+        <section>
+          <h2>How many days is 10 hours?</h2>
+          <p><strong>10 hours is approximately 0.42 days</strong>, or just under half a day.</p>
+          <p>Half a day is 12 hours, so 10 hours is two hours short of that.</p>
+        </section>
+        <section>
+          <h2>How many days is 150 hours?</h2>
+          <p><strong>150 hours equals 6 days and 6 hours, or 6.25 days.</strong></p>
+          <p>If you’re calculating working time instead, 150 hours equals <strong>20 working days</strong> at 7.5 hours per day, or <strong>18 full working days and 6 hours</strong> at 8 hours per day.</p>
+        </section>
+        <section>
+          <h2>How many hours are in 5 days?</h2>
+          <p><strong>There are 120 hours in 5 days.</strong> Simply multiply the number of days by 24.</p>
+          <p class="font-semibold">5 × 24 = 120 hours</p>
+          <p class="mt-2">If your result from dividing hours by 24 includes a decimal, multiply that decimal part by 24 to find the remaining hours.</p>
+        </section>
+      </>}
+      {id==='weeksBetween' && <>
+        <section>
+          <h2>Should you include the end date?</h2>
+          <p>From Monday to the following Monday, the elapsed difference is <strong>7 days (1 week)</strong>.</p>
+          <p>If you count both the starting Monday and the ending Monday as calendar days, the total is <strong>8 days (1 week and 1 day)</strong>.</p>
+          <p>Leave “Include end date” unchecked for standard intervals (such as rent periods or deadlines). Tick it when counting full calendar days attended, such as holidays or training blocks.</p>
+        </section>
+        <section>
+          <h2>How to calculate weeks from a date</h2>
+          <p>To find out how many weeks ago a date was, enter the past date as the start date and select <strong>End: Today</strong>.</p>
+          <p>To see how many weeks remain until an upcoming event, select <strong>Start: Today</strong> and enter the future date as the end date.</p>
+        </section>
+      </>}
+      {id==='daysToWeeks' && <>
+        <section>
+          <h2>What is 20 days in weeks?</h2>
+          <p><strong>20 days is 2 weeks and 6 days.</strong></p>
+          <p>Two full weeks account for 14 days. Subtract those from 20 and you have 6 days left.</p>
+        </section>
+        <section>
+          <h2>How many weeks are in 25 days?</h2>
+          <p><strong>25 days equals 3 weeks and 4 days</strong>, or approximately <strong>3.57 weeks</strong>.</p>
+        </section>
+        <section>
+          <h2>How do you convert weeks back into days?</h2>
+          <p>Multiply the number of weeks by seven.</p>
+          <p>For example, four weeks contain <strong>28 days</strong> because <strong>4 × 7 = 28</strong>.</p>
+        </section>
+      </>}
+      {id==='graduation' && <>
+        <section>
+          <h2>What year will I graduate?</h2>
+          <p>Your likely completion year depends on when you started and how long your programme lasts.</p>
+          <ul class="list-disc pl-5 my-2 space-y-1">
+            <li><strong>Two-year course</strong> starting September 2024: typically completes around <strong>June 2026</strong> (academic year) or September 2026 (calendar duration).</li>
+            <li><strong>Three-year course</strong> starting September 2024: typically completes around <strong>June 2027</strong> (academic year) or September 2027 (calendar duration).</li>
+            <li><strong>Four-year course</strong> starting September 2024: typically completes around <strong>June 2028</strong> (academic year) or September 2028 (calendar duration).</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Is your graduation date the same as your course end date?</h2>
+          <p>Not usually. Completing your final teaching or exams, having your degree formally awarded and attending the graduation ceremony often take place weeks or months apart.</p>
+          <p>Always check your university’s official academic calendar for confirmed exam, award and ceremony dates.</p>
+        </section>
+        <section>
+          <h2>What can change your expected graduation date?</h2>
+          <ul class="list-disc pl-5 my-2 space-y-1">
+            <li><strong>Placement years</strong> — sandwich degrees typically add time for a year in industry.</li>
+            <li><strong>Foundation years</strong> — an initial preparation year extends total course length.</li>
+            <li><strong>Part-time study</strong> — spreading modules over more years shifts your completion year.</li>
+            <li><strong>Study breaks or extensions</strong> — pausing or repeating a term moves your finish date later.</li>
+          </ul>
+        </section>
+      </>}
       {furtherReading.map(({heading,paragraphs,topics})=><section>
         <h2 id={id==='heat' && heading==='How to convert kelvin back to Fahrenheit'?'reverse-example':undefined}>{heading}</h2>
         {paragraphs?.map(p=><p>{p}</p>)}
@@ -806,7 +885,7 @@ const schema={'@context':'https://schema.org','@graph':[
         <li><a class="link" href={path('until')}>How Many Days Until Calculator</a></li>
       </ul>
     </nav>}
-    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='hebrew'?{birthDate:'Birthday Calculator',until:'How Many Days Until Calculator',birthYear:'What Year Was I Born Calculator',birthday:'Half Birthday Calculator'}:id==='freezing'?{heat:'Fahrenheit to Kelvin Converter',jug:'Grams to ml Calculator',pints:'Pints to Litres Converter',fluidOz:'Ounces to ml Calculator'}:id==='patio'?{linear:'Linear Feet Calculator',area:'Square Inches Calculator',angle:'Degrees to Radians Converter'}:id==='bytes'?{megabytes:'MB to Bytes',terabytes:'GB to TB',tbToGb:'TB to GB'}:id==='megabytes'?{bytes:'Bytes to MB',terabytes:'GB to TB',tbToGb:'TB to GB'}:id==='terabytes'?{tbToGb:'TB to GB',bytes:'Bytes to MB',megabytes:'MB to Bytes'}:id==='tbToGb'?{terabytes:'GB to TB',bytes:'Bytes to MB',megabytes:'MB to Bytes'}:id==='pints'?{fluidOz:'Ounces to ml',jug:'Grams to ml',mlCups:'ml to Cups',liquid:'Litres to kg'}:id==='fluidOz'?{pints:'Pints to Litres',jug:'Grams to ml',ounce:'Ounces to Grams',mlCups:'ml to Cups'}:id==='gramCups'?{jug:'Grams to ml',mlCups:'ml to Cups',fluidOz:'Ounces to ml',ounce:'Ounces to Grams'}:id==='mlCups'?{gramCups:'Grams to Cups',pints:'Pints to Litres',fluidOz:'Ounces to ml',jug:'Grams to ml'}:id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:id==='kilos'?{pounds:'kg to Pounds'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:undefined}/></>}
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='hoursToDays'?{daysToWeeks:'Days to Weeks Calculator',weeksBetween:'Weeks Between Dates Calculator',until:'How Many Days Until Calculator',exam:'Exam Extra Time Calculator'}:id==='weeksBetween'?{daysToWeeks:'Days to Weeks Calculator',until:'How Many Days Until Calculator',hoursToDays:'Hours to Days Calculator',birthday:'Birthday Calculator'}:id==='daysToWeeks'?{weeksBetween:'Weeks Between Dates Calculator',hoursToDays:'Hours to Days Calculator',until:'How Many Days Until Calculator',graduation:'Graduation Date Calculator'}:id==='graduation'?{until:'How Many Days Until Calculator',weeksBetween:'Weeks Between Dates Calculator',exam:'Exam Extra Time Calculator',birthYear:'What Year Was I Born Calculator'}:id==='hebrew'?{birthDate:'Birthday Calculator',until:'How Many Days Until Calculator',birthYear:'What Year Was I Born Calculator',birthday:'Half Birthday Calculator'}:id==='freezing'?{heat:'Fahrenheit to Kelvin Converter',jug:'Grams to ml Calculator',pints:'Pints to Litres Converter',fluidOz:'Ounces to ml Calculator'}:id==='patio'?{linear:'Linear Feet Calculator',area:'Square Inches Calculator',angle:'Degrees to Radians Converter'}:id==='bytes'?{megabytes:'MB to Bytes',terabytes:'GB to TB',tbToGb:'TB to GB'}:id==='megabytes'?{bytes:'Bytes to MB',terabytes:'GB to TB',tbToGb:'TB to GB'}:id==='terabytes'?{tbToGb:'TB to GB',bytes:'Bytes to MB',megabytes:'MB to Bytes'}:id==='tbToGb'?{terabytes:'GB to TB',bytes:'Bytes to MB',megabytes:'MB to Bytes'}:id==='pints'?{fluidOz:'Ounces to ml',jug:'Grams to ml',mlCups:'ml to Cups',liquid:'Litres to kg'}:id==='fluidOz'?{pints:'Pints to Litres',jug:'Grams to ml',ounce:'Ounces to Grams',mlCups:'ml to Cups'}:id==='gramCups'?{jug:'Grams to ml',mlCups:'ml to Cups',fluidOz:'Ounces to ml',ounce:'Ounces to Grams'}:id==='mlCups'?{gramCups:'Grams to Cups',pints:'Pints to Litres',fluidOz:'Ounces to ml',jug:'Grams to ml'}:id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:id==='kilos'?{pounds:'kg to Pounds'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:undefined}/></>}
     {(id==='bytes'||id==='megabytes'||id==='terabytes'||id==='tbToGb') && <a class="link mt-2" href="/digital-storage/">All digital storage converters</a>}
     {id==='patio' && <a class="link mt-2" href="/maths-geometry/">Maths &amp; Geometry</a>}
     {id==='stone' && <a class="link mt-2" href="/weight-mass/">All weight and mass converters</a>}
@@ -866,9 +945,9 @@ const schema={'@context':'https://schema.org','@graph':[
     font-weight: 700;
   }
   :is(#power-links,#linear-links,#knots-links,#mpg-links,#exam-links) a {display:inline-flex;align-items:center;min-height:44px}
-  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"]) article section p + p {margin-block-start:.65rem}
-  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"]) .reference-frame table {min-inline-size:0;table-layout:auto}
-  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"]) .reference-frame :global(tr > :first-child) {inline-size:auto;min-inline-size:4.5rem;text-align:left}
+  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"],[data-tool="hoursToDays"],[data-tool="weeksBetween"],[data-tool="daysToWeeks"],[data-tool="graduation"]) article section p + p {margin-block-start:.65rem}
+  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"],[data-tool="hoursToDays"],[data-tool="weeksBetween"],[data-tool="daysToWeeks"],[data-tool="graduation"]) .reference-frame table {min-inline-size:0;table-layout:auto}
+  :is([data-tool="hebrew"],[data-tool="freezing"],[data-tool="exam"],[data-tool="patio"],[data-tool="hoursToDays"],[data-tool="weeksBetween"],[data-tool="daysToWeeks"],[data-tool="graduation"]) .reference-frame :global(tr > :first-child) {inline-size:auto;min-inline-size:4.5rem;text-align:left}
   .he-table-nav label {flex:0 0 8rem}
   .he-table-nav select {height:2.75rem;min-height:2.75rem}
   [data-tool="patio"] table[data-active-col="1"] :global(:is(th:nth-child(2), td:nth-child(2))),
