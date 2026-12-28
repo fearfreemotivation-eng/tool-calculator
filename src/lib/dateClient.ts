@@ -284,6 +284,11 @@ export function dateUI(id: string, change: (data: Values) => void) {
           ),
         );
       if (half || personal) {
+        const hideHelp=!!answer && !!v.year;
+        get('amount-help').hidden=hideHelp;
+        for(const key of ['amount','month','year']){
+          field(key).setAttribute('aria-describedby',hideHelp?'error':'amount-help error');
+        }
         text('countdown', answer?.countdown);
         text('date-note', answer?.note);
         if (answer?.note?.includes('½')) {

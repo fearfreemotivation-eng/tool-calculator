@@ -11,12 +11,15 @@ import { targetDate,instants } from './until';
 import {duration} from './civil';
 import { today } from './calendar';
 import { quantities, spaced } from './display';
+import { kilosReading } from './kilos';
+import { setupKilosChart } from './kilosChart';
 import { poundsReading, poundsTable } from './pounds';
 import { updateMassChart } from './massChart';
 const get = (id: string) => document.getElementById(id)!;
 const input = (name: string) => get(name) as HTMLInputElement;
 const root = get('calculator') as HTMLFieldSetElement;
 const id = root.dataset.id as keyof typeof forms;
+const kilosChart=id==='kilos'?setupKilosChart():undefined;
 const form = forms[id],
   fields = form.rows.flat();
 const swap = input('swap'),
@@ -45,7 +48,8 @@ function clear() {
   copy.classList.remove('copied');
   get('status').textContent = get('fallback').textContent = '';
 }
-function render(tick = false) {
+function render(tick = false,followRange=true) {
+  let stoneResult:ReturnType<typeof kilosReading>|undefined;
   const now = Date.now();
   const sameDay=date && lastDay===today(now);
   if(tick&&sameDay&&id==='birthDate'){
@@ -76,7 +80,15 @@ function render(tick = false) {
       throw Error('Complete the start time or clear it.');
     if (id === 'until' && input('time').validity.badInput)
       throw Error('Complete the time or clear it.');
-    if (id === 'pounds' && previous) {
+    if (id==='kilos'){
+      const source=previous && kilosReading(previous);
+      if(source){
+        Object.assign(values,source.swap);
+        input('amount').value=values.amount;
+        input('lb').value=values.lb;
+      }
+      answer=stoneResult=kilosReading(values,source?.mass);
+    } else if (id === 'pounds' && previous) {
       const reading = poundsReading(values, previous.amount);
       values.amount = input('amount').value = reading.generated;
       answer = reading;
@@ -254,7 +266,8 @@ function render(tick = false) {
         : ''),
     300,
   );
-  if (!date && id !== 'pounds') document.querySelectorAll('tbody tr').forEach((row, i) => {
+  if(kilosChart)kilosChart.render(values,stoneResult,followRange);
+  else if (!date && id !== 'pounds') document.querySelectorAll('tbody tr').forEach((row, i) => {
     if (
       !(reverse && (id === 'bytes' || id === 'megabytes')) &&
       answer?.key ===
@@ -285,6 +298,7 @@ function sync() {
 }
 function reset() {
   date?.reset();
+  kilosChart?.reset();
   remembered='';generated=false;
   previous = undefined;
   if (more) showUnits(false);
@@ -353,7 +367,7 @@ root.oninput = (e) => {
     if(field.id.startsWith('birth-'))values.amount=input('amount').value='';
     else values.preset='';
   }
-  render();
+  render(false,field.id!=='places');
 };
 get('reset').onclick = reset;
 if (swap)

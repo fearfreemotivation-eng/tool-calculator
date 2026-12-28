@@ -33,7 +33,7 @@ const {id}=Astro.props;
 const modified=['stone','heat','ounce','weight','pounds','area','height','angle','birthday','birthDate','birthYear','until'].includes(id)?'2026-12-27':id==='jug'?'2026-12-26':updated;
 const tool=tools[id];
 const {title,description,category,h1,name}=tool;
-const massChart=id==='weight'||id==='pounds';
+const massChart=id==='weight'||id==='pounds'||id==='kilos';
 const dateTool=['birthday','birthDate','until','birthYear'].includes(id);
 const related: ToolId[] = dateTool?[]: id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
   id==='pounds'?['weight','stone','kilos','ounce']:
@@ -115,6 +115,27 @@ const schema={'@context':'https://schema.org','@graph':[
           <p class="mt-2"><strong>10 × π ÷ 180 = π/18</strong></p>
           <p class="mt-2">As a decimal, that's approximately <strong>0.174533 radians</strong>.</p>
         </>}
+        {id==='kilos'&&position===0&&<>
+          <h3 class="mt-4 mb-1">How to convert stone and pounds to kg</h3>
+          <p>For example, imagine your bathroom scales show 10 stone 7 pounds.</p>
+          <p class="mt-4 font-semibold">Step 1 — Convert stone to pounds</p>
+          <p>There are 14 pounds in one stone. Multiply the number of stones by 14.</p>
+          <p class="mt-2 font-semibold">10 × 14 = 140 lb</p>
+          <p class="mt-4 font-semibold">Step 2 — Add the remaining pounds</p>
+          <p>Your scales also show 7 pounds, so add them to the total.</p>
+          <p class="mt-2 font-semibold">140 + 7 = 147 lb</p>
+          <p class="mt-4 font-semibold">Step 3 — Convert pounds to kilograms</p>
+          <p>One pound is equal to 0.45359237 kg. Multiply your total by this number.</p>
+          <p class="mt-2 font-semibold">147 × 0.45359237 ≈ 66.68 kg</p>
+          <p class="mt-3"><strong>10 stone 7 pounds is approximately 66.68 kg.</strong></p>
+        </>}
+        {id==='kilos'&&index===0&&<div class="mt-3 flex flex-wrap gap-2">
+          <label>Chart view<select id="stone-view" aria-controls="kilos-table" disabled>
+            <option value="all">Whole stones</option>
+            <option value="st">Stone and pounds</option>
+          </select></label>
+          <label hidden><span id="stone-band-label">Whole stones</span><select id="stone-band" aria-controls="kilos-table"></select></label>
+        </div>}
         {id==='area' && position===0 && <AreaGuide/>}
         {id==='height' && position===0 && <HeightGuide/>}
         {id==='height' && index===0 && <label class="block mt-3 max-w-full w-64">
@@ -139,7 +160,7 @@ const schema={'@context':'https://schema.org','@graph':[
         {index!==undefined && <p hidden class="scroll-hint text-meta text-muted mt-3">Scroll sideways to see all columns ↔</p>}
         {index!==undefined && <div class="reference-frame mt-4">
           <p class="text-meta"></p>
-          <table id={id==='angle'?'angle-table':id==='weight'?'weight-table':id==='area'?'area-table':id==='height'?'height-table':undefined} aria-labelledby={'caption-'+index} data-columns={grids[index].headers.length}>
+          <table id={id==='kilos'?'kilos-table':id==='angle'?'angle-table':id==='weight'?'weight-table':id==='area'?'area-table':id==='height'?'height-table':undefined} aria-labelledby={'caption-'+index} data-columns={grids[index].headers.length}>
             {id==='angle'?<caption class="text-meta text-muted text-left p-3">Decimal radians rounded to six decimal places.</caption>:id==='area'?<caption class="text-meta text-muted text-left p-3">Area for one piece. All measurements are in inches.</caption>:<caption class="sr-only" aria-labelledby={'caption-'+index}></caption>}
             <thead><tr>{grids[index].headers.map(h=><th scope="col">{h}</th>)}</tr></thead>
             <tbody>{grids[index].rows.map(([n,...cells])=><tr aria-current={(isMeasure(id)?rowKey(id,[n,...cells]):id==='gramCups'?n+'|'+cells[0]:String(n))===key && index===0 ? "true":undefined}><th scope="row" data-value={id==='heat'?n:undefined}>{id==='heat'?temperatureText(String(n)):n}</th>{cells.map(c=><td>{id==='heat'?temperatureText(String(c)):c}</td>)}</tr>)}</tbody>
@@ -216,7 +237,7 @@ const schema={'@context':'https://schema.org','@graph':[
         <li><a class="link" href="/temperature/">Temperature converters</a></li>
       </ul>
     </nav>}
-    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:id==='kilos'?{pounds:'kg to Pounds'}:undefined}/></>}
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:id==='kilos'?{pounds:'kg to Pounds'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:undefined}/></>}
     {id==='stone' && <a class="link mt-2" href="/weight-mass/">All weight and mass converters</a>}
     {id==='area' && <a class="link mt-2" href={'/'+category+'/'}>Maths &amp; Geometry Hub</a>}
     {id==='height' && <nav aria-label="More height links" class="flex flex-wrap gap-x-4 mt-2">
@@ -226,6 +247,7 @@ const schema={'@context':'https://schema.org','@graph':[
   </div>
 </Layout>
 <style>
+#kilos-table :global(tr > :first-child) {inline-size:48%}
   :is([data-tool="birthYear"],[data-tool="until"]) .reference-frame table {min-inline-size:0;table-layout:auto}
   :is([data-tool="birthYear"],[data-tool="until"]) .reference-frame :is(th,td){padding-inline:.25rem}
   :is([data-tool="birthYear"],[data-tool="until"]) .reference-frame tr > :first-child{inline-size:auto}

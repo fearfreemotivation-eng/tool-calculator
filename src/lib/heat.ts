@@ -1,4 +1,20 @@
-import { fmt, temperature } from './convert';
+import { absoluteZero, fahrenheitRatio, fmt, temperature } from './convert';
+import {exact} from './exact';
+
+// Compare the original swapped input to the row using the exact F/K equation.
+// This avoids treating a nearby value rounded to the same two digits as a match.
+export function matchesTemperature(value:number,row:number,reverse:boolean,original?:string){
+  if(!Number.isFinite(value))return false;
+  if(original===undefined)return value===row;
+  const raw=original.trim().replace('−','-').replace(/^\+/,'');
+  const f=reverse?raw:String(row);
+  const k=reverse?String(row):raw;
+  const offset=exact(-absoluteZero);
+  const shifted=f.startsWith('-')?offset.minus(f.slice(1)):offset.plus(f);
+  const left=shifted.times(fahrenheitRatio.numerator);
+  const right=exact(k.replace(/^-/,'')).times(fahrenheitRatio.denominator);
+  return left.n*right.d===right.n*left.d;
+}
 
 export const temperatureText = (value: string) => value.replace(/^-/, '−');
 

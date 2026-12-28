@@ -57,7 +57,7 @@ function renderWeightChart(followInput: boolean) {
   const stone = mode === 'st';
   const ranges = weightRanges(mode);
   const key = Number(reading?.key);
-  const position = Math.floor(stone ? key / lbPerStone : key);
+  const position = stone && reading && 'mass' in reading ? Number(reading.mass.over(lbPerStone).floor()) : Math.floor(key);
   if (range.dataset.mode !== mode) {
     range.dataset.mode = mode;
     get('range-label').textContent = stone ? 'Whole stones' : mode === 'lb' ? 'Pound range' : 'Kilogram range';
@@ -69,7 +69,7 @@ function renderWeightChart(followInput: boolean) {
   const title = stone ? 'Stones and Pounds to KG'
     : (mode === 'kg' ? 'KG' : 'Pounds') + ' to Stones and Pounds';
   updateMassChart(title + ' conversion chart', weightTable(mode, first, places),
-    key - (stone ? first * lbPerStone : first), first + ':' + places);
+    reading?.key===String(key) ? key - (stone ? first * lbPerStone : first) : -1, first + ':' + places);
 }
 if (range) range.onchange = () => renderWeightChart(false);
 
@@ -92,7 +92,7 @@ function render(followInput = true) {
   for (const input of root.querySelectorAll('input'))
     input.removeAttribute('aria-invalid');
   try {
-    reading = id === 'angle' ? read.angle(entry, previous) : id === 'height' ? read.height(entry, heightSource) : read[id](entry);
+    reading = id === 'weight' ? read.weight(entry,previous ? read.weight(previous).mass : undefined) : id === 'angle' ? read.angle(entry, previous) : id === 'height' ? read.height(entry, heightSource) : read[id](entry);
   } catch (e) {
     reading = undefined;
     error.textContent = (e as Error).message;
@@ -148,10 +148,14 @@ function sync() {
   render();
 }
 root.oninput = (event) => {
-  if (id === 'angle' && event.target === field('places')) {
+  if ((id === 'angle'||id==='weight') && event.target === field('places')) {
     entry.places = Number(field('places').value);
     if (previous) previous.places = entry.places;
-    render();
+    if(id==='weight'&&previous){
+      Object.assign(entry,read.weight(previous).swap);
+      amount.value=entry.raw;extra.value=entry.extra;
+    }
+    render(id!=='weight');
     return;
   }
   if (id === 'area' && (event.target === field('price') || event.target === field('basis'))) {

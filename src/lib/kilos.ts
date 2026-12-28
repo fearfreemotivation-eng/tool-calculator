@@ -1,9 +1,28 @@
-import { carryNote, kgPerLb, kgPerStone, lbPerStone, parse, parsePounds, pounds } from './convert';
-import { decimal, parts } from './measure';
-import { mixedWeight } from './weight';
-import { places, weightsAct, type ToolForm } from './toolForm';
+import { kgPerLb, kgPerStone, lbPerStone, pounds } from './convert';
+import { decimal } from './measure';
+import { mixedWeight, massReading } from './weight';
+import type { Exact } from './exact';
+import { places, weightsAct, type ToolForm, type Values } from './toolForm';
 const kg = (st: number, lb = 0) => decimal(pounds(st, lb) * kgPerLb, 2, true);
 const mixed = kg(10, 7);
+export function kilosReading(
+  { mode, amount, lb, places }: Values,
+  source?: Exact,
+) {
+  const m = massReading(mode, amount, lb, +places, source);
+  const reverse = mode === 'kg';
+  const whole = m.lb.over(lbPerStone).floor();
+  const left = m.lb.minus(whole * BigInt(lbPerStone));
+  return {
+    main: reverse ? m.mixed : m.kilos,
+    detail: m.detail,
+    mass: m.lb,
+    key: reverse ? m.kg.full(false) : whole + ' st ' + left.full(false) + ' lb',
+    swap: reverse
+      ? { mode: 'mixed', amount: m.stone, lb: m.left }
+      : { mode: 'kg', amount: m.kgInput, lb: '0' },
+  };
+}
 export const kilos: ToolForm = {
   rows: [
     [
@@ -21,43 +40,18 @@ export const kilos: ToolForm = {
     ],
     [
       { id: 'amount', label: 'Stone (st)', value: '10' },
-      { id: 'lb', label: 'Pounds (lb)', value: '', placeholder: '0', when: { mode: 'mixed' } },
+      {
+        id: 'lb',
+        label: 'Pounds (lb)',
+        value: '',
+        placeholder: '0',
+        when: { mode: 'mixed' },
+      },
     ],
   ],
-  helper: 'Enter whole stones or choose Decimal stone. Leave pounds blank for 0 lb.',
-  calculate({ mode, amount, lb, places }) {
-    const n = parse(amount),
-      rest = mode === 'mixed' ? parsePounds(lb) : 0,
-      d = +places;
-    if (n < 0 || rest < 0) throw Error('Enter a weight of zero or more.');
-    if (mode === 'mixed' && !Number.isInteger(n))
-      throw Error('Use whole stones. For 10.5 st, choose Decimal stone.');
-    const reverse = mode === 'kg';
-    const total = reverse ? n / kgPerLb : pounds(n, rest);
-    const [whole, left] = parts(total, lbPerStone, 12);
-    return {
-      main: reverse
-        ? mixedWeight(total, d)
-        : decimal(total * kgPerLb, d) + ' kg',
-      detail:
-        carryNote(n, rest, total) +
-        decimal(total, d) +
-        ' lb total · ' +
-        decimal(total / lbPerStone, d) +
-        ' st',
-      key: reverse ? undefined : mixedWeight(total, 12),
-      swap: reverse
-        ? { mode: 'mixed', amount: whole, lb: left }
-        : {
-            mode: 'kg',
-            amount: (total * kgPerLb).toLocaleString('en-GB', {
-              useGrouping: false,
-              maximumSignificantDigits: 17,
-            }),
-            lb: '0',
-          },
-    };
-  },
+  helper:
+    'Enter whole stones or choose Decimal stone. Leave pounds blank for 0 lb.',
+  calculate: (values) => kilosReading(values),
   table: {
     headers: ['Stone and pounds', 'Kilograms (kg)'],
     rows: Array.from({ length: 25 }, (_, i) => i + 1).flatMap((n) => {
@@ -66,28 +60,21 @@ export const kilos: ToolForm = {
     }),
   },
   guide: {
-    formula: 'kg = (14 × st + lb) × ' + kgPerLb,
     sections: [
       [
-        'From a scale reading to kilograms',
-        '1 st = 14 lb = ' +
-          decimal(kgPerStone, 8) +
-          ' kg. Count the pounds in the whole stones first, then add the pounds on the dial.',
+        'How to convert stone to kg',
+        "If your scales also show pounds, there's one extra step.",
       ],
-      ['Stone to kg chart', 'Kilograms are rounded to two decimal places.', 0],
+      [
+        'Stone to kg conversion chart',
+        'Kilograms are rounded to two decimal places.',
+        0,
+      ],
     ],
     furtherReading: [
       {
         heading: 'Worked examples',
         topics: [
-          [
-            '10 st 7 lb',
-            'The extra 7 lb makes half a stone. That gives ' +
-              pounds(10, 7) +
-              ' lb in all, or about ' +
-              mixed +
-              ' kg.',
-          ],
           [
             '10.7 st',
             'Here the fraction is seven tenths of a stone, or ' +

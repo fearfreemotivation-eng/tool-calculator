@@ -5,7 +5,7 @@ export const newTools = {
     title: 'Stones to Kilograms Conversion – Calculator & Chart',
     h1: 'Stone to kg Calculator',
     lead:
-      'Read the whole stones first, then count the pounds above that mark on your scales. If the display shows a single number such as 10.5 st, choose Decimal stone.',
+      'One stone is equal to about 6.35 kg. If you know your weight in stone, simply multiply it by 6.35029318 to get your weight in kilograms.',
     description:
       'Convert stone to kg instantly with our free calculator. Enter your weight in stones and pounds or decimal stone to get your result in kilograms.',
     name: 'Stones to kg',

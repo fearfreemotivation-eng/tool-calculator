@@ -1,5 +1,5 @@
 import { stoneSteps, stonePresets, poundPresets, stoneReading, stoneTitle, stoneChartHelp, WeightError } from './stone';
-import { direction, heatFormula, heatSteps, heatTitle, kelvinPresets, temperatureText } from './heat';
+import { matchesTemperature, direction, heatFormula, heatSteps, heatTitle, kelvinPresets, temperatureText } from './heat';
 import './tableOverflow';
 import { chartTitle, foodNotes, jugNumber } from './jug';
 import { parse, fmt } from './convert';
@@ -268,13 +268,14 @@ function update(refresh = false, editing = false) {
       error.hidden = false;
     }
   }
+  const matches=(value:number)=>id==='heat'?matchesTemperature(n,value,state.reverse,previous?.raw):n===value;
   const unit = suffix(id === 'heat' ? state : { ...state, reverse: false });
   if (get('quick')) get('quick').textContent = unit;
   for (const b of chips) {
     if (id !== 'stone') b.setAttribute('aria-label', b.textContent + ' ' + unit);
     b.setAttribute(
       'aria-pressed',
-      String((id === 'heat' || id === 'stone' || !state.reverse) && n === Number(b.dataset.preset)),
+      String((id === 'heat' || id === 'stone' || !state.reverse) && matches(Number(b.dataset.preset))),
     );
   }
   box.forEach((table, i) => {
@@ -284,7 +285,7 @@ function update(refresh = false, editing = false) {
       state.mode === 'oz' &&
       i === (id === 'jug' || id === 'heat' || id === 'stone' ? 0 : Number(state.reverse));
     for (const row of table.tBodies[0].rows) {
-      if (compatible && n === Number(id === 'heat' ? row.cells[0].dataset.value : row.cells[0].textContent))
+      if (compatible && matches(Number(id === 'heat' ? row.cells[0].dataset.value : row.cells[0].textContent)))
         row.setAttribute('aria-current', 'true');
       else row.removeAttribute('aria-current');
     }
@@ -308,7 +309,7 @@ function update(refresh = false, editing = false) {
       }
       [headers, ...rows].forEach((cells, j) => {
         const row = table.rows[j];
-        if ((id === 'heat' || id === 'stone') && j) {
+        if (id === 'stone' && j) {
           if (n === Number(cells[0])) row.setAttribute('aria-current', 'true');
           else row.removeAttribute('aria-current');
         }
@@ -323,6 +324,12 @@ function update(refresh = false, editing = false) {
           }),
         );
       });
+      if (id === 'heat') {
+        for(const row of table.tBodies[0].rows){
+          if(matches(Number(rows[row.sectionRowIndex][0])))row.setAttribute('aria-current','true');
+          else row.removeAttribute('aria-current');
+        }
+      }
     });
   } catch (e) {
     box.forEach((table) => {

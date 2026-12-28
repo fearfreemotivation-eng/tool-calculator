@@ -326,6 +326,19 @@ try {
         id !== 'stone' && id !== 'liquid' && id !== 'jug',
         url + ' amount-help',
       );
+      if(id==='birthday'||id==='birthDate'){
+        await fill('15');await el('#month').fill('1')
+        await el('#year').fill('2000')
+        assert(await el('#amount-help').isHidden())
+        assert.equal(await el('#year').getAttribute('aria-describedby'),'error')
+        await el('#year').fill('')
+        assert(await el('#amount-help').isVisible())
+        await el('#year').fill('2999')
+        assert(await el('#error').isVisible())
+        await el('#year').fill('2000')
+        await click('reset')
+        assert(await el('#amount-help').isVisible())
+      }
       if(id==='birthDate'){
         assert.equal(await el('article > section').count(),3);
         assert.equal(await el('#date-extras:visible').count(),0);
@@ -540,10 +553,27 @@ try {
         if(id==='kilos'){
           assert.equal(await el('#lb').inputValue(),'')
           assert.equal(await el('#lb').getAttribute('placeholder'),'0')
-          assert.equal(await el('#caption-0').innerText(),'Stone to kg chart')
+          assert.equal(await el('#caption-0').innerText(),'Stone to kg conversion chart')
+          assert.equal(await el('#chart-link').innerText(),'Stone to kg conversion chart ↓')
+          await click('swap')
+          assert.equal(await el('#amount').inputValue(),'63.50')
+          assert.equal(await el('#chart-link').innerText(),'Kg to stone and pounds conversion chart ↓')
+          await fill('70')
+          assert.equal(await el('tbody tr[aria-current] th').innerText(),'70')
+          await click('reset')
+          await select('stone-view','st')
+          await select('stone-band','12')
+          assert.equal(await el('tbody tr').count(),14)
+          assert.equal(await el('tbody tr:last-child th').innerText(),'12 st 13 lb')
+          assert.equal(await el('#amount').inputValue(),'10')
+          assert.equal(await el('tbody tr[aria-current]').count(),0)
           await fill('12');await result('76.2 kg')
           await fill('10');await el('#lb').fill('7')
           await click('swap');await result('10 st 7 lb')
+          assert.equal(await el('#amount').inputValue(),'66.68')
+          await select('places','4')
+          assert.equal(await el('#amount').inputValue(),'66.6781')
+          await select('places','2')
           await click('swap');await el('#lb').fill('14');await result('69.85 kg')
           assert.match((await el('#detail').innerText()).replaceAll('\u00a0',' '),/10 st 14 lb = 11 st 0 lb/)
           await fill('10.5')
@@ -609,6 +639,12 @@ try {
         assert(await el('#copy').isDisabled());
         await click('reset');
         if (id === 'weight') {
+          await click('swap')
+          assert.equal(await el('#extra').inputValue(),'0.32')
+          await select('places','3')
+          assert.equal(await el('#extra').inputValue(),'0.324')
+          await result('70 kg')
+          await click('reset')
           assert.equal(await el('#weight-range').inputValue(),'70')
           await select('weight-range','190')
           assert.equal(await el('#amount').inputValue(),'70')
@@ -1031,6 +1067,11 @@ try {
         assert.equal((await row(1))[1], '30.46');
       }
       if (id === 'heat') {
+        await fill('68');await click('swap')
+        assert.equal(await el('tbody tr[aria-current=true] th').innerText(),'293.15')
+        await fill('293.150000001')
+        assert.equal(await el('tbody tr[aria-current]').count(),0)
+        await click('reset')
         await fill('40');
         await click('sign');
         await result('233.15 K');
