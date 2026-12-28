@@ -1,5 +1,6 @@
 import { exact, picks } from './exact';
-import { cupResult, cupSources, customary, metric, fraction } from './cups';
+import { mlReading, cupTable, mlPresets } from './cupMeasures';
+import { cupSources, customary, metric } from './cups';
 import { places, type ToolForm } from './toolForm';
 const label = 240;
 const digits = places(6, 4);
@@ -17,7 +18,7 @@ export const mlCups: ToolForm = {
         options: {
           metric: 'Metric (250 ml)',
           label: 'US label (240 ml)',
-          us: 'US customary (236.5882365 ml)',
+          us: 'US customary (236.59 ml)',
           custom: 'Custom',
         },
       },
@@ -34,72 +35,23 @@ export const mlCups: ToolForm = {
     [{ id: 'amount', label: 'Millilitres (ml)', value: '80' }],
   ],
   helper: 'Match the cup size to the recipe or measuring jug.',
-  presets: picks([60, 80, 125, 240, 250]),
-  calculate(v) {
-    const factor =
-      v.basis === 'us'
-        ? customary
-        : exact(
-            v.basis === 'metric'
-              ? metric
-              : v.basis === 'label'
-                ? label
-                : v.custom,
-          );
-    const result = cupResult(v, factor, 'ml');
-    return { ...result, key: v.basis === 'custom' ? undefined : result.key };
-  },
-  table: {
-    headers: [
-      'ml',
-      'Metric cups (250 ml)',
-      'US label cups (240 ml)',
-      'US customary cups',
-    ],
-    rows: [30, 60, 80, 120, 125, 240, 250].map((n) => [
-      String(n),
-      exact(n).over(metric).full(),
-      fraction(exact(n).over(label)),
-      exact(n).over(customary).show(4),
-    ]),
-  },
+  presets: picks(mlPresets),
+  calculate: (v) => mlReading(v),
+  table: cupTable(false),
   guide: {
-    formula: 'Cups = millilitres ÷ millilitres per cup',
+    formula: 'Cups = Millilitres ÷ Millilitres per cup',
     sections: [
       [
-        'Finding the right cup',
-        'A metric cup holds 250 ml. US nutrition labels use 240 ml and a US customary cup holds ' +
-          customary.full() +
-          ' ml.',
+        'How to convert ml to cups',
+        "Imagine your recipe calls for 125 ml of milk and you're using a 250 ml measuring cup.",
       ],
       [
-        'Comparing cup sizes',
-        'The US customary column is rounded to four decimal places. The other two columns give exact amounts.',
+        'ml to cups conversion chart',
+        'Decimal values are rounded to four places where needed.',
         0,
       ],
     ],
     furtherReading: [
-      {
-        heading: 'Worked examples',
-        topics: [
-          [
-            'A metric cup',
-            '80 ÷ 250 = ' + example.over(metric).full() + ' cup.',
-          ],
-          [
-            'A US nutrition label',
-            '80 ÷ 240 = ' + fraction(example.over(label)) + ' cup.',
-          ],
-          [
-            'Using a third-cup scoop',
-            'One third of a metric cup holds about ' +
-              third.show(2) +
-              ' ml. That’s ' +
-              third.minus(example).show(2) +
-              ' ml over 80 ml.',
-          ],
-        ],
-      },
       {
         heading: 'Cups back to ml',
         paragraphs: [
@@ -111,11 +63,11 @@ export const mlCups: ToolForm = {
         topics: [
           [
             'Assuming every UK recipe uses the same cup',
-            'Check the author’s cup size. If the recipe gives millilitres, use the scale on a jug.',
+            'Check the capacity stamped on your measuring cup against the size in the recipe.',
           ],
           [
             'Treating a rounded scoop as exact',
-            'The ≈ symbol marks a nearby measure. The difference tells you how much to add or remove.',
+            'For baking, use the stated volume if the nearest scoop holds too much or too little.',
           ],
         ],
       },

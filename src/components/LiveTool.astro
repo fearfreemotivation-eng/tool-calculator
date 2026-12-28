@@ -3,7 +3,8 @@ import type {NewId} from '../newTools';
 import {forms} from '../lib/forms';
 import {initial} from '../lib/toolForm';
 import FallDiagram from './FallDiagram.astro';
-import {ingredients} from '../lib/gramCups';
+import CupMeasures from './CupMeasures.astro';
+import {groups,quickIngredients,gramReading} from '../lib/gramCups';
 import RunOptions from './RunOptions.astro';
 import Answer from './Answer.astro';
 import {spaced} from '../lib/display';
@@ -27,11 +28,16 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
       </div>
     </>}
     <div class="entry-panel" id="entry-panel" role={tabs?'tabpanel':undefined} aria-labelledby={tabs?'tab-'+tabs.value:undefined}>
+    {id==='gramCups'&&<div class="preset-list ingredients" role="group" aria-label="Quick ingredients">
+      {Object.entries(quickIngredients).map(([label,name])=><button type="button" data-ingredient={name} aria-pressed={name===values.ingredient}>{label}</button>)}
+    </div>}
     {form.rows.map((row,i)=>row[0].kind!=='tabs'&&<div class="fields">
       {row.map(f=><label hidden={!!f.when&&!Object.entries(f.when).every(([k,v])=>v.split(' ').includes(values[k]))}>
         <span id={f.id+'-label'}>{f.label}</span>
         {f.options?<select id={f.id} aria-describedby="error">{Object.entries(f.options).map(([key,text])=><option value={key} selected={key===f.value}>{text}</option>)}</select>
-          :f.kind==='ingredient'?<><input type="search" id="ingredient" list="ingredient-list" autocomplete="off" value={f.value} aria-describedby="error"/><datalist id="ingredient-list">{Object.keys(ingredients).map(name=><option value={name}/>)}</datalist></>
+          :f.kind==='ingredient'?<select id="ingredient" aria-describedby="error">
+            {groups.map(({group,names})=><optgroup label={group}>{names.map(name=><option selected={name===f.value}>{name}</option>)}</optgroup>)}
+          </select>
           :f.kind==='date'||f.kind==='time'?<input id={f.id} type={f.kind} value={f.value} autocomplete="off" aria-describedby="amount-help error"/>
           :<span class="number"><input id={f.id} value={f.value} placeholder={f.placeholder} autocomplete="off" inputmode={f.kind==='numeric'?'numeric':f.kind==='fraction'?'text':'decimal'} aria-describedby="amount-help error"/></span>}
       </label>)}
@@ -56,6 +62,8 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
   </div>
   <Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool||id==='exam'||id==='hebrew'} result={id==='pounds'?{...result,detail:support}:result} {label}>
     <Fragment slot="after-detail">
+      {id==='mlCups' && <CupMeasures/>}
+      {id==='gramCups' && <CupMeasures grams={Number(gramReading(values).cups.times(100).show(10,false))}/>}
       {dateTool&&<>
         <p id="countdown" class="text-brand font-semibold"></p>
         <p id="live-time" class="text-meta" aria-live="off"></p>
@@ -117,6 +125,32 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
   import '../lib/liveClient';
 </script>
 <style>
+@media (max-width: 47.99rem) and (max-height: 42rem) {
+  #calculator[data-id=gramCups]{padding-block:.5rem}
+  #calculator[data-id=gramCups] .converter-fields{row-gap:.25rem}
+  #calculator[data-id=gramCups] select{height:2.75rem;min-height:2.75rem}
+}
+#calculator[data-id=gramCups] .converter-fields,#calculator[data-id=gramCups] .actions{container-type:inline-size}
+#calculator[data-id=gramCups] .preset-list{display:grid;width:100%;gap:.375rem;grid-template-columns:repeat(6,minmax(44px,1fr))}
+#calculator[data-id=gramCups] .ingredients{grid-template-columns:repeat(5,minmax(0,1fr))}
+#calculator[data-id=gramCups] .preset-list button{padding-inline:0}
+#calculator[data-id=gramCups] :global(.answer){overflow-wrap:anywhere}
+#calculator[data-id=gramCups] select{padding-inline:.5rem 1.625rem;background-position:right .25rem center}
+@container (max-width: 300px){
+  #calculator[data-id=gramCups] #presets{grid-template-columns:repeat(3,1fr)}
+  #calculator[data-id=gramCups] .ingredients button{font-size:.8125rem}
+}
+#calculator[data-id=mlCups] :global(.answer){overflow-wrap:anywhere}
+#calculator[data-id=mlCups] :global(#detail::first-line){font-weight:600;color:var(--color-ink);font-size:1rem}
+#calculator[data-id=mlCups] #presets{width:100%;display:grid;grid-template-columns:repeat(12,1fr);gap:.375rem}
+#calculator[data-id=mlCups] #presets button{grid-column:span 3;padding-inline:0}
+#calculator[data-id=mlCups] #presets button:nth-child(n+5),#calculator[data-id=mlCups] #presets:has([hidden]) button{grid-column:span 4}
+#calculator[data-id=mlCups] #presets button[hidden]{display:none}
+#calculator[data-id=mlCups] .fields:has(#basis){flex-wrap:wrap}
+#calculator[data-id=mlCups] .fields label:has(#basis){flex:1 1 13rem}
+#calculator[data-id=mlCups] .fields label:has(#places){flex:1 1 5rem}
+[data-id=mlCups] #basis{padding-inline:.45rem 1.6rem;background-position:right .25rem center}
+
 #calculator[data-calendar] :global(.answer){overflow-wrap:anywhere}
 #calculator[data-id=birthday] :global(#copy svg){display:none}
 #calculator[data-id=birthday] :global(#copy){padding-inline:.375rem}

@@ -23,11 +23,11 @@ const browser = await chromium.launch({
 const errors = [],
   links = new Set();
 const batch4={bytes:6,megabytes:7,fluidOz:8,pounds:8,linear:9}
-const batch5={gramCups:6,mlCups:7,birthYear:10,patio:6,freezing:4}
+const batch5={gramCups:13,mlCups:16,birthYear:10,patio:6,freezing:4}
 const batch6={mpg:7,exam:7,knots:10,terabytes:10,hebrew:7}
 const expected = {
   mpg:'14.1602 km/L',exam:'00:22:30',knots:'57.539 mph',terabytes:'1 TB',hebrew:'19 Adar II 5787',
-  gramCups:'1 cup',mlCups:'0.32 cups',birthYear:'2008 or 2009',patio:'50 mm',freezing:'72 min',
+  gramCups:'0.9464 cups',mlCups:'0.32 cups',birthYear:'2008 or 2009',patio:'50 mm',freezing:'72 min',
   bytes:'1 MB',megabytes:'1,000,000 B',fluidOz:'28.41 UK ml',pounds:'0.440925 lb',linear:'10 ft',
   kilos:'63.5 kg', pints:'0.568 L',birthday:'1 July 2027',birthDate:'',power:'1150 W',until:'11 hours left',
   weight: '11 st 0.32 lb',
@@ -252,7 +252,7 @@ try {
           )),
       );
       assert.equal(await el('.ad').count(), ADS_ENABLED ? 2 : 0);
-      const questions = await el(id==='area'||id==='height'||id==='angle'||id==='birthday'||id==='birthYear'?'article details summary':'details summary').allTextContents();
+      const questions = await el(id==='area'||id==='height'||id==='angle'||id==='birthday'||id==='birthYear'||id==='mlCups'||id==='gramCups'?'article details summary':'details summary').allTextContents();
       assert.equal(questions.length, id==='birthDate'?6:toolFaqCount, id);
       assert.equal(new Set(questions).size, questions.length);
       const guide = await el(
@@ -311,7 +311,7 @@ try {
       const related = await el('main .cards a').evaluateAll(links => links.map(link => link.pathname));
       const datePeers={birthday:['until','birthYear','birthDate'],birthDate:['birthday','birthYear','until'],birthYear:['birthday','until','birthDate'],until:['birthday','birthYear']};
       if(id in datePeers)assert.deepEqual(await el('#date-links a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),[...datePeers[id].map(path),'/date-time/',...(id==='until'?['#caption-0']:[])]);
-      const peers = id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
+      const peers = id==='gramCups'?['jug','mlCups','fluidOz','ounce'].map(path):id==='mlCups'?['gramCups','pints','fluidOz','jug'].map(path):id in datePeers?datePeers[id].map(path):id==='angle'?[]:id==='height'?['linear'].map(path):id==='area'?['linear','patio'].map(path):id==='weight'?['pounds','kilos','stone'].map(path):
         id==='pounds'?['weight','stone','kilos','ounce'].map(path):id==='ounce'?['jug','gramCups','fluidOz','pounds'].map(path):
         id==='stone'?['weight','kilos','pounds'].map(path):id==='jug'?['gramCups','mlCups','fluidOz','liquid'].map(path):id==='liquid'?['jug','pints','fluidOz','pounds'].map(path):id==='kilos'?['stone','pounds','ounce','weight'].map(path):id==='exam'?[]:ids.filter(other => other !== id && tools[other].category === tools[id].category).map(path);
       assert(related.length <= 4 && !related.includes(url), url);
@@ -364,12 +364,12 @@ try {
           assert.equal(examples, 0);
           assert.doesNotMatch(guide, /Worked examples/i);
           assert.equal(await topics('How to convert Fahrenheit to kelvin').count(), 3);
-        } else if(id==='birthYear'){assert.equal(examples,0);assert.equal(await el('#age-example strong').count(),6)} else assert(examples > 0 && examples <= 3);
+        } else if(id==='gramCups'){assert.equal(examples,0);assert.equal(await topics('How to convert grams to cups').count(),1);assert.match(guide,/180 ÷ 120 = 1½ cups/)} else if(id==='mlCups'){assert.equal(examples,0);assert.equal(await topics('How to convert ml to cups').count(),1);assert.match(guide,/125 ÷ 250 = 0.5 cups/)} else if(id==='birthYear'){assert.equal(examples,0);assert.equal(await el('#age-example strong').count(),6)} else assert(examples > 0 && examples <= 3);
         assert(mistakes > 0 && mistakes <= 2);
         if (id === 'weight') assert.equal(mistakes, 1);
         const rows = {
           ...Object.fromEntries(Object.entries({...batch4,...batch5,...batch6}).map(([id,n])=>[id,[n]])),
-          kilos:[26],pints:[6],birthday:[3,6],power:[6],until:[4],
+          mlCups:[13,3],kilos:[26],pints:[6],birthday:[3,6],power:[6],until:[4],
           weight: [10],
           height: [10, 2],
           angle: [20],
@@ -447,14 +447,26 @@ try {
           await click('reset')
         }
         if(id==='gramCups'){
-          await el('#ingredient').fill('Granulated sugar');await fill('99');await result('0.5 cups')
+          assert.equal(await el('#ingredient option').count(),20)
+          await select('basis','us');await result('1 cup')
+          await fill('180');await result('1½ cups')
+          await el('#cup-options summary').press('Enter')
+          assert.equal(await el('#cup-part .liquid').getAttribute('height'),'50')
+          assert(await el('#cup-full').isVisible())
+          await select('ingredient','Granulated sugar');await fill('99');await result('½ cup')
+          assert.match(await el('#detail').innerText(),/0.5\s+cups/)
+          assert.equal(await el('[data-ingredient="Granulated sugar"]').getAttribute('aria-pressed'),'true')
           await click('swap');await result('99 g');await click('reset')
           await select('basis','metric');assert.notEqual(await el('#result').innerText(),'1 cup')
           await select('basis','custom');assert(await el('#copy').isDisabled())
           await el('#custom').fill('60');await result('2 cups')
         }
         if(id==='mlCups'){
-          assert.match(await el('#detail').innerText(),/3.33\sml over/)
+          assert.equal((await el('#detail').innerText()).replace(/\s+/g,' '),'Almost ⅓ cup A full ⅓ cup holds about 3.33 ml more.')
+          assert.equal(await el('#cup-exact').textContent(),'8⁄25 cup')
+          assert.equal(await el('#cup-part .liquid').getAttribute('height'),'32')
+          assert.equal(await el('#spoon-result').textContent(),'5 tablespoons + 1 teaspoon')
+          assert.equal(await el('tbody [aria-current] th').innerText(),'80')
           await click('swap');await result('80 ml');await click('swap');assert.equal(await el('#amount').inputValue(),'80')
           await select('basis','label');assert.match(await el('#detail').innerText(),/⅓/)
           await click('swap');await result('80 ml')
@@ -982,6 +994,12 @@ try {
         assert.equal(await el('th').first().innerText(), 'UK gallon');
       }
       if (id === 'jug') {
+        await select('food','Custom');await el('#custom').fill('1.1');await fill('110')
+        await result('100 ml');await click('swap');await result('110 g')
+        assert.equal(await el('tbody [aria-current] th').innerText(),'100')
+        await fill('100.00000000001')
+        assert.equal(await el('tbody [aria-current]').count(),0)
+        await click('reset')
         assert.deepEqual(await el('[data-food]').allTextContents(), ['Water', 'Milk', 'Flour', 'Sugar', 'Butter']);
         assert.equal(await el('#food option').count(), 21);
         assert.equal(await el('#food option').last().textContent(), 'Custom density');

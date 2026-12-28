@@ -1,6 +1,7 @@
 import { stoneSteps, stonePresets, poundPresets, stoneReading, stoneTitle, stoneChartHelp, WeightError } from './stone';
 import { matchesTemperature, direction, heatFormula, heatSteps, heatTitle, kelvinPresets, temperatureText } from './heat';
 import './tableOverflow';
+import { exact } from './exact';
 import { chartTitle, foodNotes, jugNumber } from './jug';
 import { parse, fmt } from './convert';
 import { amountHelp, ounceChart, ounceHelp, quantities, spaced, suffix, swapLabel } from './display';
@@ -268,7 +269,16 @@ function update(refresh = false, editing = false) {
       error.hidden = false;
     }
   }
-  const matches=(value:number)=>id==='heat'?matchesTemperature(n,value,state.reverse,previous?.raw):n===value;
+  const matches = (value: number) => {
+    if (id === 'heat') return matchesTemperature(n, value, state.reverse, previous?.raw);
+    if (id !== 'jug' || !Number.isFinite(n)) return n === value;
+    // Compare the typed decimal to the chart equation, before division rounds it.
+    const typed = exact((previous?.raw ?? state.raw).trim().replace(/^[+−-]/, ''));
+    if (!previous) return typed.minus(value).n === 0n;
+    const factor = state.food === 'Custom'
+      ? exact(state.custom.trim().replace(/^\+/, '')) : exact(density(state));
+    return (state.reverse ? typed.minus(factor.times(value)) : typed.times(factor).minus(value)).n === 0n;
+  };
   const unit = suffix(id === 'heat' ? state : { ...state, reverse: false });
   if (get('quick')) get('quick').textContent = unit;
   for (const b of chips) {
@@ -279,7 +289,7 @@ function update(refresh = false, editing = false) {
     );
   }
   box.forEach((table, i) => {
-    if (refresh && (id === 'heat' || id === 'stone')) return;
+    if (refresh && (id === 'heat' || id === 'stone' || id === 'jug')) return;
     const compatible =
       state.volume === 'L' &&
       state.mode === 'oz' &&
@@ -324,7 +334,7 @@ function update(refresh = false, editing = false) {
           }),
         );
       });
-      if (id === 'heat') {
+      if (id === 'heat' || id === 'jug') {
         for(const row of table.tBodies[0].rows){
           if(matches(Number(rows[row.sectionRowIndex][0])))row.setAttribute('aria-current','true');
           else row.removeAttribute('aria-current');

@@ -35,7 +35,8 @@ const tool=tools[id];
 const {title,description,category,h1,name}=tool;
 const massChart=id==='weight'||id==='pounds'||id==='kilos';
 const dateTool=['birthday','birthDate','until','birthYear'].includes(id);
-const related: ToolId[] = dateTool?[]: id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
+const cupChart=id==='mlCups'||id==='gramCups';
+const related: ToolId[] = id==='gramCups'?['jug','mlCups','fluidOz','ounce']:id==='mlCups'?['gramCups','pints','fluidOz','jug']:dateTool?[]: id==='angle'?[]:id==='height'?['linear']:id==='area'?['linear','patio']:id==='weight'?['pounds','kilos','stone']:
   id==='pounds'?['weight','stone','kilos','ounce']:
   id==='ounce'?['jug','gramCups','fluidOz','pounds']:
   id==='stone'?['weight','kilos','pounds']:id==='jug'?['gramCups','mlCups','fluidOz','liquid']:id==='liquid'?['jug','pints','fluidOz','pounds']:id==='kilos'?['stone','pounds','ounce','weight']:id==='exam'||id==='heat'?[]:[
@@ -43,7 +44,7 @@ const related: ToolId[] = dateTool?[]: id==='angle'?[]:id==='height'?['linear']:
   ...ids.filter(other => tools[other].category !== category && !['digital-storage','motoring','speed-pressure'].includes(category)),
 ].slice(0, 4);
 const {sections,formula,furtherReading,faq,sources}=isNew(id)?forms[id].guide:isMeasure(id)?measureGuides[id]:guides[id];
-const chartId=massChart?sections[1][0].toLowerCase().replaceAll(' ','-'):undefined;
+const chartId=massChart||cupChart?sections[1][0].toLowerCase().replaceAll(' ','-'):undefined;
 const grids=isNew(id)?[forms[id].table]:isMeasure(id)?[reference[id]]:tables(defaults(id));
 const key=isNew(id)?(dateTool?undefined:forms[id].calculate(initial(forms[id]),Date.now()).key):isMeasure(id)?read[id](initialEntry(id)).key:String(tools[id].initial);
 const url=absolute(path(id));
@@ -64,12 +65,17 @@ const schema={'@context':'https://schema.org','@graph':[
     <h1>{h1}</h1>
     <p class="intro">{tool.intro}</p>
     {isNew(id)?<LiveTool {id}/>:isMeasure(id)?<Measure {id}/>:<Calculator {id}/>}
-    {id!=='birthDate' && <a class="link text-meta mt-2" id={dateTool||massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'||dateTool?sections[1][0]:'View reference table'} ↓</a>}
+    {id!=='birthDate' && <a class="link text-meta mt-2" id={cupChart||dateTool||massChart||id==='angle'||id==='height'||id==='area'||id==='stone'||id==='heat'||id==='jug'||id==='ounce'?'chart-link':undefined} href={'#'+(chartId??'caption-0')}>{cupChart||massChart?sections[1][0].replace('Conversion Chart','conversion chart'):id==='ounce'?ounceChart(defaults(id)):id==='stone'?'Pounds to stone chart':id==='heat'||id==='jug'||id==='height'||id==='area'||id==='angle'||dateTool?sections[1][0]:'View reference table'} ↓</a>}
     {ADS_ENABLED && <div class="ad" aria-hidden="true"></div>}
     <article class="guide-grid">
-      {sections.map(([heading,body,index],position)=><section id={index===0?chartId:undefined} tabindex={massChart&&index===0?-1:undefined}>
+      {sections.map(([heading,body,index],position)=><section id={index===0?chartId:undefined} tabindex={(cupChart||massChart)&&index===0?-1:undefined}>
         <h2 tabindex={index!==undefined?-1:undefined} id={index!==undefined?'caption-'+index:id==='heat' && position===0?'guide':undefined}>{heading}</h2>
-        {position===0 && id!=='birthYear' && <p class="mb-2">{tool.lead}</p>}
+        {position===0 && id==='mlCups' && <p class="mb-2">To convert millilitres to cups, divide the amount in ml by the number of millilitres your measuring cup holds.</p>}
+        {position===0 && id==='gramCups' && <>
+          <p>How many cups you need depends on the ingredient. For example, the same weight of flour and sugar will fill different amounts of a measuring cup.</p>
+          <p>To convert grams to cups, divide the weight in grams by the weight of one cup of your ingredient.</p>
+        </>}
+        {position===0 && !cupChart && id!=='birthYear' && <p class="mb-2">{tool.lead}</p>}
         {id==='birthYear' && position===0 && <>
          <div id="age-example">{ageExample(today(Date.now())).map(parts=><p>{parts.map((part,i)=>i%2?<strong>{part}</strong>:part)}</p>)}</div>
          <p class="mt-3">{tool.lead}</p>
@@ -87,6 +93,7 @@ const schema={'@context':'https://schema.org','@graph':[
         {id==='liquid' && position===0 && <p class="mb-2">Simply multiply the number of litres by the weight of one litre.</p>}
         {id==='jug' && position===0 && <p class="mb-2">To convert grams to millilitres, divide the weight by the ingredient’s density.</p>}
         {position===0 && formula && <p class="mb-2 font-semibold">{formula}</p>}
+        {cupChart && position===0 && <h3>Example</h3>}
         {id==='stone' && position===0 && <h3 class="mt-4 mb-1">How to work it out in your head</h3>}
         {id==='heat' && position===0 ? <>
           <h3 class="mt-4">Step 1 — Subtract 32</h3>
@@ -114,6 +121,16 @@ const schema={'@context':'https://schema.org','@graph':[
           <p>To convert 10 degrees into radians, multiply 10 by π and divide by 180.</p>
           <p class="mt-2"><strong>10 × π ÷ 180 = π/18</strong></p>
           <p class="mt-2">As a decimal, that's approximately <strong>0.174533 radians</strong>.</p>
+        </>}
+        {id==='gramCups' && position===0 && <>
+          <p><strong>180 ÷ 120 = 1½ cups</strong></p>
+          <p><strong>You'll need one full cup and another half cup of flour.</strong></p>
+          <p>This example uses King Arthur’s US recipe weight of 120 g per cup. A 250 ml metric cup holds an estimated 126.8 g of the same flour.</p>
+        </>}
+        {id==='mlCups' && position===0 && <>
+          <p><strong>125 ÷ 250 = 0.5 cups</strong></p>
+          <p>You'll need half a cup of milk.</p>
+          <p>Check your recipe’s cup size. A metric cup holds 250 ml, a US label cup holds 240 ml and a US customary cup holds about 236.59 ml.</p>
         </>}
         {id==='kilos'&&position===0&&<>
           <h3 class="mt-4 mb-1">How to convert stone and pounds to kg</h3>
@@ -182,6 +199,51 @@ const schema={'@context':'https://schema.org','@graph':[
         <p>Imagine you're holding a 200 g packet of biscuits. That's the same as <strong>0.2 kg</strong>.</p>
         <p class="mt-2">If your kitchen scales display pounds, the packet would weigh approximately <strong>0.44 lb</strong>, or <strong>7.05 oz</strong>.</p>
       </section>}
+      {id==='mlCups' && <>
+        <section>
+          <h2 id="eighty">How much is 80 ml in cups?</h2>
+          <p><strong>80 ml is just under ⅓ of a metric cup.</strong></p>
+          <p>A full metric measuring cup holds 250 ml. If you divide it into three equal parts, each part holds about 83 ml.</p>
+          <p><strong>250 ÷ 3 = 83.33 ml (approximately)</strong></p>
+          <p>That's only 3.33 ml more than you need. So, if your recipe calls for 80 ml, simply fill a ⅓ cup measure slightly below the rim.</p>
+          <p>If you're using a different cup size, here's how the measurement changes.</p>
+          <p hidden class="scroll-hint text-meta text-muted">Scroll sideways to see all columns ↔</p>
+          <div class="reference-frame mt-4">
+            <table aria-labelledby="eighty" data-columns="2">
+              <thead><tr><th scope="col">Cup size</th><th scope="col">80 ml in cups</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Metric cup (250 ml)</th><td>0.32 cups</td></tr>
+                <tr><th scope="row">US label cup (240 ml)</th><td>Exactly ⅓ cup</td></tr>
+                <tr><th scope="row">US customary cup (236.59 ml)</th><td>Approximately 0.338 cups</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>How to measure 80 ml without a measuring cup</h2>
+          <p>Don't have a measuring cup handy? You can use measuring spoons instead.</p>
+          <ul class="list-disc pl-5 my-3">
+            <li>5 tablespoons × 15 ml = 75 ml</li>
+            <li>1 teaspoon × 5 ml = 5 ml</li>
+          </ul>
+          <p><strong>75 ml + 5 ml = 80 ml</strong></p>
+          <p>Use standard measuring spoons, as ordinary household spoons can vary in size.</p>
+        </section>
+      </>}
+      {id==='gramCups'&&<section>
+        <h2>Why do different ingredients give different results?</h2>
+        <p>Imagine filling two identical measuring cups, one with flour and the other with sugar. Both cups are full, but the sugar weighs considerably more.</p>
+        <p>That's because flour contains tiny pockets of air, while sugar crystals settle more closely together. This means the same weight of flour takes up more space than sugar.</p>
+        <p>For example, 100 g fills about 0.8333 cup of plain flour or 0.5051 cup of granulated sugar using the US recipe weights.</p>
+        <p>Even the way you fill your cup can change the result.</p>
+        <ul class="list-disc pl-5 my-3 space-y-2">
+          <li><strong>Flour.</strong> Spoon it into the cup and level the top with a knife. Scooping directly from the bag can pack in extra flour.</li>
+          <li><strong>Brown sugar.</strong> Press it down gently if your recipe calls for packed brown sugar.</li>
+          <li><strong>Icing sugar.</strong> Check whether your recipe asks for sifted or unsifted sugar.</li>
+          <li><strong>Butter.</strong> Press softened butter into the cup to remove air gaps.</li>
+        </ul>
+        <p>For baking, kitchen scales are usually more accurate. If you're using measuring cups, follow the preparation instructions in your recipe for more consistent results.</p>
+      </section>}
       {furtherReading.map(({heading,paragraphs,topics})=><section>
         <h2 id={id==='heat' && heading==='How to convert kelvin back to Fahrenheit'?'reverse-example':undefined}>{heading}</h2>
         {paragraphs?.map(p=><p>{p}</p>)}
@@ -208,6 +270,7 @@ const schema={'@context':'https://schema.org','@graph':[
       {faq.map(([question,answer])=><details class="border-t"><summary class="cursor-pointer py-3">{question}</summary><p class="pb-4 text-muted">{id==='birthDate'&&answer.includes('Half Birthday Calculator')?<>{answer.split('Half Birthday Calculator')[0]}<a class="link" href={path('birthday')}>Half Birthday Calculator</a>{answer.split('Half Birthday Calculator')[1]}</>:answer}</p></details>)}
       <h2>Sources</h2>
       {id==='liquid' && <p class="mb-2">Densities vary with temperature and composition. Vegetable oil uses the FAO/INFOODS figure for soya oil (0.927 kg/L). Temperature not specified by source.</p>}
+      {id==='gramCups' && <p class="mb-2">We scale US recipe weights from 236.5882365 ml to 250 ml for metric estimates. Grams to ml uses a separate wheat flour density of 0.521 g/ml. Golden syrup uses 350 g per metric cup. Vegetable oil uses soya oil. Honey and sunflower oil were measured at 20 °C.</p>}
       {id==='jug' && <p class="mb-2">These are estimates. We divide the weight per US cup by 236.5882365 ml for King Arthur ingredients and 350 g by 250 ml for golden syrup. Honey and sunflower oil were measured at 20 °C. The other sources give no temperature for the figures used here.</p>}
       {sources.map(([label,href])=><div><a class="link" href={href}>{label} ↗</a></div>)}
       <p class="mt-4 text-sm text-muted">Last updated <time datetime={modified}>{new Date(modified).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</time></p>
@@ -237,7 +300,7 @@ const schema={'@context':'https://schema.org','@graph':[
         <li><a class="link" href="/temperature/">Temperature converters</a></li>
       </ul>
     </nav>}
-    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:id==='kilos'?{pounds:'kg to Pounds'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:undefined}/></>}
+    {related.length>0&&<><h2>Related tools</h2><Tools list={related} labels={id==='gramCups'?{jug:'Grams to ml',mlCups:'ml to Cups',fluidOz:'Ounces to ml',ounce:'Ounces to Grams'}:id==='mlCups'?{gramCups:'Grams to Cups',pints:'Pints to Litres',fluidOz:'Ounces to ml',jug:'Grams to ml'}:id==='height'?{linear:'Linear Feet Calculator'}:id==='area'?{linear:'Linear Feet Calculator',patio:'Patio Slope Calculator'}:id==='kilos'?{pounds:'kg to Pounds'}:massChart?{weight:'KG to Stone and Pounds',pounds:'KG to Pounds',stone:'Pounds to Stone',kilos:'Stone to KG',ounce:'Ounces to Grams'}:id==='ounce'?{jug:'Grams to ml',gramCups:'Grams to cups',fluidOz:'Ounces to ml',pounds:'KG to Pounds'}:id==='jug'?{gramCups:'Grams to cups',mlCups:'Ml to cups',fluidOz:'Fluid ounces to ml',liquid:'Litres to kg'}:id==='liquid'?{jug:'Grams to ml',pints:'Pints to litres',fluidOz:'Fluid ounces to ml',pounds:'Kilograms to pounds'}:undefined}/></>}
     {id==='stone' && <a class="link mt-2" href="/weight-mass/">All weight and mass converters</a>}
     {id==='area' && <a class="link mt-2" href={'/'+category+'/'}>Maths &amp; Geometry Hub</a>}
     {id==='height' && <nav aria-label="More height links" class="flex flex-wrap gap-x-4 mt-2">
@@ -281,8 +344,12 @@ const schema={'@context':'https://schema.org','@graph':[
   [data-tool="exam"] table {min-inline-size:17.5rem}
   [data-tool="mpg"] table tr > :first-child {inline-size:4rem}
   [data-tool="gramCups"] table tr > :first-child {inline-size: 9rem;text-align:left}
-  [data-tool="mlCups"] table,[data-tool="patio"] table{min-inline-size:24rem}
-  [data-tool="mlCups"] table tr > :first-child {inline-size:4rem}
+  [data-tool="patio"] table{min-inline-size:24rem}
+  [data-tool="mlCups"] table[aria-labelledby="caption-0"] {min-inline-size:30rem}
+  [data-tool="mlCups"] table[data-columns="5"] {min-inline-size:36rem}
+  [data-tool="mlCups"] table tr > :first-child {inline-size:7rem}
+  [data-tool="mlCups"] table[data-columns="2"] tr > :first-child {inline-size:50%}
+  [data-tool="gramCups"] section p + p, [data-tool="mlCups"] section p + p {margin-block-start:.65rem}
   [data-tool="birthYear"] table tr > :first-child {inline-size:3.5rem}
   [data-tool="bytes"] table {min-inline-size: 30rem;table-layout:auto}
   [data-tool="bytes"] table tr > :first-child {inline-size:7rem}

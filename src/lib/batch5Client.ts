@@ -43,19 +43,7 @@ export function updateFields(
       label = 'Cups';
       help = 'Enter a decimal or a fraction such as 1/3.';
     }
-    if (id === 'mlCups') {
-      get('presets').hidden = reverse;
-      for (const b of document.querySelectorAll<HTMLElement>('[data-preset]')) {
-        b.setAttribute(
-          'aria-pressed',
-          String(
-            valid && !reverse && Number(v.amount) === Number(b.dataset.preset),
-          ),
-        );
-        b.setAttribute('aria-label', b.dataset.preset + ' ml');
-      }
-    } else if (!reverse && v.basis === 'custom')
-      help = 'Use the grams per cup given in your recipe.';
+    (get('amount') as HTMLInputElement).inputMode=reverse?'text':'decimal';
   } else if (id === 'patio') {
     const imperial = v.units === 'imperial';
     get('run-label').textContent = imperial ? 'Run (ft)' : 'Run (m)';

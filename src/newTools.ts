@@ -133,12 +133,12 @@ export const newTools = {
   gramCups: {
     category: 'kitchen-cooking',
     slug: 'grams-to-cups',
-    title: 'Grams to Cups Calculator - US and Metric Recipe Cups',
+    title: 'Grams to Cups Calculator – Flour, Sugar, Butter & More',
     h1: 'Grams to Cups Converter',
     lead:
-      'Weigh each ingredient separately and choose the cup size used in your recipe. For example, 100 g of plain flour takes up more space than 100 g of granulated sugar.',
+      'Choose an ingredient and enter the weight in grams to see how many cups you need.',
     description:
-      'Use the grams to cups calculator to measure a recipe ingredient in US or metric cups. Check the weight per cup or work backwards from cups to grams.',
+      'Convert grams to cups instantly with our free calculator. Find out how many cups of each ingredient you need for your recipe, even without kitchen scales.',
     name: 'Grams to cups',
     keywords: 'g gram cup flour butter sugar ingredients recipe baking',
     intro: 'Convert grams to US or metric cups for your chosen ingredient.',
@@ -146,12 +146,12 @@ export const newTools = {
   mlCups: {
     category: 'kitchen-cooking',
     slug: 'ml-to-cups',
-    title: 'Millilitres to Cups - US and Metric Cup Converter',
-    h1: 'Millilitres (ml) to Cups Converter',
+    title: 'ML to Cups Converter – Instant Results & Fractions',
+    h1: 'Millilitres to Cups Calculator',
     lead:
-      'Check the capacity stamped on your measuring cup. In a 250 ml metric cup, 80 ml fills just under a third of the cup.',
+      'Enter the amount in ml to see how much of a cup you need.',
     description:
-      'Convert millilitres to cups for a recipe or US nutrition label. Compare 80 ml in cups across three cup sizes and check how close it is to a third of a cup.',
+      'Convert ml to cups instantly with our free calculator. Get easy-to-use cup fractions so you can measure the right amount without a measuring jug.',
     name: 'ml to cups',
     keywords: 'millilitres milliliters cup metric US recipe volume',
     intro: 'Check how much of a cup your liquid fills.',

@@ -1,5 +1,9 @@
 import { batch6Fields, bindTabs, calendarMonths } from './batch6Client';
 import { ukDate } from './calendar';
+import {gramReading} from './gramCups';
+import {renderGramCups} from './gramCupClient';
+import { mlReading } from './cupMeasures';
+import { renderCups } from './cupClient';
 import { updateFields } from './batch5Client';
 import { setupRows } from './runRows';
 import './tableOverflow';
@@ -49,6 +53,8 @@ function clear() {
   get('status').textContent = get('fallback').textContent = '';
 }
 function render(tick = false,followRange=true) {
+  let gramsAnswer:ReturnType<typeof gramReading>|undefined;
+  let cupAnswer:ReturnType<typeof mlReading>|undefined;
   let stoneResult:ReturnType<typeof kilosReading>|undefined;
   const now = Date.now();
   const sameDay=date && lastDay===today(now);
@@ -80,7 +86,13 @@ function render(tick = false,followRange=true) {
       throw Error('Complete the start time or clear it.');
     if (id === 'until' && input('time').validity.badInput)
       throw Error('Complete the time or clear it.');
-    if (id==='kilos'){
+    if (id==='gramCups') {
+      if(previous) values.amount=input('amount').value=gramReading(previous).generated;
+      answer=gramsAnswer=gramReading(values,previous);
+    } else if (id==='mlCups') {
+      if(previous) values.amount=input('amount').value=mlReading(previous).generated;
+      answer=cupAnswer=mlReading(values,previous);
+    } else if (id==='kilos'){
       const source=previous && kilosReading(previous);
       if(source){
         Object.assign(values,source.swap);
@@ -266,14 +278,14 @@ function render(tick = false,followRange=true) {
         : ''),
     300,
   );
-  if(kilosChart)kilosChart.render(values,stoneResult,followRange);
+  if(id==='gramCups')renderGramCups(values,gramsAnswer);
+  else if(id==='mlCups')renderCups(values,cupAnswer);
+  else if(kilosChart)kilosChart.render(values,stoneResult,followRange);
   else if (!date && id !== 'pounds') document.querySelectorAll('tbody tr').forEach((row, i) => {
     if (
       !(reverse && (id === 'bytes' || id === 'megabytes')) &&
       answer?.key ===
-        (id === 'gramCups'
-          ? form.table.rows[i].slice(0, 2).join('|')
-          : form.table.rows[i][0])
+        form.table.rows[i][0]
     )
       row.setAttribute('aria-current', 'true');
     else row.removeAttribute('aria-current');
@@ -298,6 +310,7 @@ function sync() {
 }
 function reset() {
   date?.reset();
+  if(id==='mlCups'||id==='gramCups') root.querySelectorAll('details').forEach(d=>d.open=false);
   kilosChart?.reset();
   remembered='';generated=false;
   previous = undefined;
@@ -340,9 +353,13 @@ if (get('negative'))
       : '-' + field.value;
     field.dispatchEvent(new Event('input', { bubbles: true }));
   };
-if (id === 'gramCups')
-  input('ingredient').onfocus = () => input('ingredient').select();
 
+if(id==='gramCups') for(const button of root.querySelectorAll<HTMLButtonElement>('[data-ingredient]')){
+  button.onclick=()=>{
+    input('ingredient').value=button.dataset.ingredient!;
+    input('ingredient').dispatchEvent(new Event('input',{bubbles:true}));
+  };
+}
 root.oninput = (e) => {
   const field = e.target as HTMLInputElement;
   if (id === 'bytes' && field.id === 'file') {

@@ -50,13 +50,24 @@ function readCup(raw: string) {
     }
   return exact(value);
 }
-export function cupResult(v: Values, factor: Exact, unit: 'g' | 'ml') {
+export function cupAmounts(
+  v: Values,
+  factor: Exact,
+  unit: 'g' | 'ml',
+  source?: Exact,
+) {
   if (!factor.n) throw Error('Enter a cup size above zero.');
   const reverse = v.direction === 'reverse';
-  const input = reverse ? readCup(v.amount) : exact(v.amount);
+  const mixed = reverse && /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(v.amount.trim());
+  const input =
+    source ??
+    (mixed
+      ? exact(mixed[1]).plus(exact(mixed[2]).over(mixed[3]))
+      : reverse
+        ? readCup(v.amount)
+        : exact(v.amount));
   const cups = reverse ? input : input.over(factor);
   const quantity = reverse ? input.times(factor) : input;
-  const d = Number(v.places ?? 4);
   const options = unit === 'g' ? [8] : [8, 3];
   const closest = options
     .map((base) => cups.times(base).plus('.5').floor())
@@ -67,38 +78,5 @@ export function cupResult(v: Values, factor: Exact, unit: 'g' | 'ml') {
       return x.n * x.n * y.d * y.d <= y.n * y.n * x.d * x.d ? a : b;
     });
   const delta = closest.times(factor).minus(quantity);
-  const difference =
-    delta.n === 0n
-      ? '0 ' + unit + ' difference'
-      : new Exact(delta.n < 0n ? -delta.n : delta.n, delta.d).show(2) +
-        ' ' +
-        unit +
-        (delta.n > 0n ? ' over' : ' short');
-  const practical =
-    (delta.n ? '≈ ' : '') +
-    fraction(closest, true) +
-    (closest.n > 0n && closest.n <= closest.d ? ' cup' : ' cups') +
-    ' · ' +
-    difference;
-  const displayed = cups.show(d, false);
-  const result = reverse
-    ? quantity.show(d) + ' ' + unit
-    : displayed + (cups.n === cups.d ? ' cup' : ' cups');
-  const exactLine =
-    unit === 'ml'
-      ? 'Exact · ' +
-        fraction(cups) +
-        ' cup' +
-        (cups.n > cups.d ? 's' : '') +
-        '\n'
-      : '';
-  return {
-    main: result,
-    detail: exactLine + practical,
-    swap: {
-      amount: reverse ? quantity.show(20, false) : cups.full(false),
-      direction: reverse ? 'forward' : 'reverse',
-    },
-    key: reverse ? undefined : input.full(),
-  };
+  return { cups, quantity, closest, delta, input };
 }

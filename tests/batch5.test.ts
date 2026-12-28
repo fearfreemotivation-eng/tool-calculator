@@ -8,22 +8,21 @@ import { slope } from '../src/lib/patio';
 import { freeze, calibrate } from '../src/lib/freezing';
 const now = Date.parse('2026-12-21T12:00Z');
 const rows = {
-  gramCups: [
-    'Plain flour|60|½',
-    'Plain flour|120|1',
-    'Granulated sugar|198|1',
-    'Packed brown sugar|213|1',
-    'Unsifted icing sugar|113|1',
-    'Butter|113|½',
-  ],
+  gramCups:["30|0.2366","50|0.3943","60|0.4732","90|0.7098","100|0.7886","120|0.9464","125|0.9858","150|1.1829","180|1.4195","200|1.5773","240|1.8927","250|1.9716","300|2.3659"],
   mlCups: [
+    '15|0.06|1⁄16|0.0634',
     '30|0.12|⅛|0.1268',
+    '50|0.2|5⁄24|0.2113',
     '60|0.24|¼|0.2536',
     '80|0.32|⅓|0.3381',
+    '100|0.4|5⁄12|0.4227',
     '120|0.48|½|0.5072',
     '125|0.5|25⁄48|0.5283',
+    '150|0.6|⅝|0.634',
+    '200|0.8|5⁄6|0.8454',
     '240|0.96|1|1.0144',
     '250|1|25⁄24|1.0567',
+    '500|2|25⁄12|2.1134',
   ],
   birthYear: [
     '16|2010|2009',
@@ -62,23 +61,14 @@ for (const id of Object.keys(rows) as Id[]) {
 }
 it('uses the chart for each ingredient and accurate practical differences', () => {
   expect(customary.full()).toBe('236.5882365');
-  for (const row of rows.gramCups) {
-    const [ingredient, amount, cups] = row.split('|');
-    expect(run('gramCups', { amount, ingredient }).detail).toContain(
-      cups + ' cup',
-    );
-  }
-  expect(run('gramCups', { amount: '180' }).detail).toContain('1½ cups');
-  expect(
-    run('gramCups', { amount: '99', ingredient: 'Granulated sugar' }).detail,
-  ).toContain('½ cup');
-  expect(run('gramCups', { amount: '100' })).toMatchObject({
-    main: '0.8333 cups',
-    detail: expect.stringContaining('≈ ⅞ cup · 5 g over'),
-  });
-  expect(
-    run('gramCups', { amount: '100', ingredient: 'Granulated sugar' }).main,
-  ).toBe('0.5051 cups');
+  const us=(amount:string,ingredient='Plain flour')=>run('gramCups',{amount,ingredient,basis:'us'});
+  for(const [ingredient,amount,value] of [
+    ['Plain flour','60','½ cup'],['Plain flour','120','1 cup'],['Plain flour','180','1½ cups'],
+    ['Granulated sugar','198','1 cup'],['Granulated sugar','99','½ cup'],['Butter','113','½ cup'],
+    ['Packed brown sugar','213','1 cup'],['Unsifted icing sugar','113','1 cup']
+  ]) expect(us(amount,ingredient).main).toBe(value);
+  expect(us('100')).toMatchObject({main:'0.8333 cups',detail:expect.stringContaining('≈ ⅞ cup · 5 g over')});
+  expect(us('100','Granulated sugar').main).toBe('0.5051 cups');
   expect(run('gramCups', { basis: 'metric' }).main).toBe('0.9464 cups');
   expect(run('gramCups', { basis: 'custom', custom: '60' }).main).toBe(
     '2 cups',
@@ -92,7 +82,8 @@ it('uses the chart for each ingredient and accurate practical differences', () =
 it('distinguishes exact fractions from nearby scoops', () => {
   expect(run('mlCups')).toMatchObject({
     main: '0.32 cups',
-    detail: expect.stringContaining('8⁄25 cup\n≈ ⅓ cup · 3.33 ml over'),
+    exactText:'8⁄25 cup',
+    detail: 'Almost ⅓ cup\nA full ⅓ cup holds about 3.33 ml more.',
   });
   expect(run('mlCups', { basis: 'label' }).detail).not.toContain('≈');
   expect(run('mlCups', { amount: '250' }).main).toBe('1 cup');
