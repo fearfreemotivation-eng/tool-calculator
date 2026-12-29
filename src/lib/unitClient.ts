@@ -1,3 +1,4 @@
+import { consume } from './prefill';
 import './tableOverflow';
 import { exact, type Exact } from './exact';
 import {
@@ -285,5 +286,13 @@ if (id && isBatch(id)) {
   root.disabled = false;
   new ResizeObserver(fitInputs).observe(root);
   if (id === 'sqm') setupSpace({ lines, result, showChart });
-  else setup(id);
+  else {
+    setup(id);
+    const fill = consume();
+    if (fill) {
+      if (id === 'tons') input('type').value = fill.pair.startsWith('uk ') ? '1' : fill.pair.startsWith('us ') ? '2' : '0';
+      input('amount').value = fill.amount;
+      input('amount').dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
 }

@@ -1,3 +1,4 @@
+import { applyAmount } from './prefill';
 import './tableOverflow';
 import { renderAngle } from './angleClient';
 import type { MeasureId } from '../measureTools';
@@ -302,3 +303,5 @@ if (range) {
   range.disabled = false;
 }
 root.disabled = false;
+
+applyAmount();

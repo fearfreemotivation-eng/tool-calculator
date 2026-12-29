@@ -1,13 +1,14 @@
 ---
 import Tools from './Tools.astro';
-import {ids,tools,categories} from '../config';
+import {searchIndex} from '../lib/searchIndex';
+import {ids,tools,categories,path} from '../config';
 const {id,directory=false}=Astro.props;
 ---
-<div class="finder">
-  <label class="sr-only" for={id}>Search tools</label>
+<div class="finder" data-index={JSON.stringify(searchIndex)}>
+  <label class="sr-only" for={id}>Search tools, units or ingredients</label>
   <div class="relative max-w-search">
     <svg class="absolute top-4 left-4 text-muted" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
-    <input type="search" id={id} placeholder="Search by tool, unit or ingredient"/>
+    <input type="search" id={id} placeholder="Search tools or units"/>
     <button hidden class="icon absolute right-1 top-1" aria-label="Clear"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg></button>
   </div>
   <span role="status" class="sr-only"></span>
@@ -16,6 +17,8 @@ const {id,directory=false}=Astro.props;
     <Tools list={directory ? ['stone','jug','ounce','weight','pints','kilos'] : ids}/>
   </div>
   <h2 class="results" hidden={!directory}>Browse by category</h2>
+  <p hidden data-comparison>Let to buy means renting out your current home while buying another to live in. <a class="link inline-flex min-h-11 items-center" href={path('rental')+'#let-to-buy'}>Compare let to buy and buy to let</a>.</p>
+  <ul class="cards" data-matches hidden></ul>
   {Object.entries(categories).map(([key,[name]])=>
     <section hidden={!directory}>
       <h3 class="mt-5 mb-2"><a class="link" href={'/'+key+'/'}>{name}</a></h3>
@@ -24,31 +27,42 @@ const {id,directory=false}=Astro.props;
   )}
 </div>
 <script>
-  for(const root of document.querySelectorAll('.finder')){
+  import {comparison,createSearch} from '../lib/search';
+  for(const root of document.querySelectorAll<HTMLElement>('.finder')){
+    const match=createSearch(JSON.parse(root.dataset.index!));
     const input=root.querySelector('input')!, clear=root.querySelector('button')!;
     const heading=root.querySelector<HTMLElement>('.results')!;
+    const results=root.querySelector<HTMLElement>('[data-matches]')!;
+    const note=root.querySelector<HTMLElement>('[data-comparison]')!;
     const directory=!heading.hidden;
-    input.oninput=()=>{
-      const query=input.value.trim().toLowerCase().replace(/°\s+([fc])/g,'°$1');
-      const words=query.split(/[\s-]+/).filter(Boolean);
+    const groups=root.querySelectorAll('section');
+    const tiles=new Map(Array.from(root.querySelectorAll<HTMLAnchorElement>('section .tile'),
+      a=>[a.pathname,a.closest('li')!]));
+    function update(){
+      const query=input.value.trim();
+      const matches=match(query);
       clear.hidden=!input.value;
       root.querySelector<HTMLElement>('.initial')!.hidden=!!query;
-      let count=0;
-      for(const group of root.querySelectorAll('section')){
-        const start=count;
-        for(const tile of group.querySelectorAll<HTMLElement>('[data-search]')){
-          const tokens=tile.dataset.search!.split(/[\s-]+/);
-          tile.hidden=query ? !words.length || !words.every(w=>
-            w.length<=2 || w==='lbs' ? tokens.includes(w) : tokens.some(t=>t.startsWith(w))
-          ) : !directory;
-          if(!tile.hidden) count++;
-        }
-        group.hidden=count===start;
+      for(const group of groups) group.hidden=!!query||!directory;
+      note.hidden=!comparison(query);
+      results.hidden=!matches.length;
+      results.replaceChildren(...matches.map(({path,prefill})=>{
+        const tile=tiles.get(path)!.cloneNode(true) as HTMLElement;
+        if(prefill) tile.querySelector('a')!.hash='ps='+prefill.pair.replaceAll(' ','-')+':'+prefill.amount;
+        return tile;
+      }));
+      heading.hidden=(!query&&!directory)||!note.hidden;
+      heading.textContent=!query?'Browse by category':matches.length?'Matching tools':'No matches. Try a unit such as oz.';
+      root.querySelector('[role=status]')!.textContent=query?(matches.length===1?'1 tool found':matches.length+' tools found'):'';
+    }
+    input.oninput=update;
+    input.onkeydown=event=>{
+      if(event.key==='ArrowDown' && !event.altKey && !event.ctrlKey && !event.metaKey){
+        const first=(note.hidden ? results : note).querySelector('a');
+        if(first){event.preventDefault();first.focus()}
       }
-      heading.hidden=!query && !directory;
-      heading.textContent=!query?'Browse by category':count?'Matching tools':'No matches. Try a unit such as oz.';
-      root.querySelector('[role=status]')!.textContent=query?(count===1?'1 tool found':count+' tools found'):'';
     };
-    clear.onclick=()=>{input.value='';input.dispatchEvent(new Event('input'));input.focus()};
+    window.addEventListener('pageshow',update);
+    clear.onclick=()=>{input.value='';update();input.focus()};
   }
 </script>

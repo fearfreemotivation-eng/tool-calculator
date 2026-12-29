@@ -57,7 +57,7 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
       </div>}
       {row.map(f=><label hidden={!!f.when&&!Object.entries(f.when).every(([k,v])=>v.split(' ').includes(values[k]))}>
         <span id={f.id+'-label'}>{f.label}</span>
-        {f.options?<select id={f.id} aria-describedby="error">{Object.entries(f.options).map(([key,text])=><option value={key} selected={key===f.value}>{text}</option>)}</select>
+        {f.options?<select id={f.id} aria-describedby={f.id==='endMonth'?'amount-help error':'error'}>{Object.entries(f.options).map(([key,text])=><option value={key} selected={key===f.value}>{text}</option>)}</select>
           :f.kind==='ingredient' && id==='fluidOz'?<select id="ingredient" aria-describedby="error">
             {Object.entries(foodGroups).map(([label,names])=><optgroup {label}>{names.map(name=><option selected={name===f.value}>{name}</option>)}</optgroup>)}
             <option value="Custom">Custom density</option>
@@ -94,7 +94,7 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
       <p class="text-meta text-muted">For 29 February, we count down to the next actual leap day.</p>
     </div>}
     {id==='birthDate'&&<p id="rule-help" class="text-meta" hidden></p>}
-    {id!=='megabytes'&&id!=='terabytes'&&id!=='tbToGb'&&id!=='linear'&&id!=='knots'&&<p class="text-meta text-muted" id="amount-help">{form.helper}</p>}
+    {id!=='graduation'&&id!=='megabytes'&&id!=='terabytes'&&id!=='tbToGb'&&id!=='linear'&&id!=='knots'&&<p class="text-meta text-muted" id="amount-help">{form.helper}</p>}
     <p hidden id="error" role="alert"></p>
   </div>
   {id==='fluidOz'?<OunceAnswer/>:id==='bytes'?<BytesAnswer/>:id==='megabytes'?<MegabytesAnswer/>:id==='terabytes'?<TerabytesAnswer/>:id==='tbToGb'?<TbToGbAnswer/>:id==='power'?<PowerAnswer/>:id==='linear'?<LinearAnswer/>:id==='knots'?<KnotsAnswer/>:id==='mpg'?<MpgAnswer/>:id==='hebrew'?<HebrewAnswer/>:id==='freezing'?<FreezingAnswer/>:id==='exam'?<ExamAnswer/>:id==='patio'?<PatioAnswer/>:id==='hoursToDays'?<HoursToDaysAnswer/>:id==='weeksBetween'?<WeeksBetweenAnswer/>:id==='daysToWeeks'?<DaysToWeeksAnswer/>:id==='graduation'?<GraduationAnswer/>:<Answer copyLabel={id==='birthday'?'Copy date':undefined} plain={dateTool} result={id==='pounds'?{...result,detail:support}:result} {label}>
@@ -425,6 +425,12 @@ const label=id==='exam'?'Extra time':id==='birthday'?'Next half birthday':id==='
 .wb-today-row button{min-height:2.75rem;width:100%}
 .wb-check{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;cursor:pointer;font-size:var(--text-meta);font-weight:600}
 .wb-check input[type=checkbox]{width:1.25rem;height:1.25rem;min-width:1.25rem;accent-color:var(--color-brand)}
+@media(max-width:24rem){
+  #calculator[data-id=graduation]{padding-inline:.625rem;row-gap:.25rem}
+  #calculator[data-id=graduation] .entry-panel,
+  #calculator[data-id=graduation] .fields{row-gap:.25rem}
+  #calculator[data-id=graduation] .fields label > :is(select,.number){margin-top:0}
+}
 #calculator[data-id=graduation] .fields:has(#years){flex-wrap:wrap}
 #calculator[data-id=graduation] .fields:has(#years) label{flex:1 1 6.5rem;min-width:6rem}
 #calculator[data-id=graduation] .gr-adv{border-top:1px solid var(--color-line);padding-top:.25rem}

@@ -1,3 +1,4 @@
+import { consume } from './prefill';
 import { pintChart, pintInput, pintTitle } from './pints';
 import { ounceAmount, ounceReading } from './fluidOz';
 import { renderOunces } from './ounceClient';
@@ -659,7 +660,18 @@ async function copyResult(american = false) {
 }
 copy.onclick = () => copyResult();
 if (id === 'fluidOz') get('us-copy').onclick = () => copyResult(true);
-reset();
+function initialise() {
+  const fill = consume();
+  reset();
+  if (!fill) return;
+  if (id === 'kilos') {
+    values.mode = fill.amount.includes('.') ? 'decimal' : 'mixed';
+    values.lb = '0';
+  }
+  values.amount = fill.amount;
+  sync();
+}
+initialise();
 root.disabled = false;
 if(date){
  const tick=()=>{if(id==='until'||id==='birthDate'||lastDay!==today(Date.now()))render(true)};

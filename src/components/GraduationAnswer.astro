@@ -11,6 +11,7 @@ const g = computeGraduation(init, Date.now());
   </div>
   <output id="result" for="startMonth amount years extraMonths endMonth" aria-live="off">{g.endLabel}</output>
   <div id="detail" class="text-meta font-semibold text-ink">{g.courseBadge}</div>
+  <p id="amount-help" class="text-meta text-muted">{graduation.helper}</p>
   <div id="gr-progress-card" class="gr-card text-meta mt-2">
     <div class="gr-meta"><span>Start</span><strong id="gr-p-start">{g.startLabel}</strong></div>
     <div class="gr-meta"><span>Expected finish</span><strong id="gr-p-end">{g.endLabel}</strong></div>
@@ -37,6 +38,9 @@ const g = computeGraduation(init, Date.now());
   <span id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
 </div>
 <style>
+  @media(max-width:24rem){
+    .answer > div:first-child { gap:.25rem }
+  }
   .answer { container-type: inline-size; }
   #result { font-size: clamp(1.75rem, 10cqi, 2.75rem); line-height: 1.15; min-height: 0; padding-block: 0.25rem; }
   .gr-card {

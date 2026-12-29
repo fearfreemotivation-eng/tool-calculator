@@ -114,7 +114,7 @@ export const path = (id: ToolId) =>
 export const info = {
   about: [
     'About',
-    'Use these tools to convert weights, kitchen measures, temperatures, heights and speeds. Compare fuel economy and digital storage sizes or calculate electrical power, angles, area, linear feet and patio fall. In the kitchen you can also estimate water freezing time. The date and time tools cover birth years, half birthdays, countdowns, exam extra time and Hebrew calendar dates. Each guide explains the calculation and its assumptions.',
+    'Each guide explains the calculation and its assumptions.',
   ],
   privacy: [
     'Privacy',

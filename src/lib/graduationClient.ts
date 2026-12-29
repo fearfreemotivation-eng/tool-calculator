@@ -1,5 +1,6 @@
 import {
   computeGraduation,
+  graduation,
   graduationPresets,
   graduationSteps,
   graduationTableRows,
@@ -99,7 +100,7 @@ export function renderGraduation(v: Values, answer?: Answer) {
 
   get('amount-help').textContent = isCalendar
     ? 'Calendar mode adds the exact entered years and months to your starting month or date.'
-    : 'The default June completion month is an editable example — adjust it to match your course.';
+    : graduation.helper;
 
   const card = get('gr-progress-card');
   const calcBody = get('gr-calc-body');

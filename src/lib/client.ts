@@ -1,3 +1,4 @@
+import { applyAmount } from './prefill';
 import { stoneSteps, stonePresets, poundPresets, stoneReading, stoneTitle, stoneChartHelp, WeightError } from './stone';
 import { matchesTemperature, direction, heatFormula, heatSteps, heatTitle, kelvinPresets, temperatureText } from './heat';
 import './tableOverflow';
@@ -549,3 +550,5 @@ if (id === 'stone') {
 }
 
 (get('calculator') as HTMLFieldSetElement).disabled = false;
+
+applyAmount();

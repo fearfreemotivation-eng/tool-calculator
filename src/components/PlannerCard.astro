@@ -22,7 +22,7 @@ const formats=['Angle (°)','Gradient (%)','Decimal slope','Rise : Run']
 {rental?<><F id="mode" label="Estimate" options={['How much can I borrow?','What will my monthly payments be?']}/>
 <div class="pair"><F id="amount" label="Monthly rent (£)" v="1200"/><F id="price" label="Property price (£)" v="250000"/></div>
 <div class="pair" id="deposit-fields" hidden><F id="deposit" label="Deposit (£)" v="62500"/><F id="percent" label="Deposit (%)" v="25"/></div>
-<div id="payment-fields" hidden class="stack"></div></>:portion?<><label>More foods
+<div id="payment-fields" hidden class="stack"></div></>:portion?<><label>Choose a food
 <select id="food">{[...new Set(foods.map(f=>f.group))].map(g=><optgroup label={g}>{foods.map((f,i)=>g===f.group&&<option value={i}>{f.name}</option>)}</optgroup>)}<option value="custom">Custom portion</option></select></label>
 <div class="pair" id="personal" hidden><F id="food-name" label="Name (optional)" words/><F id="unit" label="Unit" options={['g','kg','ml','litres','items']}/></div>
 <div class="pair counts"><F id="amount" label="Adults" v="2" stepper count/><F id="meals" label="Meals" v="1" count/></div>

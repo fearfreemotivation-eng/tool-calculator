@@ -13,6 +13,7 @@ import {
   path,
   updated,
 } from '../src/config.ts';
+import {checkSearch} from './search.mjs';
 import { preview } from 'astro';
 const server = await preview({
   server: { host: '127.0.0.1', port: 0 },
@@ -214,7 +215,7 @@ try {
           assert.equal(await el('#categories a:visible').count(), w < 1024 ? 0 : Object.keys(categories).length);
         }
         await el('#search').fill('milk');
-        assert.equal(await el('[data-search]:visible').count(), 3);
+        assert.equal(await el('[data-search]:visible').count(), 6);
         for(const [term,key] of [['buy to rent mortgage','rental'],['portion calculator','portion'],['rise run','rise'],['us mpg to uk','ukMpg'],['square meter','sqm'],['tons to kg','tons'],['metric tonnes to tons','tonnes'],['metres to yards','yards'],['hours to days','hoursToDays'],['weeks between dates','weeksBetween'],['days to weeks','daysToWeeks'],['graduation date','graduation'],['mpg','mpg'],['exam extra time','exam'],['knots to mph','knots'],['gb to tb','terabytes'],['tb to gb','tbToGb'],['hebrew calendar','hebrew'],['grams to cups','gramCups'],['ml to cups','mlCups'],['birth year','birthYear'],['patio slope','patio'],['freezing time','freezing'],['bytes to mb','bytes'],['mb to bytes','megabytes'],['ounces to ml','fluidOz'],['kg to lb','pounds'],['linear feet','linear'],['stones to kilograms','kilos'],['pints','pints'],['half birthday','birthday'],['dob','birthDate'],['amps','power'],['days until','until']]){
           await el('#search').fill(term)
           assert(await el('[data-search]:visible a[href="'+path(key)+'"]').isVisible())
@@ -1284,8 +1285,8 @@ try {
         await visible('#result');
         await click('swap');
         await result('100 g');
-        assert.equal(await el('#chart-link').innerText(), 'Ml to grams conversion chart ↓');
-        assert.equal(await el('#caption-0').innerText(), 'Ml to grams conversion chart');
+        assert.equal(await el('#chart-link').innerText(), 'ml to Grams Conversion Chart ↓');
+        assert.equal(await el('#caption-0').innerText(), 'ml to Grams Conversion Chart');
         assert.equal(await el('tbody tr[aria-current] th').innerText(), '50');
         assert.equal((await row(4))[1], '100');
         await fill('50.001');
@@ -1365,6 +1366,7 @@ try {
     console.log(width, titles.size, 'pages + robots and sitemap');
     await page.close();
   }
+  await checkSearch(browser,base);
   const fallback=await browser.newPage()
   await fallback.addInitScript(()=>{
     const formatter=Intl.DateTimeFormat

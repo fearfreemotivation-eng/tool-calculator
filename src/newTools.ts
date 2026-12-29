@@ -326,7 +326,7 @@ export const newTools = {
   graduation: {
     category: 'date-time',
     slug: 'graduation-date-calculator',
-    intro: 'Enter when you started your course and how long it lasts to estimate when you’ll graduate.',
+    intro: 'Enter your course start date and duration to find out when you’ll graduate.',
     title: 'Graduation Date Calculator – When Will I Graduate?',
     h1: 'Graduation Date Calculator',
     lead: 'Your expected graduation date depends on when you started your course, how long it lasts and when your final academic year ends.',

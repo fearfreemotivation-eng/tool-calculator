@@ -50,7 +50,7 @@ export const foodNotes: Record<string, string> = {
 };
 
 export function chartTitle(reverse: boolean) {
-  return reverse ? 'Ml to grams conversion chart' : 'Grams to ml conversion chart';
+  return reverse ? 'ml to Grams Conversion Chart' : 'Grams to ml conversion chart';
 }
 
 export function jugNumber(value: number) {

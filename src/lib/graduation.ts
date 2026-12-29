@@ -370,7 +370,7 @@ export const graduation: ToolForm = {
     ],
   ],
   presets: Object.fromEntries(graduationPresets.map((y) => [`${y} yr${y === 1 ? '' : 's'}`, String(y)])),
-  helper: 'The default June completion month is an editable example — adjust it to match your course.',
+  helper: 'Change June if your course ends in another month.',
   calculate(v, now): Answer {
     const g = computeGraduation(v, now);
     return {

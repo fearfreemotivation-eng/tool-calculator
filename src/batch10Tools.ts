@@ -28,7 +28,7 @@ export const batch10Tools = {
     category: 'maths-geometry',
     slug: 'rise-over-run-calculator',
     title: 'Rise Over Run Calculator – Find Slope & Angle in Degrees',
-    h1: 'Rise and Run Calculator',
+    h1: 'Rise Over Run Calculator',
     intro:
       'Enter the vertical rise and horizontal run to see how steep the slope is.',
     description:
@@ -41,7 +41,7 @@ export const batch10Tools = {
     category: 'motoring',
     slug: 'mpg-uk-to-us',
     title: 'UK MPG Calculator – Work Out Your Car’s Fuel Economy',
-    h1: 'MPG Calculator UK',
+    h1: 'UK MPG Calculator',
     intro: 'Enter the miles you’ve driven and the litres of fuel you’ve used.',
     description:
       'UK MPG calculator – Calculate your car’s miles per gallon instantly using the distance travelled in miles and fuel used in litres.',
