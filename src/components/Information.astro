@@ -20,13 +20,18 @@ const mailto = 'mailto:' + CONTACT_EMAIL;
   <p>Email <a class="link" href={mailto}>{CONTACT_EMAIL}</a> with the page and figures you used. Our <a class="link" href="/contact/">example correction report</a> shows what helps.</p>
 </>}
 {page === 'contact' && <>
-  <p class="my-6">Email <a class="link" href={mailto}>{CONTACT_EMAIL}</a> to report an incorrect calculation or a technical problem, suggest a new calculator or share feedback.</p>
-  <h2>What should I include?</h2>
+  <p class="my-6">Email <a class="link" href={mailto}>{CONTACT_EMAIL}</a></p>
+  <h2>How do I report an incorrect result?</h2>
   <p class="mb-4">Give the calculator name or page address, the values you entered and the units or settings you chose. Tell us what you expected and what appeared instead.</p>
   <p class="mb-4">For example, “In the height converter I chose Feet and inches and entered 5 ft 10 in. I expected 177.8 cm, but the result stayed blank.”</p>
-  <p>If a button or page didn’t work, mention your browser and device. Use sample figures and leave out personal details.</p>
-  <h2>Missing an ingredient or measurement?</h2>
-  <p>Tell us what you’re measuring, which unit you have and which one you need. For a recipe, it helps to know the ingredient and how it’s prepared.</p>
+  <p class="mb-4">If the problem started after you pressed Swap, include the original value and units, then tell us what changed when you swapped back.</p>
+  <p>Use sample figures. Please leave out personal and financial details, including dates of birth, addresses and account numbers.</p>
+  <h2>Is something hard to read on your phone?</h2>
+  <p>Tell us which page you were on, the phone and browser you used and what you couldn’t see or tap. If turning your phone sideways made a difference, mention that too.</p>
+  <h2>Have you spotted an outdated reference?</h2>
+  <p>Send the page address and the line or table entry that needs checking. A link to the updated source helps us check the change.</p>
+  <h2>Missing a unit, ingredient or calculator?</h2>
+  <p>Tell us what you’re measuring, which unit you have and which one you need. For a recipe, it helps to know the ingredient and how it’s prepared. To suggest a new calculator, give us a simple example of the figures you’d start with and the answer you’d like to find.</p>
 </>}
 {page === 'privacy' && <>
   <p class="my-6">I run ProperSums independently. If you have a question about your information, email <a class="link" href={mailto}>{CONTACT_EMAIL}</a>.</p>

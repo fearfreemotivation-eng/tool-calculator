@@ -15,8 +15,10 @@ export async function checkSeo(browser, urls) {
   assert(!urls.includes('/404.html'));
   assert.deepEqual([...urls, '/404.html'].sort(), [...routes].sort());
   const robots = await readFile('dist/robots.txt', 'utf8');
-  assert(robots.includes('Sitemap: ' + absolute('/sitemap.xml')));
-  assert.match(robots, /^Allow: \/\s*$/m);
+  assert.equal(
+    robots,
+    ['User-agent: *', 'Allow: /', 'Disallow: /cdn-cgi/', '', 'Sitemap: ' + absolute('/sitemap.xml'), ''].join('\n'),
+  );
   const png = await readFile('dist/og.png');
   assert.equal(png.toString('ascii', 1, 4), 'PNG');
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);

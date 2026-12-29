@@ -10,37 +10,57 @@ const { page } = Astro.props;
     <h2>How do your scales show stone?</h2>
     <p class="mb-4">Check the symbols on your bathroom scales. One stone contains 14 pounds, so <strong>10.5 st means 10 st 7 lb</strong>. A display marked 10 st 5 lb is two pounds lighter.</p>
     <p class="mb-4">Choose the matching format when you <a class="link" href={path('kilos')}>convert stone to kg</a>. If your scales show kilograms, you can <a class="link" href={path('weight')}>see stone and pounds together</a> or read the total in pounds for a form marked lb.</p>
+    <h2>What should I put on a form?</h2>
+    <p class="mb-4">If the form asks for kilograms, use the full reading from your scales. For 10 st 7 lb, enter 10 in the stone box and 7 in the pounds box. The result is 66.68 kg to two decimal places. If the form only accepts whole kilograms, round at the end to 67 kg.</p>
+    <p>If you weigh exactly 10 stone, you can leave the pounds box blank. If the display says 10.5 st, choose Decimal stone and enter 10.5.</p>
     <h2>Which unit is on the label?</h2>
     <p class="mb-4">On food packaging, oz measures weight. Fluid ounces (fl oz) measure volume, so you need the ingredient to find the weight in grams.</p>
+    <p class="mb-4">For a parcel, weigh everything together, including the packaging. If the scales read 750 g and the postage form asks for pounds, enter 0.75 in the <a class="link" href={path('pounds')}>kg to lb converter</a>.</p>
     <p>For bulk deliveries, a metric tonne weighs 1,000 kg. A UK long ton weighs about 1,016 kg and a US short ton about 907 kg. Check which <a class="link" href={path('tons')}>type of ton</a> the supplier quotes.</p>
   </>}
   {page === 'kitchen-cooking' && <>
     <h2>Should I use scales or a jug?</h2>
     <p class="mb-4">Use scales for grams (weight) and a jug for millilitres (volume). To <a class="link" href={path('jug')}>convert grams to ml</a>, choose the ingredient first. Each millilitre of milk weighs about {densities.Milk} g, compared with {densities.Water} g for water.</p>
-    <p>For pancake batter, 206 g of milk comes to about 200 ml. Weigh the flour if you can. Packing it down puts more flour in the same cup.</p>
+    <p class="mb-4">For pancake batter, 206 g of milk comes to about 200 ml. Weigh the flour if you can. Packing it down puts more flour in the same cup.</p>
+    <p class="mb-4">If you only have a jug, choose milk and enter the weight from the recipe. Stand the jug on a level worktop and read the scale at eye level. If the level sits between two marks, the measurement will be approximate.</p>
     <h2>Which cup does the recipe use?</h2>
     <p class="mb-4">A metric cup holds 250 ml. A US customary cup holds about 237 ml. Match the recipe’s cup size when <a class="link" href={path('gramCups')}>converting grams to cups</a>. If you already know the volume, use <a class="link" href={path('mlCups')}>ml to cups</a>.</p>
-    <p>Cooking for guests? Choose dried or cooked pasta in the <a class="link" href={path('portion')}>portion calculator</a> and enter how many people will eat.</p>
+    <p class="mb-4">Look for a note at the start of the recipe or in the front of the book. If it gives both cups and millilitres, follow the millilitre quantity on your jug. For flour, stir it gently, spoon it into a measuring cup and level the top with the back of a knife.</p>
+    <h2>How much pasta should I weigh out?</h2>
+    <p class="mb-4">Cooking for guests? Choose dried or cooked pasta in the <a class="link" href={path('portion')}>portion calculator</a> and enter how many people will eat.</p>
+    <p>For four adults, the starting portion of 75 g each gives 300 g of dried pasta for one meal. Weigh it before boiling. Pasta absorbs water as it cooks, so use the cooked option if you’re dividing up leftovers.</p>
   </>}
   {page === 'temperature' && <>
     <h2>What does 68 °F feel like?</h2>
     <p class="mb-4">It’s 20 °C, a typical room temperature. UK forecasts use Celsius (°C), while an American thermostat might show Fahrenheit (°F). In a science question, you might see the same temperature written as 293.15 K. Kelvin uses a capital K without a degree sign.</p>
     <p>Enter the Fahrenheit reading in the <a class="link" href={path('heat')}>Fahrenheit to kelvin converter</a>. Choose Swap if you’re starting with kelvin. Both directions show Celsius alongside the answer.</p>
+    <h2>Can a negative reading give a positive answer?</h2>
+    <p class="mb-4">Yes. If a thermometer shows −4 °F, keep the minus sign when you enter the reading. The Celsius result is −20 °C and the kelvin result is 253.15 K. That’s 20 K below the freezing point of water.</p>
+    <p>Check the letter beside the number before you start. If the thermometer actually says −4 °C, you’re only four degrees below freezing. In that case, add 273.15 to the Celsius reading to get 269.15 K.</p>
     <h2>How much has the temperature changed?</h2>
-    <p>Water freezes at about 32 °F (0 °C or 273.15 K). A rise from 32 °F to 68 °F is a change of 36 °F, 20 °C or 20 K. Convert the two readings separately, then subtract.</p>
+    <p class="mb-4">Water freezes at about 32 °F (0 °C or 273.15 K). A rise from 32 °F to 68 °F is a change of 36 °F, 20 °C or 20 K. Subtract the starting reading from the final reading on each scale.</p>
+    <p>If a question gives just the change, divide the Fahrenheit change by 1.8. For example, a fall of 9 °F means a fall of 5 K. Typing 9 into the converter would give you the temperature at 9 °F.</p>
   </>}
   {page === 'length-height' && <>
     <h2>Is 5.10 feet the same as 5 ft 10 in?</h2>
     <p class="mb-4">No. <strong>5 ft 10 in is 177.8 cm</strong>. There are 12 inches in a foot, so the 10 inches take you most of the way to 6 feet.</p>
     <p>In decimal feet, 5.10 means 5 feet plus a tenth of a foot. That adds just 1.2 inches, giving about 155.45 cm. Choose “Feet and inches” in the <a class="link" href={path('height')}>height converter</a> for separate measurements. You can also start with metres or centimetres.</p>
+    <h2>Which marks should I read on the tape?</h2>
+    <p>On a metric tape with ten small divisions to each centimetre, each division is a millimetre. If the mark falls six divisions past 172 cm, enter 172.6 cm. If you’ve started at the 10 cm mark because the end of the tape is damaged, subtract 10 cm from the reading first.</p>
     <h2>How long is the garden boundary?</h2>
-    <p>For one straight stretch, <a class="link" href={path('yards')}>convert metres to yards</a> to compare with a supplier’s quote. For several sides, use the <a class="link" href={path('linear')}>linear feet calculator</a> to add the lengths. Leave out gaps for gates.</p>
+    <p class="mb-4">For one straight stretch, <a class="link" href={path('yards')}>convert metres to yards</a> to compare with a supplier’s quote. For several sides, use the <a class="link" href={path('linear')}>linear feet calculator</a> to add the lengths. Leave out gaps for gates.</p>
+    <p class="mb-4">Suppose the back fence measures 8 m and each side measures 5 m. A 1 m gate sits within the back fence. Under Individual lengths, choose metres and enter 7 m once and 5 m with a quantity of two.</p>
+    <p>That gives 17 m of fencing before any extra allowance. If you measured the two stretches either side of the gate separately, you’ve already left the gap out.</p>
   </>}
   {page === 'maths-geometry' && <>
     <h2>How much floor will the material cover?</h2>
-    <p class="mb-4">Length measures one edge. Area measures the surface inside. A rectangular room 4 m long and 3 m wide covers 12 m². Use <a class="link" href={path('sqm')}>square metres</a> for flooring priced per m² or <a class="link" href={path('area')}>square inches</a> for small pieces cut to imperial sizes.</p>
+    <p class="mb-4">Length measures one edge. Area measures the surface inside. Use <a class="link" href={path('sqm')}>square metres</a> for flooring priced per m² or <a class="link" href={path('area')}>square inches</a> for small pieces cut to imperial sizes.</p>
+    <h2>Where should I split an L-shaped room?</h2>
+    <p class="mb-4">Sketch the outline and draw a line from the inside corner straight across to an outside edge of the sketch. Measure the two rectangles on either side of the line. Make sure the rectangles meet at the line without overlapping.</p>
+    <p class="mb-4">For example, start with a 4 m by 3 m rectangle covering 12 m². Choose Add another area for a 2 m by 1.5 m alcove. The alcove adds 3 m², bringing the total to <strong>15 m²</strong>.</p>
+    <p>Leaving a built-in cupboard untouched? If its footprint is included in your measurements, choose Subtract an area. A cupboard 2 m wide and 50 cm deep takes up 1 m², leaving 14 m² to cover. Select cm beside the width if you enter 50.</p>
     <h2>How do I measure a slope?</h2>
-    <p class="mb-4">Rise is the vertical change. Run is the horizontal distance across the ground. A rise of 10 cm over a run of 200 cm gives a 5% gradient.</p>
+    <p class="mb-4">Rise is the vertical change. Measure the run horizontally. A tape laid along the slope will give a longer reading. A rise of 10 cm over a run of 200 cm gives a 5% gradient.</p>
     <p>Use <a class="link" href={path('rise')}>rise over run</a> for the angle in degrees or <a class="link" href={path('patio')}>patio pitch</a> for the drop across a patio at a chosen gradient. If a formula asks for radians, <a class="link" href={path('angle')}>convert the angle</a> using the degree reading.</p>
   </>}
   {page === 'date-time' && <>
@@ -60,13 +80,21 @@ const { page } = Astro.props;
     <h2>Why was a 5 MB file rejected?</h2>
     <p class="mb-4">A file of 5,000,100 bytes can appear as 5.00 MB after rounding. It’s still 100 bytes over a strict 5 MB limit. <a class="link" href={path('bytes')}>Check the file size</a> using the byte count in its properties or select the file on your device.</p>
     <p>Check the unit on the upload form too. A decimal megabyte (MB) contains 1,000,000 bytes. A binary mebibyte (MiB) contains 1,048,576. You can <a class="link" href={path('megabytes')}>turn either limit into bytes</a> for an exact comparison.</p>
+    <h2>Does the limit apply to each file?</h2>
+    <p class="mb-4">Look for “per file” or “in total” beside the upload button. A 3 MB scan and a 2.4 MB photo both fit a 5 MB limit per file. Together they come to 5.4 MB, so they exceed a 5 MB limit for the whole application.</p>
+    <p>For a combined limit, check each file in turn and add the byte counts before rounding. Enter the total in the bytes box and choose the upload limit in MB. Selecting a file here only reads its size. The file stays on your device.</p>
     <h2>Will a folder fit on the drive?</h2>
-    <p>Compare the folder size with the free space left. In decimal units, 1,000 MB make a gigabyte (GB) and <a class="link" href={path('terabytes')}>1,000 GB make a terabyte (TB)</a>. For binary units, 1,024 GiB make 1 TiB.</p>
+    <p class="mb-4">Compare the folder size with the free space left. In decimal units, 1,000 MB make a gigabyte (GB) and <a class="link" href={path('terabytes')}>1,000 GB make a terabyte (TB)</a>. For binary units, 1,024 GiB make 1 TiB.</p>
+    <p>If you have 0.12 TB free, <a class="link" href={path('tbToGb')}>convert the free space to GB</a> first. That gives you 120 GB. A 75 GB folder would leave about 45 GB free.</p>
   </>}
   {page === 'electrical' && <>
     <h2>How many watts is 2 amps?</h2>
     <p class="mb-4">It depends on the voltage. Amps (A) measure the current flowing, volts (V) measure the electrical push behind it and watts (W) measure how quickly energy is transferred.</p>
     <p>On a DC charger output, 2 A at 5 V gives 10 W. At 9 V, the same current gives 18 W. To <a class="link" href={path('power')}>calculate watts from amps</a>, pick a voltage and current from the same output line on the label.</p>
+    <h2>Which figures do I use on a charger?</h2>
+    <p class="mb-4">Use the output line to find the power the charger can supply to your device. The input line describes what the charger takes from the socket. Some energy is lost as heat, so the two power figures can differ.</p>
+    <p class="mb-4">If the label lists several DC outputs, choose DC and use one pair of figures at a time. The 5 V and 9 V options on the same port are alternatives. Adding 10 W and 18 W would give the wrong rating for the port.</p>
+    <p>If you know the watts and volts instead, use Swap to find the current. At 9 V, an 18 W output corresponds to 2 A. A maximum rating won’t tell you how much current your phone is drawing at that moment.</p>
     <h2>When does power factor matter?</h2>
     <p>For single-phase or balanced three-phase AC, power factor tells you how much of the apparent power (VA) counts as real power (W). If you don’t know it, leave the field blank to see VA. Assuming a power factor of 1 could overstate the watts.</p>
   </>}
@@ -74,13 +102,22 @@ const { page } = Astro.props;
     <h2>What limits buy-to-let borrowing?</h2>
     <p class="mb-4">The <a class="link" href={path('rental')}>buy-to-let mortgage calculator</a> checks how much interest the expected rent could cover at a test rate. Higher rent may support a larger loan, up to the limit based on property value.</p>
     <p>A £50,000 deposit on a £200,000 property leaves £150,000 to borrow. That’s 75% loan-to-value (LTV). A larger deposit reduces the LTV.</p>
+    <h2>Would £900 a month in rent cover that loan?</h2>
+    <p class="mb-4">Yes, under these illustrative assumptions. At a stress rate of 5.5%, the annual interest on £150,000 is £8,250. That works out at £687.50 a month. The lender uses this figure to test the rent. Your monthly payment depends on the mortgage rate.</p>
+    <p class="mb-4">With an interest cover ratio of 125%, the rent needs to cover that interest plus a quarter. That comes to £859.38 a month. Rent of £900 clears the test, but a 75% LTV limit still caps the loan at £150,000.</p>
+    <p>Try £800 instead, keeping the property price and assumptions the same. Rent now limits borrowing to about £139,636, so you’d need a deposit of about £60,364.</p>
     <h2>What do monthly payments cover?</h2>
-    <p class="mb-4">Interest-only payments leave the loan outstanding. Repayment covers interest and gradually pays off the loan. The starting rates and limits are illustrative. A lender may use different rates or rent checks. They’ll assess your circumstances before making an offer.</p>
+    <p class="mb-4">At an illustrative mortgage rate of 5%, the interest-only payment on £150,000 is £625 a month. You still owe the full £150,000. Repayment covers interest and gradually pays off the loan. The starting rates and limits are illustrative. A lender may use different rates or rent checks. They’ll assess your circumstances before making an offer.</p>
     <p>Buying a property to rent out is buy-to-let. Let-to-buy means renting out your current home while buying another to live in.</p>
   </>}
   {page === 'motoring' && <>
     <h2>How do I calculate MPG from a fill-up?</h2>
     <p class="mb-4">Fill the tank and reset the trip counter. At the next full fill-up, enter the miles driven and litres added in the <a class="link" href={path('ukMpg')}>UK MPG calculator</a>. If you drove 350 miles and added 35 litres, that’s 10 miles per litre, or about <strong>45.46 UK MPG</strong>.</p>
+    <h2>What if I only topped up?</h2>
+    <p class="mb-4">Keep the receipt and carry on counting the miles until the tank is full again. If you added 15 litres on the way and another 20 litres to fill up, enter 35 litres for the whole stretch. Leave out the fuel you bought to fill the tank at the start.</p>
+    <p class="mb-4">For several full tanks, choose Add fill-up and enter the miles and litres for each stretch. The calculator uses the total miles and total fuel. A simple average of the MPG figures gives a small fill-up as much weight as a large one.</p>
+    <h2>How much did those miles cost?</h2>
+    <p>At an example price of 145p a litre, enter 145 in the fuel price box. The 35 litres cost £50.75, or 14.5p a mile over 350 miles.</p>
     <h2>Comparing car listings</h2>
     <p class="mb-4">A car advertised at 40 UK MPG travels fewer miles per litre than one rated at 40 US MPG. The US gallon is smaller. Choose the gallon used in each advert when you <a class="link" href={path('mpg')}>convert MPG to km/L</a>.</p>
     <p>Higher km/L means you travel further on one litre. With litres per 100 km, the distance stays the same. A lower figure means you use less fuel for the same trip.</p>
@@ -89,8 +126,12 @@ const { page } = Astro.props;
     <h2>How strong is a 15-knot wind in mph?</h2>
     <p class="mb-4">About 17.3 mph. A knot is one nautical mile per hour. Marine forecasts use knots because sailors measure distances in nautical miles. A nautical mile is longer than a road mile, so the number in mph is higher.</p>
     <p>For a forecast of 15 knots with gusts of 25 knots, <a class="link" href={path('knots')}>convert each wind speed to mph</a> separately. The gusts reach about 28.8 mph. Compare those brief peaks with the gust figure in your weather app.</p>
+    <h2>Why are there two speeds for the same hour?</h2>
+    <p class="mb-4">The main wind speed usually gives an average. A gust is a short burst of stronger wind. On a Met Office forecast, look for the gust figure to see the strongest burst expected during that period.</p>
+    <p>Check the place and time on both forecasts, then compare average with average and gust with gust. An hourly peak and an afternoon peak can differ even if both forecasts use mph.</p>
     <h2>What if the app uses different units?</h2>
-    <p>Read km/h or metres per second (m/s) alongside the result. If you’re starting with mph, use Swap to find the speed in knots.</p>
+    <p class="mb-4">Read km/h or metres per second (m/s) alongside the result. If you’re starting with mph, use Swap to find the speed in knots.</p>
+    <p>For example, one forecast might show 20 knots and another 37 km/h. Enter 20 in the knots box and look below the mph answer. You’ll see 37.04 km/h, or 10.29 m/s. Rounded to the nearest kilometre per hour, the two forecasts agree.</p>
   </>}
 </article>
 
