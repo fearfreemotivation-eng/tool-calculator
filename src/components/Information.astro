@@ -1,0 +1,62 @@
+---
+import { CONTACT_EMAIL, path } from '../config';
+
+interface Props { page: string }
+const { page } = Astro.props;
+const mailto = 'mailto:' + CONTACT_EMAIL;
+---
+{page === 'about' && <>
+  <p class="my-6">ProperSums helps you work out everyday numbers, from <a class="link" href={path('portion')}>how much pasta to cook</a> to <a class="link" href={path('ukMpg')}>how many miles your car gets per gallon</a>. You can also <a class="link" href="/date-time/">check dates</a> and <a class="link" href={path('sqm')}>estimate material costs</a>.</p>
+  <h2>How our calculators work</h2>
+  <p>Choose the unit on your scales, measuring jug or paperwork and enter your figure. The calculator works out the result in your browser. Each guide explains the calculation and its assumptions. Where you see “Show calculation”, open it to follow the steps for your own figures.</p>
+  <h2>Where our figures come from</h2>
+  <p class="mb-4">Our conversion guides cite references including the US National Institute of Standards and Technology (NIST). Some relationships are exact. For instance, one ordinary ounce is exactly 28.349523125 grams.</p>
+  <p>For ingredients, we use published densities, including figures from the FAO/INFOODS Density Database. These are estimates. Two people can fill the same cup with flour and get different weights depending on how firmly they pack it.</p>
+  <h2>Why do rounded results differ?</h2>
+  <p>The <a class="link" href={path('ounce')}>ounces to grams converter</a> shows 28.35 g for one ounce. Multiplying that rounded figure by 20 gives 567 g. Enter 20 ounces directly and the calculator uses the full conversion factor, giving 566.99 g to two decimal places.</p>
+  <h2>How we check calculations</h2>
+  <p>Automated tests compare results with known examples, check invalid entries and test what happens when you swap units. Browser tests also check the results shown on screen. These checks can catch errors, but they can’t tell you which assumptions fit your situation. For example, a lender may use a different interest rate from the one in your <a class="link" href={path('rental')}>buy-to-let estimate</a>.</p>
+  <h2>Report a mistake</h2>
+  <p>Email <a class="link" href={mailto}>{CONTACT_EMAIL}</a> with the page and figures you used. Our <a class="link" href="/contact/">example correction report</a> shows what helps.</p>
+</>}
+{page === 'contact' && <>
+  <p class="my-6">Email <a class="link" href={mailto}>{CONTACT_EMAIL}</a> to report an incorrect calculation or a technical problem, suggest a new calculator or share feedback.</p>
+  <h2>What should I include?</h2>
+  <p class="mb-4">Give the calculator name or page address, the values you entered and the units or settings you chose. Tell us what you expected and what appeared instead.</p>
+  <p class="mb-4">For example, “In the height converter I chose Feet and inches and entered 5 ft 10 in. I expected 177.8 cm, but the result stayed blank.”</p>
+  <p>If a button or page didn’t work, mention your browser and device. Use sample figures and leave out personal details.</p>
+  <h2>Missing an ingredient or measurement?</h2>
+  <p>Tell us what you’re measuring, which unit you have and which one you need. For a recipe, it helps to know the ingredient and how it’s prepared.</p>
+</>}
+{page === 'privacy' && <>
+  <p class="my-6">I run ProperSums independently. If you have a question about your information, email <a class="link" href={mailto}>{CONTACT_EMAIL}</a>.</p>
+  <h2>What happens to searches and calculator entries?</h2>
+  <p class="mb-4">Your browser searches the list of tools and works out your results. You don’t need to send your figures to ProperSums for a calculation.</p>
+  <p class="mb-4">If you search for “5 kg to lb”, the matching link can include the number and units after a # in the address. Your browser leaves this part out of the page request. The calculator reads it to fill in the amount, then removes it from the address. If you share the link before opening it, you may share the number too.</p>
+  <p class="mb-4">The <a class="link" href={path('bytes')}>file size checker</a> reads the size of the file you choose on your device. It doesn’t upload the file.</p>
+  <p>Copy puts a result on your clipboard. Downloading a birthday reminder saves a calendar file (.ics) on your device. If you import it, your calendar app handles the event.</p>
+  <h2>Light and dark mode</h2>
+  <p>When you choose a theme, the site saves your choice in your browser’s local storage under “propersums-theme”. It stays there between visits. Use the theme button to change it or clear site data in your browser to remove it.</p>
+  <h2>Cloudflare, cookies and analytics</h2>
+  <p class="mb-4">Cloudflare hosts and delivers ProperSums. It receives your IP address and the page you request. It may keep technical logs to run and protect the site and use security cookies to remember that your browser has passed a check.</p>
+  <p>Cloudflare Web Analytics measures page visits and performance, such as how quickly a page loads. I use these figures to see which pages people use and where the site may be slow. This service collects performance information from your browser without using analytics cookies.</p>
+  <h2>What happens when you email me?</h2>
+  <p>Messages to the address above are forwarded to Gmail, Google’s email service. I receive your email address, your message and any attachments so I can investigate problems and reply. Please use sample figures and leave out personal details I don’t need, such as your date of birth or financial information.</p>
+  <h2>Your information and your rights</h2>
+  <p class="mb-4">Cloudflare and Google may process information outside the UK. You can contact me to ask where your information is handled and how long it’s kept.</p>
+  <p class="mb-4">You can ask to see, correct or delete your personal information, restrict its use or object to how it’s used. Which rights apply depends on how the information is used. Where processing relies on your consent, you can withdraw it at any time.</p>
+  <p>Email <a class="link" href={mailto}>{CONTACT_EMAIL}</a> to make a request or raise a concern. You can also complain to the UK Information Commissioner’s Office (ICO).</p>
+</>}
+{page === 'terms' && <>
+  <p class="my-6">Use ProperSums for everyday calculations and to learn how a result is worked out. Check important figures independently before spending money, ordering materials or making decisions that could affect safety.</p>
+  <h2>How precise is the answer?</h2>
+  <p class="mb-4">Check the units and starting values first. A UK gallon and a US gallon give different results. Displayed answers may be rounded, so use the original measurements for further calculations.</p>
+  <p>Estimates depend on the settings you choose. Ingredient weights vary with preparation and packing. Portion sizes are a starting point and will depend on appetite and what else you serve.</p>
+  <h2>Mortgage and electrical calculations</h2>
+  <p class="mb-4">Mortgage figures are illustrative estimates based on the rent, deposit, interest rate and other settings you enter. They don’t provide personal financial advice, guarantee a rate or confirm that a lender will approve a loan. Check actual costs and terms with a lender or qualified adviser.</p>
+  <p>Electrical calculations show how the figures you enter relate to each other. They don’t provide installation advice or tell you whether equipment is safe. Ask a qualified electrician about installation or safety decisions.</p>
+  <h2>References and corrections</h2>
+  <p class="mb-4">External links let you check sources and definitions. Those sites may change their content and have their own terms and privacy policies.</p>
+  <p class="mb-4">If a result looks wrong or a reference has changed, email <a class="link" href={mailto}>{CONTACT_EMAIL}</a>. Our <a class="link" href="/contact/">correction guide</a> explains which details help us check a result.</p>
+  <p>These terms do not affect your statutory rights.</p>
+</>}

@@ -1,0 +1,103 @@
+---
+import { path } from '../config';
+import { densities } from '../lib/convert';
+
+interface Props { page: string }
+const { page } = Astro.props;
+---
+<article>
+  {page === 'weight-mass' && <>
+    <h2>How do your scales show stone?</h2>
+    <p class="mb-4">Check the symbols on your bathroom scales. One stone contains 14 pounds, so <strong>10.5 st means 10 st 7 lb</strong>. A display marked 10 st 5 lb is two pounds lighter.</p>
+    <p class="mb-4">Choose the matching format when you <a class="link" href={path('kilos')}>convert stone to kg</a>. If your scales show kilograms, you can <a class="link" href={path('weight')}>see stone and pounds together</a> or read the total in pounds for a form marked lb.</p>
+    <h2>Which unit is on the label?</h2>
+    <p class="mb-4">On food packaging, oz measures weight. Fluid ounces (fl oz) measure volume, so you need the ingredient to find the weight in grams.</p>
+    <p>For bulk deliveries, a metric tonne weighs 1,000 kg. A UK long ton weighs about 1,016 kg and a US short ton about 907 kg. Check which <a class="link" href={path('tons')}>type of ton</a> the supplier quotes.</p>
+  </>}
+  {page === 'kitchen-cooking' && <>
+    <h2>Should I use scales or a jug?</h2>
+    <p class="mb-4">Use scales for grams (weight) and a jug for millilitres (volume). To <a class="link" href={path('jug')}>convert grams to ml</a>, choose the ingredient first. Each millilitre of milk weighs about {densities.Milk} g, compared with {densities.Water} g for water.</p>
+    <p>For pancake batter, 206 g of milk comes to about 200 ml. Weigh the flour if you can. Packing it down puts more flour in the same cup.</p>
+    <h2>Which cup does the recipe use?</h2>
+    <p class="mb-4">A metric cup holds 250 ml. A US customary cup holds about 237 ml. Match the recipe’s cup size when <a class="link" href={path('gramCups')}>converting grams to cups</a>. If you already know the volume, use <a class="link" href={path('mlCups')}>ml to cups</a>.</p>
+    <p>Cooking for guests? Choose dried or cooked pasta in the <a class="link" href={path('portion')}>portion calculator</a> and enter how many people will eat.</p>
+  </>}
+  {page === 'temperature' && <>
+    <h2>What does 68 °F feel like?</h2>
+    <p class="mb-4">It’s 20 °C, a typical room temperature. UK forecasts use Celsius (°C), while an American thermostat might show Fahrenheit (°F). In a science question, you might see the same temperature written as 293.15 K. Kelvin uses a capital K without a degree sign.</p>
+    <p>Enter the Fahrenheit reading in the <a class="link" href={path('heat')}>Fahrenheit to kelvin converter</a>. Choose Swap if you’re starting with kelvin. Both directions show Celsius alongside the answer.</p>
+    <h2>How much has the temperature changed?</h2>
+    <p>Water freezes at about 32 °F (0 °C or 273.15 K). A rise from 32 °F to 68 °F is a change of 36 °F, 20 °C or 20 K. Convert the two readings separately, then subtract.</p>
+  </>}
+  {page === 'length-height' && <>
+    <h2>Is 5.10 feet the same as 5 ft 10 in?</h2>
+    <p class="mb-4">No. <strong>5 ft 10 in is 177.8 cm</strong>. There are 12 inches in a foot, so the 10 inches take you most of the way to 6 feet.</p>
+    <p>In decimal feet, 5.10 means 5 feet plus a tenth of a foot. That adds just 1.2 inches, giving about 155.45 cm. Choose “Feet and inches” in the <a class="link" href={path('height')}>height converter</a> for separate measurements. You can also start with metres or centimetres.</p>
+    <h2>How long is the garden boundary?</h2>
+    <p>For one straight stretch, <a class="link" href={path('yards')}>convert metres to yards</a> to compare with a supplier’s quote. For several sides, use the <a class="link" href={path('linear')}>linear feet calculator</a> to add the lengths. Leave out gaps for gates.</p>
+  </>}
+  {page === 'maths-geometry' && <>
+    <h2>How much floor will the material cover?</h2>
+    <p class="mb-4">Length measures one edge. Area measures the surface inside. A rectangular room 4 m long and 3 m wide covers 12 m². Use <a class="link" href={path('sqm')}>square metres</a> for flooring priced per m² or <a class="link" href={path('area')}>square inches</a> for small pieces cut to imperial sizes.</p>
+    <h2>How do I measure a slope?</h2>
+    <p class="mb-4">Rise is the vertical change. Run is the horizontal distance across the ground. A rise of 10 cm over a run of 200 cm gives a 5% gradient.</p>
+    <p>Use <a class="link" href={path('rise')}>rise over run</a> for the angle in degrees or <a class="link" href={path('patio')}>patio pitch</a> for the drop across a patio at a chosen gradient. If a formula asks for radians, <a class="link" href={path('angle')}>convert the angle</a> using the degree reading.</p>
+  </>}
+  {page === 'date-time' && <>
+    <h2>Birthdays and age</h2>
+    <p class="mb-4">To find your birth year, subtract your age from the current year. If your birthday is still to come, subtract one more year. If you’re unsure, the <a class="link" href={path('birthYear')}>birth year calculator</a> shows both possibilities.</p>
+    <p>For a 29 February birthday, the birthday calculator lets you choose when to celebrate in other years. To find the date six months after your birthday, use the half birthday calculator.</p>
+    <h2>Counting days and weeks</h2>
+    <p class="mb-4">Use <a class="link" href={path('weeksBetween')}>weeks between dates</a> to count calendar days. Sunday to Monday counts as one day. When the UK clocks change on a Sunday, there can be 23 or 25 hours between those two midnights.</p>
+    <p>For a <a class="link" href={path('until')}>UK countdown</a> to a train departure, enter the time as well as the date. If you already know the duration, Hours to Days counts 24 hours per day and Days to Weeks groups days in sevens.</p>
+    <h2>Exam and graduation dates</h2>
+    <p class="mb-4">Enter the original exam length and the extra time percentage your centre has approved. For example, 25% extra on a two-hour paper adds 30 minutes. Include the start time to see when you’ll finish.</p>
+    <p>Use your course start date and duration to <a class="link" href={path('graduation')}>estimate when you’ll graduate</a>. Check the ceremony date with your university, as it may be later than the end of your course.</p>
+    <h2>Converting Hebrew calendar dates</h2>
+    <p>A Hebrew calendar day begins at sunset. Two events on the same UK date can therefore fall on different Hebrew dates. In the <a class="link" href={path('hebrew')}>Hebrew calendar converter</a>, choose “After sunset” if the sun had already set where the event took place.</p>
+  </>}
+  {page === 'digital-storage' && <>
+    <h2>Why was a 5 MB file rejected?</h2>
+    <p class="mb-4">A file of 5,000,100 bytes can appear as 5.00 MB after rounding. It’s still 100 bytes over a strict 5 MB limit. <a class="link" href={path('bytes')}>Check the file size</a> using the byte count in its properties or select the file on your device.</p>
+    <p>Check the unit on the upload form too. A decimal megabyte (MB) contains 1,000,000 bytes. A binary mebibyte (MiB) contains 1,048,576. You can <a class="link" href={path('megabytes')}>turn either limit into bytes</a> for an exact comparison.</p>
+    <h2>Will a folder fit on the drive?</h2>
+    <p>Compare the folder size with the free space left. In decimal units, 1,000 MB make a gigabyte (GB) and <a class="link" href={path('terabytes')}>1,000 GB make a terabyte (TB)</a>. For binary units, 1,024 GiB make 1 TiB.</p>
+  </>}
+  {page === 'electrical' && <>
+    <h2>How many watts is 2 amps?</h2>
+    <p class="mb-4">It depends on the voltage. Amps (A) measure the current flowing, volts (V) measure the electrical push behind it and watts (W) measure how quickly energy is transferred.</p>
+    <p>On a DC charger output, 2 A at 5 V gives 10 W. At 9 V, the same current gives 18 W. To <a class="link" href={path('power')}>calculate watts from amps</a>, pick a voltage and current from the same output line on the label.</p>
+    <h2>When does power factor matter?</h2>
+    <p>For single-phase or balanced three-phase AC, power factor tells you how much of the apparent power (VA) counts as real power (W). If you don’t know it, leave the field blank to see VA. Assuming a power factor of 1 could overstate the watts.</p>
+  </>}
+  {page === 'finance-property' && <>
+    <h2>What limits buy-to-let borrowing?</h2>
+    <p class="mb-4">The <a class="link" href={path('rental')}>buy-to-let mortgage calculator</a> checks how much interest the expected rent could cover at a test rate. Higher rent may support a larger loan, up to the limit based on property value.</p>
+    <p>A £50,000 deposit on a £200,000 property leaves £150,000 to borrow. That’s 75% loan-to-value (LTV). A larger deposit reduces the LTV.</p>
+    <h2>What do monthly payments cover?</h2>
+    <p class="mb-4">Interest-only payments leave the loan outstanding. Repayment covers interest and gradually pays off the loan. The starting rates and limits are illustrative. A lender may use different rates or rent checks. They’ll assess your circumstances before making an offer.</p>
+    <p>Buying a property to rent out is buy-to-let. Let-to-buy means renting out your current home while buying another to live in.</p>
+  </>}
+  {page === 'motoring' && <>
+    <h2>How do I calculate MPG from a fill-up?</h2>
+    <p class="mb-4">Fill the tank and reset the trip counter. At the next full fill-up, enter the miles driven and litres added in the <a class="link" href={path('ukMpg')}>UK MPG calculator</a>. If you drove 350 miles and added 35 litres, that’s 10 miles per litre, or about <strong>45.46 UK MPG</strong>.</p>
+    <h2>Comparing car listings</h2>
+    <p class="mb-4">A car advertised at 40 UK MPG travels fewer miles per litre than one rated at 40 US MPG. The US gallon is smaller. Choose the gallon used in each advert when you <a class="link" href={path('mpg')}>convert MPG to km/L</a>.</p>
+    <p>Higher km/L means you travel further on one litre. With litres per 100 km, the distance stays the same. A lower figure means you use less fuel for the same trip.</p>
+  </>}
+  {page === 'speed-pressure' && <>
+    <h2>How strong is a 15-knot wind in mph?</h2>
+    <p class="mb-4">About 17.3 mph. A knot is one nautical mile per hour. Marine forecasts use knots because sailors measure distances in nautical miles. A nautical mile is longer than a road mile, so the number in mph is higher.</p>
+    <p>For a forecast of 15 knots with gusts of 25 knots, <a class="link" href={path('knots')}>convert each wind speed to mph</a> separately. The gusts reach about 28.8 mph. Compare those brief peaks with the gust figure in your weather app.</p>
+    <h2>What if the app uses different units?</h2>
+    <p>Read km/h or metres per second (m/s) alongside the result. If you’re starting with mph, use Swap to find the speed in knots.</p>
+  </>}
+</article>
+
+<style>
+  article p a {
+    display: inline;
+    min-width: 0;
+    min-height: 0;
+  }
+</style>

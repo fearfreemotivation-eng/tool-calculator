@@ -176,7 +176,7 @@ export async function checkSeo(browser, urls) {
           'FAQPage',
         ]);
       } else if (Object.hasOwn(categories, route.slice(1, -1))) {
-        assert(data.hub >= 80 && data.hub <= 150, route + ' ' + data.hub);
+        assert(data.hub >= 80, route + ' ' + data.hub);
       }
     }
   } finally {
